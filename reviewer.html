@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Paired review · LLM Eval Toolkit</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;background:#f4f6f4;color:#172e2c;font:16px/1.55 system-ui;max-width:1080px;padding:0 5% 60px;overflow-wrap:anywhere}
+header,nav,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid #ccd8d4}
+header strong{margin-right:auto}
+i{display:inline-block;background:#087766;width:11px;height:18px;border-radius:4px;box-shadow:14px 0 #80cbb6;vertical-align:middle;margin-right:22px}
+small,legend{font:bold 12px monospace;letter-spacing:1px;color:#126956;text-transform:uppercase}
+h1,h2,p{margin:8px 0 18px}
+h1{font:normal clamp(40px,6vw,68px)/1.1 Georgia;letter-spacing:-2px}
+h2{font-size:21px}
+#intro{margin:12vh auto;max-width:640px}
+p{color:#49615f}
+button,select,textarea{font:inherit;color:inherit;padding:10px 14px;border-radius:9px;background:white;border:1px solid #becfc9;max-width:100%}
+button{cursor:pointer;font-weight:600;font-size:15px}
+button:hover:not(:disabled){box-shadow:0 0 0 2px #8ccaba}
+button:disabled{opacity:.45;cursor:default}
+.primary{color:white;background:#086957;border-color:#086957}
+nav,footer{margin:22px 0}
+nav span,footer span{margin-right:auto}
+article,section{border:1px solid #d9e2df;background:white;border-radius:16px;padding:22px;min-width:0}
+#pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+article:nth-child(2) small{color:#58469a}
+.answer,#prompt{white-space:pre-wrap}
+.answer{margin:14px 0 24px}
+select,textarea{width:100%;margin:5px 0 12px}
+label{display:block;font-weight:550}
+select,textarea{font-weight:400}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend{margin-bottom:12px}
+.row label{padding:8px 16px;border-radius:9px;border:1px solid #ccd8d4;cursor:pointer}
+.row label:has(:checked){background:#dcf4eb;border-color:#087766}
+input,progress{accent-color:#087766}
+#notice{color:#923b24}
+@media(max-width:680px){#pair{grid-template-columns:1fr}section,article{padding:16px}progress{width:100%}}
+</style>
+<header><strong><i></i>LLM Eval Toolkit</strong><small>Offline review</small><button id="open">Open packet</button></header>
+<input type="file" hidden id="file" accept=".json,application/json">
+<div id="notice" role="alert"></div>
+<main id="intro">
+<small>Blind comparison</small>
+<h1>Review two answers<br>side by side.</h1>
+<p>Score each response using the supplied rubric, then choose your preference. Your packet stays on this device.</p>
+<div class="row"><button class="primary" id="choose">Open reviewer JSON</button><button id="demo">Try a sample</button></div>
+<p>Returning to a review? Open your downloaded draft to resume.</p>
+</main>
+<main id="work" hidden>
+<nav><strong id="who"></strong><span id="count" aria-live="polite"></span><progress id="bar" aria-label="Completed comparisons"></progress><button id="draft">Save draft</button></nav>
+<small id="position"></small>
+<h2 id="prompt"></h2>
+<div id="pair"></div>
+<section>
+<fieldset><legend>Which answer do you prefer?</legend>
+<div class="row">
+<label><input type="radio" name="vote" value="A"> Answer A</label>
+<label><input type="radio" name="vote" value="tie"> Tie</label>
+<label><input type="radio" name="vote" value="B"> Answer B</label>
+</div></fieldset>
+<label>Comment (optional)<textarea rows="2" id="comment" placeholder="What influenced your decision?"></textarea></label>
+</section>
+<footer><button id="prev">Back</button><span></span><button id="next">Next →</button><button class="primary" id="finish">Download completed review</button></footer>
+<p id="hint" role="status"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let packet, index, filename, dirty = false;
+const text = v => typeof v === 'string' && v.trim();
+const sides = ['A','B'];
+function valid(p) {
+  const fields = Object.entries(p.rubric);
+  return text(p.reviewer) && fields.length && !Array.isArray(p.rubric)
+    && fields.every(([k,v]) => text(k) && Array.isArray(v) && v.length>=2 && v.every(text))
+    && Array.isArray(p.tasks) && p.tasks.length
+    && new Set(p.tasks.map(t=>t.token)).size === p.tasks.length
+    && p.tasks.every(t => [t.token,t.prompt,t.A,t.B].every(text)
+      && typeof t.comment === 'string' && [null,'A','B','tie'].includes(t.preference)
+      && sides.every(s => fields.every(([k,levels]) => {
+        const n = t.scores[s][k];
+        return n === null || (Number.isInteger(n) && n>=1 && n<=levels.length);
+      })));
+}
+function complete(t) {
+  return t.preference && sides.every(s => Object.keys(packet.rubric).every(k=>t.scores[s][k]));
+}
+function start(p,name) {
+  if (!valid(p)) throw Error();
+  if (dirty && !confirm('Discard changes since your last download?')) return;
+  packet=p;
+  filename=name.replace(/^draft-/,'');
+  dirty=false;
+  index=Math.max(0,p.tasks.findIndex(t=>!complete(t)));
+  $('notice').textContent='';
+  $('intro').hidden=true;
+  $('work').hidden=false;
+  $('who').textContent=p.reviewer;
+  render();
+}
+$('open').onclick=$('choose').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const file=e.target.files[0];
+  e.target.value='';
+  if (!file) return;
+  try { start(JSON.parse(await file.text()),file.name); }
+  catch { $('notice').textContent='Invalid packet. Open a review-*.json file or a saved draft.'; }
+};
+$('demo').onclick=()=>start({
+  reviewer:'Sample reviewer',
+  rubric:{Accuracy:['Incorrect','Partly correct','Correct'],Clarity:['Confusing','Understandable','Clear and concise']},
+  tasks:[{token:'sample',prompt:'Why does ice float in water?',A:'Freezing forms an open crystal structure. The same mass takes up more space, so ice is less dense than liquid water.',B:'Ice floats because freezing traps air bubbles inside it.',scores:{A:{Accuracy:null,Clarity:null},B:{Accuracy:null,Clarity:null}},preference:null,comment:''}]
+},'sample.json');
+function update() {
+  const total=packet.tasks.length, done=packet.tasks.filter(complete).length;
+  $('count').textContent=done+' of '+total+' complete';
+  $('bar').max=total;
+  $('bar').value=done;
+  $('finish').disabled=done!==total;
+  $('hint').textContent=done===total?'Ready to download. Return your completed file to the coordinator.':'Score both answers and select a preference for every pair. Save a draft before closing.';
+}
+function change(){dirty=true;update();}
+function render() {
+  const t=packet.tasks[index];
+  $('position').textContent='Prompt '+(index+1)+' / '+packet.tasks.length;
+  $('prompt').textContent=t.prompt;
+  $('pair').replaceChildren();
+  for(const s of sides){
+    const card=document.createElement('article');
+    const title=document.createElement('small');
+    title.textContent='Answer '+s;
+    const answer=document.createElement('div');
+    answer.className='answer';
+    answer.textContent=t[s];
+    card.append(title,answer);
+    for(const [key,levels] of Object.entries(packet.rubric)){
+      const label=document.createElement('label');
+      label.textContent=key;
+      const select=document.createElement('select');
+      select.setAttribute('aria-label','Answer '+s+' '+key);
+      select.add(new Option('Select score',''));
+      levels.forEach((v,i)=>select.add(new Option((i+1)+' · '+v,i+1)));
+      select.value=t.scores[s][key]??'';
+      select.onchange=()=>{t.scores[s][key]=Number(select.value)||null;change();};
+      label.append(select);
+      card.append(label);
+    }
+    $('pair').append(card);
+  }
+  for(const radio of document.querySelectorAll('[name=vote]')){
+    radio.checked=t.preference===radio.value;
+    radio.onchange=()=>{t.preference=radio.value;change();};
+  }
+  $('comment').value=t.comment;
+  $('comment').oninput=e=>{t.comment=e.target.value;change();};
+  $('prev').disabled=index===0;
+  $('next').disabled=index===packet.tasks.length-1;
+  update();
+  window.scrollTo(0,0);
+}
+$('next').onclick=()=>{index++;render();};
+$('prev').onclick=()=>{index--;render();};
+function download(draft){
+  if(!draft && !packet.tasks.every(complete)) return;
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(packet,null,2)],{type:'application/json'}));
+  link.download=(draft?'draft-':'')+filename;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  dirty=false;
+  $('hint').textContent=draft?'Reopen the downloaded draft to resume.':'Return the downloaded file to the coordinator.';
+}
+$('draft').onclick=()=>download(true);
+$('finish').onclick=()=>download(false);
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true;}};
+</script>
+</html>

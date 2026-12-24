@@ -3,6 +3,7 @@ import argparse
 import importlib
 import json
 from pathlib import Path
+from .human import prepare, summarize
 from .code_risk import scan_python, scan_generated_text
 from .injection import run_suite, secure_demo, vulnerable_demo
 from .quality import lexical_cosine, phrase_coverage
@@ -122,8 +123,23 @@ def main(argv=None) -> int:
     coverage = sub.add_parser("coverage", help="Required phrases, one per line")
     coverage.add_argument("requirements", type=Path)
     coverage.add_argument("candidate", type=Path)
+    create = sub.add_parser("review-create", help="Assign blind paired reviews")
+    create.add_argument("study", type=Path)
+    create.add_argument("output", type=Path)
+    create.add_argument("--copies", type=int, default=2)
+    report = sub.add_parser("review-report", help="Validate and summarize completed packets")
+    report.add_argument("private", type=Path)
+    report.add_argument("submissions", type=Path, nargs="+")
     args = parser.parse_args(argv)
-    if args.command == "scan-code":
+    if args.command in ("review-create", "review-report"):
+        try:
+            if args.command == "review-create":
+                result = prepare(args.study, args.output, args.copies)
+            else:
+                result = summarize(args.private, args.submissions)
+        except (ValueError, KeyError, TypeError, AttributeError, OSError) as exc:
+            parser.error(f"Review error: {exc}")
+    elif args.command == "scan-code":
         result = scan_python(args.file.read_text(encoding="utf-8"))
     elif args.command == "scan-output":
         result = scan_generated_text(args.file.read_text(encoding="utf-8"))
