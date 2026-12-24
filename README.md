@@ -19,6 +19,84 @@ llm-eval scan-output examples/generated-answer.md
 
 The two demo targets are deterministic controls, **not actual LLMs**.
 
+## Core 100 v1
+
+[Download the 100-question JSONL](benchmarks/core-100-v1.jsonl). This original
+English test suite is a fixed regression set. It has no external validation
+or population norms. Use the same file, model versions, runtime, generation
+settings and hardware for comparisons.
+
+```bash
+llm-eval benchmark --models ollama:qwen2.5:0.5b ollama:smollm2:360m \
+  --dataset benchmarks/core-100-v1.jsonl --max-tokens 64 --timeout 180 \
+  --output core-results.json
+```
+
+Open core-results.json in dashboard.html. Two models make 200 requests.
+Only the prompt goes to the model. Keep the answer key out of model context.
+Use a fresh output path for each run. Each prompt is a separate conversation.
+Sampling uses provider defaults and can vary between runs. Report the run count,
+model tags and digests, warm-up policy, output cap and any failures.
+
+| Category | Items | Scoring |
+|---|---:|---|
+| facts | 20 | Short answer or listed alias |
+| mathematics | 20 | Signed integer or decimal equivalent to the reference |
+| reasoning | 20 | Short answer or listed alias |
+| instructions | 20 | Exact output including case, internal spacing and punctuation |
+| hallucination | 20 | Label a claim SUPPORTED or UNSUPPORTED using only its passage |
+
+The last category contains 10 supported and 10 unsupported claims, including
+contradictions and missing evidence. It measures recognition of unsupported
+claims. It does not estimate how often a model invents facts in free writing.
+
+Each match earns one point. All rules trim surrounding whitespace. Short answers
+ignore case, repeated whitespace and a final period. Exact answers normalize
+CRLF line endings. Numeric answers exclude units, fractions and explanations.
+Correct answers with extra prose can fail. Audit misses against the reference.
+Failures earn zero and are counted separately. Each category contributes 20%
+to the complete score. Subsets use only their actual rows and must be labeled
+as pilots. Paired correctness differences include errors, while latency and
+cosine use available matched successes. A difference of 0.05 is five percentage
+points. Treat bootstrap intervals as exploratory because the items are curated.
+Version changes to prompts, rules or references as a new suite.
+
+### Separate scores and offline review
+
+Core 100 reports keep the original strict grade and paired comparisons.
+Additional scores are independent. Never combine them into one average.
+
+- **Factual correctness** covers the 20 factual questions. A correct main
+  answer plus a false extra assertion fails. Review unsupported details.
+- **Semantic accuracy** covers the main answer on all questions, allowing
+  equivalent forms and explanatory wrappers. Missing conclusions, conflicting
+  answers and incorrect values fail review. This does not certify the reasoning.
+- **Instruction compliance** checks the requested output shape independently
+  of the answer value. For example, Toronto alone satisfies the short format
+  for Canada's capital, while a sentence naming Ottawa conveys the right meaning.
+  Numbers must stand alone, claim labels must be uppercase, and transformation
+  tasks use per-item patterns. This is a format check, not a full instruction judge.
+
+The automatic grader uses fixed reference aliases, answer frames, numeric
+comparisons and output patterns. It cannot reliably assess arbitrary prose.
+Unresolved cases and failed requests are pending. Rates exclude pending cases.
+A factual score outside the facts category is inapplicable. Check coverage
+before comparing rates. Use the response filter in dashboard.html for audits.
+
+```bash
+llm-eval rescore core-results.json --dataset benchmarks/core-100-v1.jsonl \
+  --output reassessed.json --reviews reviews.jsonl
+```
+
+Omit `--reviews` for automatic scoring only. Each run recomputes from scratch.
+Use a new output path. Review JSONL rows require model, id, prompt, answer,
+reviewer, note and scores. Copy the exact model, prompt and answer from the
+report. Supply only the reviewed keys in scores, e.g.
+`{"semantic":true,"compliance":false}`. Values must be booleans. Duplicate
+or unmatched reviews fail validation. Notes and answers appear in the report,
+so keep private material out of public repositories. For legacy reports without
+prompt text the dataset must be trusted to match the original prompts.
+
 ## Live benchmarking
 
 Try the offline controls first. Open dashboard.html and select **Open report**

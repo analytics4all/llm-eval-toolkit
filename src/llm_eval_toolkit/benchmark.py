@@ -9,6 +9,8 @@ from itertools import combinations
 from statistics import mean, median
 from urllib import request, error
 
+from .dimensions import apply_scores, summarize
+from .grading import annotate, breakdown, validate_suite
 from .quality import lexical_cosine
 from .statistical import bootstrap_mean_ci
 
@@ -101,6 +103,7 @@ def validate(args):
         items[row["id"]] = row
     if not items:
         raise ValueError("Empty dataset")
+    validate_suite(items)
     return items, prices
 
 
@@ -157,17 +160,35 @@ def run(args):
             offset = i % len(models)
             for m in models[offset:] + models[:offset]:
                 rows[m].append(measure(m, item, args, prices.get(m)))
-        comparisons = []
-        for a, b in combinations(models, 2):
-            for metric in ("cosine", "ms"):
-                diffs = [y[metric]-x[metric] for x, y in zip(rows[a], rows[b])
-                         if not x["error"] and not y["error"] and None not in (x[metric], y[metric])]
-                stats = bootstrap_mean_ci(diffs, resamples=2000) if diffs else None
-                comparisons.append(dict(base=a, model=b, metric=metric, n=len(diffs), stats=stats))
-        report = dict(format="benchmark-v1", max_tokens=args.max_tokens, timeout=args.timeout,
-                      prices={m: prices[m] for m in models if m in prices},
-                      summary={m: summary(rows[m]) for m in models},
-                      comparisons=comparisons, results=rows)
+        report = build_report(items, rows, prices, args.max_tokens, args.timeout)
         json.dump(report, stream, indent=2, allow_nan=False)
     print(json.dumps(report["summary"], indent=2))
     return int(any(s["success"] < s["attempts"] for s in report["summary"].values()))
+
+
+def build_report(items, rows, prices, max_tokens, timeout):
+    """Summarize aligned observations in prompt order."""
+    models = list(rows)
+    graded = "suite" in next(iter(items.values()))
+    if graded:
+        for records in rows.values():
+            annotate(items, records)
+        apply_scores(items, rows)
+    comparisons = []
+    for a, b in combinations(models, 2):
+        for metric in (("correct", "cosine", "ms") if graded else ("cosine", "ms")):
+            diffs = [y[metric]-x[metric] for x, y in zip(rows[a], rows[b])
+                     if (metric == "correct" or (not x["error"] and not y["error"]))
+                     and None not in (x[metric], y[metric])]
+            stats = bootstrap_mean_ci(diffs, resamples=2000) if diffs else None
+            comparisons.append(dict(base=a, model=b, metric=metric, n=len(diffs), stats=stats))
+    report = dict(format="benchmark-v1", max_tokens=max_tokens, timeout=timeout,
+                  prices={m: prices[m] for m in models if m in prices},
+                  summary={m: summary(rows[m]) for m in models},
+                  comparisons=comparisons, results=rows)
+    if graded:
+        report["suite"] = next(iter(items.values()))["suite"]
+        for m in models:
+            report["summary"][m]["grades"] = breakdown(rows[m])
+            report["summary"][m]["dimensions"] = summarize(rows[m])
+    return report

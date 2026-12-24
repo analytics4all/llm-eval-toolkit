@@ -193,6 +193,37 @@ function benchmark(report,name){
   const models=Object.keys(report.summary);
   if(!models.length)throw Error();
   if(models.some(m=>m.startsWith('demo:')))add(panel,'p','Simulated responses · Demo timing does not measure model performance.');
+  if(report.suite){
+    const grades=table(report.suite+' · Answer accuracy (strict)',['Category',...models]);
+    for(const key of Object.keys(report.summary[models[0]].grades)){
+      const cells=line(grades,[key,...models.map(m=>{
+        const g=report.summary[m].grades[key];
+        return pct(g.accuracy)+' · '+g.passed+'/'+g.total+' ('+g.errors+' errors)';
+      })]);
+      models.forEach((m,i)=>{
+        const meter=add(cells[i+1],'progress');
+        meter.value=report.summary[m].grades[key].accuracy;
+        meter.style.width='100%';
+        meter.setAttribute('aria-label',m+' '+key);
+      });
+    }
+    add(grades.closest('article'),'small','Request errors count as misses. Correctness differences use fractions. Lexical cosine measures word overlap separately.');
+  }
+  const axes=['factual','semantic','compliance'];
+  const scored=models.every(m=>report.summary[m].dimensions);
+  if(scored){
+    const dims=table('Separate scores',['Dimension',...models]);
+    const titles=['Factual correctness','Semantic accuracy','Instruction compliance'];
+    axes.forEach((axis,i)=>line(dims,[titles[i],...models.map(m=>{
+      const g=report.summary[m].dimensions[axis];
+      return (g.scored?pct(g.rate)+' · '+g.passed+'/'+g.scored:'—')+' · '+g.pending+' pending';
+    })]));
+    const card=dims.closest('article');
+    panel.prepend(card);
+    const misses=models.map(m=>report.results[m].filter(r=>r.scores.semantic===true && r.scores.compliance===false).length);
+    line(dims,['Meaning correct, format missed',...misses]);
+    add(card,'small','Facts only for factual correctness. Semantic accuracy checks the main answer. Compliance checks output format. Rates exclude pending cases. Strict grades remain unchanged. See response rows for review sources.');
+  }
   const perf=table('Generation performance',['Model','Success','Scored','Lexical cosine','Median ms','P95 ms','Requests/s','Output tokens/s']);
   const usage=table('Usage on successful requests',['Model','Input tokens','Output tokens','Estimated USD']);
   for(const [m,s] of Object.entries(report.summary)){
@@ -213,9 +244,30 @@ function benchmark(report,name){
   }
   if(!report.comparisons.length)line(pairs,['Run two or more models for comparisons.'])[0].colSpan=5;
   add(pairs.closest('article'),'small','Higher cosine means greater word overlap. Lower latency is faster. Intervals use 2,000 paired prompt resamples and require at least two matches. Small samples can be unstable.');
-  const results=table('Responses by prompt',['ID','Model','ms','Cosine','Answer or error']);
+  const results=table('Responses by prompt',['ID','Model','ms','Cosine',...(report.suite?['Strict','Reference']:[]),...(scored?['Facts','Meaning','Format','Review']:[]),'Answer or error']);
+  const choice=document.createElement('select');
+  if(scored){
+    choice.setAttribute('aria-label','Response filter');
+    for(const name of ['All responses','Correct meaning, wrong format','Wrong meaning, correct format','Pending review','Factual errors']){
+      choice.add(new Option(name));
+    }
+    results.closest('article').querySelector('h2').after(choice);
+    choice.onchange=()=>{
+      for(const row of results.rows)row.hidden=choice.selectedIndex>0 && !row.dataset.filters.includes(String(choice.selectedIndex));
+    };
+  }
   for(const m of models)for(const r of report.results[m]){
-    line(results,[r.id,m,num(r.ms),num(r.cosine,3),r.error||r.answer]);
+    line(results,[r.id,m,num(r.ms),num(r.cosine,3),...(report.suite?[r.error?'Error':r.correct?'Pass':'Miss',r.reference]:[]),
+      ...(scored?[...axes.map(k=>k==='factual'&&r.category!=='facts'?'N/A':
+        r.scores[k]==null?'Pending':r.scores[k]?'Pass':'Miss'),
+        r.review?r.review.reviewer+' · '+r.review.note:'Automatic']:[]),r.error||r.answer]);
+    if(scored){
+      const {semantic:s,compliance:c,factual:f}=r.scores;
+      const tr=results.lastElementChild;
+      tr.dataset.filters=[s===true&&c===false,s===false&&c===true,s==null||c==null||(r.category==='facts'&&f==null),f===false].map((ok,i)=>ok?i+1:'').join('');
+      if(r.prompt)add(tr.cells[0],'p',r.prompt);
+      tr.lastElementChild.style.whiteSpace='pre-wrap';
+    }
   }
   $('bench').replaceChildren(panel);
   $('source').textContent=name;

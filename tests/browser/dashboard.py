@@ -49,5 +49,15 @@ with sync_playwright() as pw:
         assert page.locator("#bench tbody").last.locator("tr").count() == 2 * len(prompts)
         page.click("#sample")
         assert page.is_visible("#human") and not errors
+        graded = Path(tmp) / "graded.json"
+        subprocess.run([sys.executable, "-m", "llm_eval_toolkit.cli", "benchmark", "--models",
+                        "demo:echo", "--dataset", "benchmarks/core-100-v1.jsonl",
+                        "--output", str(graded)], check=True, stdout=subprocess.PIPE)
+        page.set_input_files("#file", graded)
+        page.wait_for_selector("#bench article")
+        assert "Answer accuracy" in page.inner_text("#bench")
+        assert page.locator("#bench tbody").nth(1).locator("tr").count() == 6
+        assert page.locator("#bench tbody").last.locator("tr").count() == 100
+        assert not errors
     browser.close()
     print("Dashboard checks passed")
