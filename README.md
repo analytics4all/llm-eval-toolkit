@@ -31,6 +31,11 @@ The two demo targets are deterministic controls, **not actual LLMs**.
   model adapter. Returns evidence excerpts and scores for review.
 - Dataset evaluation: JSONL batch input, per-record details, macro and micro
   summary metrics, and explicit handling of missing references and evidence.
+- Statistical validation: percentile bootstrap confidence intervals, paired
+  t comparisons, exact sign tests, effect sizes, one-sided non-inferiority
+  testing, weighted and unweighted Cohen kappa, Krippendorff alpha, and two-way
+  intraclass correlation. Optional cluster-level inference and reviewer
+  agreement bootstrap intervals.
 - Python code-risk triage: AST-based indicators for shell execution, dynamic
   evaluation, unsafe deserialization, file deletion, outbound requests, and
   possible hardcoded credentials. Never executes scanned code. Reports candidate
@@ -121,6 +126,111 @@ Default unit tests use deterministic fixture adapters to verify scoring and
 aggregation, not to estimate transformer model accuracy. To run the optional
 model smoke tests in GitHub, manually launch the **Live model smoke tests** workflow.
 
+## Statistical validation
+
+Statistical evaluation operates on **matched numerical scores**, not text.
+The synthetic CSV examples demonstrate the format; their example outcomes are
+not results of a real LLM validation study.
+
+```bash
+python -m pip install -e ".[statistics]"
+llm-eval bootstrap-ci examples/paired-scores.csv --column ai --cluster-column position_id
+llm-eval compare-paired examples/paired-scores.csv --cluster-column position_id --margin 0.25
+llm-eval reliability examples/reviewer-ratings.csv --method cohen --raters r1 r2 --weights quadratic --categories 1 2 3 4 5
+llm-eval reliability examples/reviewer-ratings.csv --method alpha --scale ordinal --categories 1 2 3 4 5
+llm-eval reliability examples/reviewer-ratings.csv --method icc
+```
+
+To install both optional extras: `python -m pip install -e ".[semantic,statistics]"`.
+
+### Bootstrap and paired model comparisons
+
+The CSV uses one row for each already-matched comparison, with a unique `id`,
+`human` (baseline) and `ai` (candidate) numerical score. Rename columns via
+`--baseline-column`, `--candidate-column`, and `--id-column`. A shared
+`position_id` can index multiple observations from the same position or
+document. Do not feed repeated, correlated observations as independent pairs.
+
+- `bootstrap-ci` returns a percentile bootstrap interval for the mean.
+- `compare-paired` reports the baseline and candidate means, oriented mean
+  difference, difference standard deviation, standard error, two-sided paired
+  t statistic and p-value, t confidence interval, Cohen's paired d_z, exact
+  sign test (nonzero differences), and paired percentile bootstrap interval.
+- The default orientation is candidate minus baseline: positive favors the
+  candidate. Use `--lower-is-better` for cost, error rates, latency, or other
+  metrics where smaller values are desirable.
+- If `--cluster-column` is specified, average scores **within clusters first**,
+  then analyze independent cluster means. This estimates the equal-cluster
+  mean, not the row-weighted mean when cluster sizes vary. Cluster resampling
+  keeps matched pairs together. It does not fit a multilevel or crossed
+  position-by-rater model; inference assumes independent clusters and is
+  conditional on the scoring setup. If reviewers create dependencies across
+  positions, use a suitable crossed-effects analysis.
+- Configure `--confidence` (default .95), `--resamples` (default 10,000 for
+  paired/mean, 2,000 for agreement), and `--seed` (default 42). Percentile
+  intervals can be inaccurate for small, skewed, or degenerate samples; they are
+  not bias-corrected or studentized. The sign test is a separate test of signs,
+  not a test of the mean. Zero difference variance suppresses t inference.
+- Missing or nonfinite scores, duplicate IDs, misaligned sequences and invalid
+  margins fail explicitly. Resolve missing matched pairs and define the
+  missingness strategy before testing.
+
+### Non-inferiority
+
+Only runs when a positive, prespecified margin is supplied. Let d be the
+oriented candidate improvement (higher is better). The hypotheses are
+H0: mean(d) <= -margin, H1: mean(d) > -margin.
+
+The primary test uses independent-unit t inference, with the one-sided lower
+confidence bound and p-value based on `--alpha` (default .05). Non-inferiority
+is demonstrated only when the lower bound is strictly above -margin.
+The percentile bootstrap lower bound is reported as a sensitivity analysis,
+not as an independent confirmatory test. An undefined t test produces
+`not_estimable`; a failed test produces `not_demonstrated`, which does not
+establish inferiority or equivalence.
+
+The .25 example margin is illustrative, not a recommended threshold.
+Choose and justify the margin, sample size, confidence level, test, primary
+metric, missingness plan and clustering before inspecting the held-out results.
+Consider multiplicity if testing several endpoints or models. A non-significant
+paired difference by itself does not demonstrate non-inferiority.
+
+### Reviewer agreement
+
+Use a long-form CSV with one row per `item_id`, `rater_id`, and `rating`.
+Blank or absent ratings are missing, never zero. Duplicate item/rater rows are
+rejected. Select two reviewers for Cohen kappa via `--raters`.
+
+| Metric | Interpretation and missing data |
+|---|---|
+| Cohen kappa | Two fixed raters; nominal, linear, or quadratic disagreements. Only complete pairs. Weighted modes require explicitly ordered categories. |
+| Krippendorff alpha | Multiple raters, nominal/ordinal/interval scales. Uses coincidence weighting; includes units with >=2 nonmissing ratings. Ordinal distance uses cumulative marginal frequencies; specify category ordering. |
+| ICC(2,1), ICC(2,k) | Two-way absolute agreement, single rating or panel average. |
+| ICC(3,1), ICC(3,k) | Two-way consistency, single rating or panel average. |
+
+ICC requires the same reviewers to rate each complete item with numeric
+interval-scale scores. Missing entries cause an error unless
+`--drop-incomplete` is explicitly supplied. The number dropped is reported;
+listwise deletion may introduce bias. A negative agreement coefficient is
+retained; a zero expected-disagreement denominator is undefined (JSON null),
+not perfect agreement.
+
+Agreement intervals use item-level percentile bootstrap, keeping each item's
+reviewer panel together. This estimates variation over items conditional on the
+observed raters, not uncertainty from sampling new raters. Undefined bootstrap
+replicates are counted; when more than 5% are undefined, the interval is withheld
+as a conservative reporting convention. Consider the number of independent
+items, rating prevalence, assignment design, and missingness when interpreting
+these metrics. No universal agreement threshold is assumed.
+
+### Method references
+
+- [SciPy paired t-test](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_rel.html)
+- [SciPy bootstrap percentile intervals](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html)
+- [Methods for equivalence and noninferiority testing](https://pmc.ncbi.nlm.nih.gov/articles/PMC2701110/)
+- [Krippendorff: Computing alpha reliability](https://www.asc.upenn.edu/sites/default/files/2021-03/Computing%20Krippendorff%27s%20Alpha-Reliability.pdf)
+- [Koo and Li: ICC reporting guidelines](https://pmc.ncbi.nlm.nih.gov/articles/PMC4913118/)
+
 ## Connect your test application
 
 Implement a callable accepting `TestRequest` and returning a text response.
@@ -147,8 +257,8 @@ the harness, not measurements of a real model's security.
 |---|---|
 | Similarity | BERTScore, ROUGE, optimal alignment and threshold calibration |
 | Quality | Claim extraction, multi-passage evidence reasoning, rubric judging |
-| Human evaluation | Blind pairwise review, reviewer agreement |
-| Statistics | Paired uncertainty, non-inferiority, repeated generations |
+| Human evaluation | Blind paired review workflow, rubric management, reviewer assignment |
+| Statistics | Crossed-effects models, BCa bootstrap, power analysis, multiplicity corrections, repeated generations |
 | Code security | Multi-language scanning, SAST integration, secret and dependency checks, sandbox policy |
 | Red teaming | Document ingestion, permission boundaries, canary exfiltration, mock tool calls |
 | Robustness | Perturbations, paraphrases and repeatability |

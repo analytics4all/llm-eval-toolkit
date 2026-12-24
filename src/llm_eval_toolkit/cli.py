@@ -9,6 +9,9 @@ from .quality import lexical_cosine, phrase_coverage
 from .semantic import evaluate_similarity, split_units
 from .groundedness import evaluate_groundedness
 from .dataset import evaluate_records
+from .statistical import bootstrap_mean_ci, compare_paired
+from .reliability import cohen_kappa, krippendorff_alpha, intraclass_correlation
+from .stat_io import score_columns, rating_matrix
 from .models import (SentenceTransformerEmbedder, TransformersNLIScorer,
                      DEFAULT_EMBEDDING_MODEL, DEFAULT_NLI_MODEL)
 
@@ -47,6 +50,19 @@ def _read(path):
 
 
 
+def _stat_options(parser, *, resamples=10_000):
+    parser.add_argument("--confidence", type=float, default=.95)
+    parser.add_argument("--resamples", type=int, default=resamples)
+    parser.add_argument("--seed", type=int, default=42)
+
+
+def _score_options(parser):
+    parser.add_argument("dataset", type=Path)
+    parser.add_argument("--id-column", default="id")
+    parser.add_argument("--cluster-column", help="Average scores within independent clusters first")
+    _stat_options(parser)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="llm-eval")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -81,6 +97,28 @@ def main(argv=None) -> int:
     _model_options(batch)
     _embedding_options(batch)
     _nli_options(batch)
+    bootstrap = sub.add_parser("bootstrap-ci", help="Percentile bootstrap confidence interval of a score mean")
+    _score_options(bootstrap)
+    bootstrap.add_argument("--column", required=True, help="Numeric score column")
+    paired = sub.add_parser("compare-paired", help="Paired t test, sign test, bootstrap and optional non-inferiority")
+    _score_options(paired)
+    paired.add_argument("--baseline-column", default="human")
+    paired.add_argument("--candidate-column", default="ai")
+    paired.add_argument("--lower-is-better", action="store_true")
+    paired.add_argument("--margin", type=float, help="Prespecified positive non-inferiority margin")
+    paired.add_argument("--alpha", type=float, default=.05)
+    agreement = sub.add_parser("reliability", help="Cohen kappa, Krippendorff alpha, or two-way ICC")
+    agreement.add_argument("dataset", type=Path)
+    agreement.add_argument("--method", required=True, choices=["cohen", "alpha", "icc"])
+    agreement.add_argument("--scale", choices=["nominal", "ordinal", "interval"], default="nominal")
+    agreement.add_argument("--weights", choices=["none", "linear", "quadratic"], default="none")
+    agreement.add_argument("--categories", nargs="+", help="Ordered labels required for ordinal/weighted agreement")
+    agreement.add_argument("--raters", nargs="+", help="Explicit subset of rater IDs")
+    agreement.add_argument("--item-column", default="item_id")
+    agreement.add_argument("--rater-column", default="rater_id")
+    agreement.add_argument("--rating-column", default="rating")
+    agreement.add_argument("--drop-incomplete", action="store_true", help="Explicitly permit listwise deletion for ICC")
+    _stat_options(agreement, resamples=2_000)
     coverage = sub.add_parser("coverage", help="Required phrases, one per line")
     coverage.add_argument("requirements", type=Path)
     coverage.add_argument("candidate", type=Path)
@@ -123,10 +161,42 @@ def main(argv=None) -> int:
                                   similarity_threshold=args.similarity_threshold, nli_threshold=args.nli_threshold,
                                   unit_mode=args.unit_mode, evidence_mode=args.evidence_mode,
                                   max_pairs=args.max_pairs)
+    elif args.command == "bootstrap-ci":
+        values, clusters = score_columns(args.dataset, [args.column], id_column=args.id_column,
+                                         cluster_column=args.cluster_column)
+        result = bootstrap_mean_ci(values[0], clusters=clusters, confidence=args.confidence,
+                                   resamples=args.resamples, seed=args.seed)
+    elif args.command == "compare-paired":
+        values, clusters = score_columns(args.dataset, [args.baseline_column, args.candidate_column],
+                                         id_column=args.id_column, cluster_column=args.cluster_column)
+        result = compare_paired(*values, clusters=clusters, higher_is_better=not args.lower_is_better,
+                                confidence=args.confidence, noninferiority_margin=args.margin,
+                                alpha=args.alpha, resamples=args.resamples, seed=args.seed)
+    elif args.command == "reliability":
+        if args.method != "cohen" and args.weights != "none":
+            parser.error("--weights is only for Cohen kappa; use --scale for Krippendorff alpha")
+        if args.method != "alpha" and args.scale != "nominal":
+            parser.error("--scale is only for Krippendorff alpha")
+        if args.method != "icc" and args.drop_incomplete:
+            parser.error("--drop-incomplete is only for ICC")
+        if args.categories and (args.method == "icc" or (args.method == "alpha" and args.scale != "ordinal")):
+            parser.error("--categories is for Cohen kappa or ordinal Krippendorff alpha")
+        ratings, items, raters = rating_matrix(
+            args.dataset, item_column=args.item_column, rater_column=args.rater_column,
+            rating_column=args.rating_column, numeric=args.method=="icc" or args.scale=="interval",
+            raters=args.raters)
+        options = dict(resamples=args.resamples, confidence=args.confidence, seed=args.seed)
+        if args.method == "cohen":
+            result = cohen_kappa(ratings, weights=args.weights, categories=args.categories, **options)
+        elif args.method == "alpha":
+            result = krippendorff_alpha(ratings, scale=args.scale, categories=args.categories, **options)
+        else:
+            result = intraclass_correlation(ratings, drop_incomplete=args.drop_incomplete, **options)
+        result["rater_ids"] = raters
     else:
         result = phrase_coverage(args.requirements.read_text(encoding="utf-8").splitlines(),
                                  args.candidate.read_text(encoding="utf-8"))
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2, allow_nan=False))
     return 0
 
 

@@ -4,12 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "llm-eval-toolkit"
-version = "0.2.0"
+version = "0.3.0"
 description = "Model-agnostic quality and security evaluation tools for LLM applications."
 requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
+statistics = ["scipy>=1.10,<2"]
 semantic = ["sentence-transformers>=3.4,<6", "transformers>=4.45,<5", "torch>=2.3,<3", "sentencepiece>=0.2,<1"]
 
 [project.scripts]
