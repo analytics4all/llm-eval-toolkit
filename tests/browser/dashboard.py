@@ -36,5 +36,18 @@ with sync_playwright() as pw:
     page.set_viewport_size({"width": 375, "height": 812})
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     assert not errors, errors
+    import subprocess, sys, tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "benchmark.json"
+        subprocess.run([sys.executable, "-m", "llm_eval_toolkit.cli", "benchmark", "--models",
+                        "demo:echo", "demo:last", "--dataset", "examples/questions.jsonl",
+                        "--output", str(out)], check=True, stdout=subprocess.PIPE)
+        page.set_input_files("#file", out)
+        page.wait_for_selector("#bench article")
+        assert "demo:echo" in page.inner_text("#bench")
+        prompts = Path("examples/questions.jsonl").read_text().splitlines()
+        assert page.locator("#bench tbody").last.locator("tr").count() == 2 * len(prompts)
+        page.click("#sample")
+        assert page.is_visible("#human") and not errors
     browser.close()
     print("Dashboard checks passed")

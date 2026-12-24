@@ -19,6 +19,58 @@ llm-eval scan-output examples/generated-answer.md
 
 The two demo targets are deterministic controls, **not actual LLMs**.
 
+## Live benchmarking
+
+Try the offline controls first. Open dashboard.html and select **Open report**
+to load the resulting file. Demo models echo the prompt or its last word.
+Their timings are synthetic controls.
+
+```bash
+llm-eval benchmark --models demo:echo demo:last \
+  --dataset examples/questions.jsonl --output demo.json
+```
+
+Use one or more explicit provider:model identifiers. Replace the example IDs
+with text models available to your account. Set only the corresponding
+environment variables. Cloud requests send the prompt to the selected providers
+and can incur charges. Never put keys in the dataset, command or prices file.
+
+| Provider | Configuration |
+|---|---|
+| openai | OPENAI_API_KEY, Chat Completions |
+| anthropic | ANTHROPIC_API_KEY, Messages |
+| gemini | GEMINI_API_KEY, generateContent |
+| ollama | Local server at 127.0.0.1:11434 with model already installed |
+
+```bash
+llm-eval benchmark --models openai:gpt-4o-mini anthropic:claude-sonnet-4-5 gemini:gemini-2.5-flash \
+  --dataset examples/questions.jsonl --output results.json --max-tokens 512 --timeout 60
+llm-eval benchmark --models ollama:llama3.2 ollama:qwen2.5 \
+  --dataset examples/questions.jsonl --output local.json
+```
+
+Each JSONL line needs a unique string id, prompt and optional string reference.
+Output must be a new file. Keep it private because responses can repeat inputs.
+Requests run sequentially once per prompt and model, rotating the starting model.
+Timeout is in seconds per socket operation. No automatic retries. Exit code 1
+signals request failures recorded in the report. Fix authentication or rate limits
+before rerunning. Interrupted runs can leave an empty file.
+
+Optionally pass `--prices prices.json` mapping exact model IDs to input and
+output USD per million tokens, for example `{"openai:gpt-4o-mini":[1,2]}`
+(illustrative rates only). Costs use provider counts including Gemini thought
+tokens when reported. Cache discounts, special tiers and failed calls are
+excluded. Missing rates or incomplete counts give unavailable estimates.
+
+Median and nearest-rank p95 measure full successful request latency including
+network time. Output tokens/s divides generated tokens by successful request
+time. Requests/s divides successes by all measured request time including
+failures. Tokenizers differ across providers. Text may be truncated by token
+limits. Lexical cosine measures word overlap with references, not factuality.
+Paired differences use matched successes with available values and 2,000
+prompt bootstrap draws. Intervals assume independent prompts, exclude generation
+variability across runs and are unadjusted for multiple comparisons.
+
 ## Blind paired review
 
 Send [reviewer.html](reviewer.html) with each assigned packet. Open the HTML file locally in a modern browser and choose **Open reviewer JSON**. Score both answers and choose a preference for every prompt. **Save draft** downloads a file you can reopen later. Changes stay in memory until downloaded. Return only the **completed review** JSON to the coordinator. The built-in sample is for practice.
@@ -305,7 +357,7 @@ the harness, not measurements of a real model's security.
 | Code security | Multi-language scanning, SAST integration, secret and dependency checks, sandbox policy |
 | Red teaming | Document ingestion, permission boundaries, canary exfiltration, mock tool calls |
 | Robustness | Perturbations, paraphrases and repeatability |
-| Performance | Latency, cost, token usage and rate limits |
+| Performance | Concurrent load tests and rate-limit handling |
 | Reporting | Structured exports, baselines and risk gates |
 
 ## Security testing policy

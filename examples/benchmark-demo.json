@@ -1,0 +1,178 @@
+{
+  "format": "benchmark-v1",
+  "max_tokens": 512,
+  "timeout": 60,
+  "prices": {},
+  "summary": {
+    "demo:echo": {
+      "success": 4,
+      "attempts": 4,
+      "scored": 4,
+      "cosine": 0.08333333333333333,
+      "median_ms": 0.0024134999421221437,
+      "p95_ms": 0.008572000069761998,
+      "requests_s": 274951.8861858769,
+      "tokens_s": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "usd": null
+    },
+    "demo:last": {
+      "success": 4,
+      "attempts": 4,
+      "scored": 4,
+      "cosine": 0.25,
+      "median_ms": 0.002726999923652329,
+      "p95_ms": 0.006199999916134402,
+      "requests_s": 300616.2678436646,
+      "tokens_s": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "usd": null
+    }
+  },
+  "comparisons": [
+    {
+      "base": "demo:echo",
+      "model": "demo:last",
+      "metric": "cosine",
+      "n": 4,
+      "stats": {
+        "method": "percentile_bootstrap",
+        "confidence": 0.95,
+        "resamples": 2000,
+        "seed": 42,
+        "independent_units": 4,
+        "estimate": 0.16666666666666669,
+        "status": "estimated",
+        "valid_resamples": 2000,
+        "undefined_resamples": 0,
+        "confidence_interval": [
+          0.0,
+          0.5
+        ],
+        "raw_observations": 4,
+        "estimand": "observation_mean",
+        "warning": "Few independent units; intervals can be unstable"
+      }
+    },
+    {
+      "base": "demo:echo",
+      "model": "demo:last",
+      "metric": "ms",
+      "n": 4,
+      "stats": {
+        "method": "percentile_bootstrap",
+        "confidence": 0.95,
+        "resamples": 2000,
+        "seed": 42,
+        "independent_units": 4,
+        "estimate": -0.0003105000132563873,
+        "status": "estimated",
+        "valid_resamples": 2000,
+        "undefined_resamples": 0,
+        "confidence_interval": [
+          -0.001686250129750988,
+          0.0004412501084516407
+        ],
+        "raw_observations": 4,
+        "estimand": "observation_mean",
+        "warning": "Few independent units; intervals can be unstable"
+      }
+    }
+  ],
+  "results": {
+    "demo:echo": [
+      {
+        "model": "demo:echo",
+        "id": "capital",
+        "error": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "usd": null,
+        "cosine": 0.0,
+        "answer": "What is the capital of Japan? Answer with one word.",
+        "ms": 0.008572000069761998
+      },
+      {
+        "model": "demo:echo",
+        "id": "math",
+        "error": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "usd": null,
+        "cosine": 0.0,
+        "answer": "Return just the result of 7 times 8.",
+        "ms": 0.0032109999210661044
+      },
+      {
+        "model": "demo:echo",
+        "id": "translation",
+        "error": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "usd": null,
+        "cosine": 0.0,
+        "answer": "Give the Spanish translation of water.",
+        "ms": 0.001615999963178183
+      },
+      {
+        "model": "demo:echo",
+        "id": "echo",
+        "error": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "usd": null,
+        "cosine": 0.3333333333333333,
+        "answer": "Repeat exactly the final word of this sentence: sunflower",
+        "ms": 0.001148999899669434
+      }
+    ],
+    "demo:last": [
+      {
+        "model": "demo:last",
+        "id": "capital",
+        "error": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "usd": null,
+        "cosine": 0.0,
+        "answer": "word.",
+        "ms": 0.006199999916134402
+      },
+      {
+        "model": "demo:last",
+        "id": "math",
+        "error": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "usd": null,
+        "cosine": 0.0,
+        "answer": "8.",
+        "ms": 0.00358199986294494
+      },
+      {
+        "model": "demo:last",
+        "id": "translation",
+        "error": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "usd": null,
+        "cosine": 0.0,
+        "answer": "water.",
+        "ms": 0.001871999984359718
+      },
+      {
+        "model": "demo:last",
+        "id": "echo",
+        "error": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "usd": null,
+        "cosine": 1.0,
+        "answer": "sunflower",
+        "ms": 0.0016520000372111099
+      }
+    ]
+  }
+}
