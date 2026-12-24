@@ -1,0 +1,13 @@
+{
+  "models": ["baseline", "candidate"],
+  "reviewers": ["Sam", "Jo", "Lee"],
+  "rubric": {
+    "accuracy": ["Wrong", "Partially correct", "Fully correct"],
+    "clarity": ["Confusing", "Understandable", "Clear and concise"]
+  },
+  "items": [
+    {"id":"q1", "prompt":"What is 3 squared?", "answers":{"baseline":"6","candidate":"9"}},
+    {"id":"q2", "prompt":"Name the capital of France.", "answers":{"baseline":"Paris","candidate":"Lyon"}},
+    {"id":"q3", "prompt":"What gas do plants absorb during photosynthesis?", "answers":{"baseline":"Carbon dioxide","candidate":"CO2"}}
+  ]
+}

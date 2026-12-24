@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Evaluation dashboard · LLM Eval Toolkit</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1190px;padding:0 4% 60px;background:#f3f6f5;color:#173432;font:15px/1.5 system-ui;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:20px 0;border-bottom:1px solid #ccd9d6}
+header b,.push{margin-right:auto}
+header b:before{content:"";display:inline-block;background:#087766;width:11px;height:18px;border-radius:4px;box-shadow:14px 0 #80cbb6;vertical-align:middle;margin-right:22px}
+button,select,input{font:inherit;color:inherit;border:1px solid #c7d5d1;background:white;border-radius:9px;padding:8px 13px;max-width:100%}
+button,select{cursor:pointer}
+button:hover{border-color:#087766}
+#open{background:#086957;color:white}
+h1{font:normal clamp(34px,4vw,52px) Georgia;letter-spacing:-1.6px;margin:24px 0 6px}
+h2{font-size:18px;margin:0 0 8px}
+p,small{color:#506765;margin:5px 0}
+small{font-size:13px}
+#source{background:#fff1cd;color:#805108;padding:4px 10px;border-radius:6px}
+#source.real{background:#d8f4eb;color:#075c4c}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin:20px 0 16px}
+article{background:white;border:1px solid #dce5e1;border-radius:17px;padding:22px;min-width:0;margin-bottom:16px}
+.grid article{margin:0}
+strong{font:normal 39px Georgia;display:block}
+.bar{display:flex;border-radius:8px;overflow:hidden;height:26px;margin:20px 0 14px}
+.a{background:#7562c7}.b{background:#008675}.t{background:#bdc9ce}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cols b{font-size:20px;display:block}
+#metrics{display:flex;gap:28px;flex-wrap:wrap;margin:15px 0}
+table{width:100%;border-collapse:collapse;text-align:left;margin:12px 0}
+td,th{border-bottom:1px solid #e4ebe8;padding:12px 8px;min-width:76px}
+th{font-size:13px;color:#516968;font-weight:550}
+.scroll{overflow:auto}
+.axis{position:relative;height:24px;min-width:150px;background:linear-gradient(to right,#f1effb 50%,#e7f6f1 50%);border-radius:5px}
+.axis:before{content:'';position:absolute;left:50%;height:100%;border-left:1px dashed #758584}
+.axis i,.axis b{position:absolute;top:10px;height:4px;border-radius:4px;background:#214d49}
+.axis b{top:6px;width:12px;height:12px;border-radius:50%;transform:translateX(-50%)}
+#error{color:#ab3418}
+details{padding:8px 0}summary{cursor:pointer}
+@media(max-width:760px){.grid{grid-template-columns:1fr}article{padding:15px}header b{width:100%}}
+@media print{body{background:white;print-color-adjust:exact;font-size:11px}button,input,header{display:none}article,tr{break-inside:avoid}.scroll{overflow:visible}td,th{min-width:0;padding:6px}.axis{min-width:95px}select{appearance:none;border:none}*{print-color-adjust:exact}}
+</style>
+<header><b>LLM Eval Toolkit</b><button id="sample">Sample data</button><button onclick="print()">Print / PDF</button><button id="open">Open report ↑</button><input hidden type="file" id="file" accept=".json"></header>
+<div role="alert" id="error"></div>
+<h1>Evaluation dashboard</h1>
+<div class="row"><span id="source"></span><span id="size" class="push"></span><button id="flip">⇄ Swap models</button><select id="level" aria-label="Confidence level"><option>90%</option><option selected>95%</option><option>99%</option></select></div>
+<div class="grid">
+<article><h2>Reviewer preferences</h2><p id="lead"></p><div class="bar" id="bar"></div><div class="cols" id="legend"></div></article>
+<article><h2>Agreement on preferences</h2><div id="metrics"></div><small>Alpha adjusts for chance. A value of 1 means perfect agreement, 0 means chance-level agreement.</small></article>
+</div>
+<article><h2>Paired score differences</h2><p id="direction"></p>
+<div class="scroll"><table><thead id="head"></thead><tbody id="scores"></tbody></table></div>
+<small id="note"></small>
+<details><summary>Calculation details</summary><p>Each prompt has equal weight. We average its reviewers’ paired differences before resampling prompts with replacement 5,000 times using a fixed seed. The endpoints are interpolated percentiles. Intervals assume independent prompts and describe uncertainty for these reviewers. Small samples can give unstable intervals. Scores use the original rubric units. Compare models within each criterion.</p>
+<p>Nominal Krippendorff’s alpha includes ties as a separate category. It is undefined when everyone selects the same category across the study. Unanimity counts prompts where every reviewer made the same choice.</p></details></article>
+<article><div class="row"><h2 class="push">Prompt breakdown</h2><select id="criterion" aria-label="Criterion"></select><select id="filter" aria-label="Agreement filter"><option>All prompts</option><option>Split votes</option><option>Unanimous</option></select></div>
+<div class="scroll"><table><thead id="itemsHead"></thead><tbody id="items"></tbody></table></div><small>Filters apply only to the prompt breakdown. Files are processed locally. Keep reports confidential.</small></article>
+<script>
+const $=id=>document.getElementById(id);
+const mean=x=>x.reduce((a,b)=>a+b,0)/x.length;
+const fmt=x=>x.toFixed(2), signed=x=>(x>0?'+':'')+fmt(x);
+const pct=x=>(100*x).toFixed(1)+'%';
+function add(parent,tag,value='',cls=''){
+  const el=document.createElement(tag);
+  el.textContent=value;
+  el.className=cls;
+  parent.append(el);
+  return el;
+}
+function line(parent,values,tag='td'){
+  const row=add(parent,'tr');
+  return values.map(v=>add(row,tag,v));
+}
+function bootstrap(values,confidence){
+  if(values.length<2)return null;
+  let seed=42;
+  const draws=[];
+  for(let i=0;i<5000;i++){
+    let sum=0;
+    for(let j=0;j<values.length;j++){
+      seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+      sum+=values[Math.floor(seed/4294967296*values.length)];
+    }
+    draws.push(sum/values.length);
+  }
+  draws.sort((a,b)=>a-b);
+  function q(p){
+    const x=p*(draws.length-1),k=Math.floor(x);
+    return draws[k]+(x-k)*(draws[k+1]-draws[k]);
+  }
+  return [q((1-confidence)/2),q((1+confidence)/2)];
+}
+const label=x=>typeof x==='string'&&x.trim();
+function analyze(rows){
+  if(!Array.isArray(rows)||!rows.length)throw Error();
+  const models=Object.keys(rows[0].scores);
+  const keys=Object.keys(rows[0].scores[models[0]]);
+  if(models.length!==2||models.includes('tie')||!keys.length||![...models,...keys].every(label))throw Error();
+  const groups=new Map(),raters=new Set(),choices=[...models,'tie'];
+  const votes=new Map(choices.map(m=>[m,0]));
+  for(const r of rows){
+    if(!label(r.item)||!label(r.reviewer)||!votes.has(r.preference)||Object.keys(r.scores).length!==2)throw Error();
+    for(const m of models){
+      const s=r.scores[m];
+      if(Object.keys(s).length!==keys.length||!keys.every(k=>Number.isSafeInteger(s[k])&&s[k]>0))throw Error();
+    }
+    if(!groups.has(r.item))groups.set(r.item,[]);
+    const group=groups.get(r.item);
+    if(group.some(v=>v.reviewer===r.reviewer))throw Error();
+    group.push(r);
+    raters.add(r.reviewer);
+    votes.set(r.preference,votes.get(r.preference)+1);
+  }
+  const items=[...groups.values()],n=rows.length,k=items[0].length;
+  if(k<2||items.some(g=>g.length!==k))throw Error();
+  const same=g=>g.every(r=>r.preference===g[0].preference);
+  const observed=mean(items.map(g=>mean(g.map(r=>g.filter(v=>v.preference!==r.preference).length/(k-1)))));
+  const expected=choices.reduce((s,m)=>s+votes.get(m)*(n-votes.get(m)),0)/(n*(n-1));
+  return {models,keys,items,n,votes,same,raters,alpha:expected?1-observed/expected:null};
+}
+let data;
+const score=(g,m,key)=>mean(g.map(r=>r.scores[m][key]));
+function render(){
+  const {models:[a,b],keys,items,n,votes,same,raters,alpha}=data;
+  $('size').textContent=items.length+' prompts · '+n+' reviews · '+raters.size+' reviewers';
+  const diff=votes.get(b)-votes.get(a);
+  $('lead').textContent=diff===0?'Both models received equal votes.':(diff>0?b:a)+' received '+Math.abs(diff)+' more votes than '+(diff>0?a:b)+'.';
+  for(const id of ['bar','legend','metrics','head','scores'])$(id).replaceChildren();
+  for(const [m,c] of [[a,'a'],[b,'b'],['tie','t']]){
+    const v=votes.get(m);
+    add($('bar'),'div','',c).style.width=100*v/n+'%';
+    const box=add($('legend'),'div');
+    add(box,'i','','dot '+c);
+    add(box,'span',m==='tie'?'Ties':m);
+    add(box,'b',pct(v/n));
+    add(box,'small',v+' votes');
+  }
+  for(const [v,name] of [[alpha===null?'Undefined':fmt(alpha),'Krippendorff’s α'],[pct(items.filter(same).length/items.length),'Unanimous prompts']]){
+    const box=add($('metrics'),'div');
+    add(box,'strong',v);
+    add(box,'small',name);
+  }
+  $('direction').textContent=b+' minus '+a+' · Positive values favor '+b+'.';
+  const level=$('level').value;
+  const stats=keys.map(key=>{
+    const x=items.map(g=>score(g,a,key)),y=items.map(g=>score(g,b,key));
+    const d=y.map((v,i)=>v-x[i]);
+    return {key,x:mean(x),y:mean(y),d:mean(d),ci:bootstrap(d,parseInt(level)/100)};
+  });
+  const limit=Math.max(1,Math.ceil(Math.max(...stats.flatMap(s=>[s.d,...s.ci||[]]).map(Math.abs))));
+  const pos=x=>50+49*x/limit+'%';
+  line($('head'),['Criterion',a,b,'Δ','−'+limit+'   ← 0 →   +'+limit,level+' CI'],'th');
+  for(const {key,x,y,d,ci} of stats){
+    const cells=line($('scores'),[key,fmt(x),fmt(y),signed(d),'',ci?ci.map(signed).join(' to '):'Unavailable']);
+    const axis=add(cells[4],'div','','axis');
+    if(ci){
+      const range=add(axis,'i');
+      range.style.left=pos(ci[0]);
+      range.style.width=49*(ci[1]-ci[0])/limit+'%';
+    }
+    add(axis,'b').style.left=pos(d);
+  }
+  $('note').textContent=items.length<2?'At least two prompts are needed for confidence intervals.':'Dots show mean differences. Lines show paired bootstrap intervals. An interval spanning zero is compatible with no difference.';
+  breakdown();
+}
+function breakdown(){
+  const {models:[a,b],items,same}=data,key=$('criterion').value;
+  $('itemsHead').replaceChildren();
+  $('items').replaceChildren();
+  line($('itemsHead'),['Prompt ID',a,b,'Δ','Votes · '+a+' / '+b+' / tie','Agreement'],'th');
+  for(const g of items){
+    if($('filter').selectedIndex===(same(g)?1:2))continue;
+    const x=score(g,a,key),y=score(g,b,key);
+    line($('items'),[g[0].item,fmt(x),fmt(y),signed(y-x),[a,b,'tie'].map(m=>g.filter(r=>r.preference===m).length).join(' / '),same(g)?'Unanimous':'Split']);
+  }
+  if(!$('items').children.length)line($('items'),['No matching prompts'])[0].colSpan=6;
+}
+function load(rows,name){
+  data=analyze(rows);
+  $('source').textContent=name||'Synthetic sample';
+  $('source').className=name?'real':'';
+  $('error').textContent='';
+  $('criterion').replaceChildren(...data.keys.map(k=>new Option(k,k)));
+  $('filter').selectedIndex=0;
+  render();
+}
+$('open').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const file=e.target.files[0];
+  e.target.value='';
+  if(!file)return;
+  try{load(JSON.parse(await file.text()).reviews,file.name);}
+  catch{$('error').textContent='Could not load this file. Choose a complete review-report JSON with two models and equal reviewer counts per prompt. Previous results remain visible.';}
+};
+$('flip').onclick=()=>{data.models.reverse();render();};
+$('level').onchange=render;
+$('criterion').onchange=$('filter').onchange=breakdown;
+$('sample').onclick=()=>{
+  const rows=[];
+  for(let i=0;i<24;i++)for(let j=0;j<3;j++){
+    const x=(i*13+j*7)%23;
+    const preference=j===2&&i%3===0?'tie':i%5===0?'Atlas':i%7===0?'tie':i%4===1?'Atlas':'Orion';
+    rows.push({item:'Q-'+String(i+1).padStart(2,'0'),reviewer:'R'+j,preference,
+      scores:{Atlas:{Accuracy:2+x%4,Clarity:3+x%3,Relevance:3+i%3,Conciseness:3+x%3},
+              Orion:{Accuracy:3+x%3,Clarity:3+(x+1)%3,Relevance:4+i%2,Conciseness:2+(x+1)%4}}});
+  }
+  load(rows);
+};
+$('sample').click();
+</script>
+</html>
