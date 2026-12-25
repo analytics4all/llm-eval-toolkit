@@ -192,6 +192,32 @@ function robustness(report,name){
     line(add(t,'thead'),labels,'th');
     return add(t,'tbody');
   };
+  if(report.semantic){
+    const meta=report.semantic;
+    const summary=table('Semantic robustness',['Model','Comparison','Mean cosine','Cosine if text differs','Same conclusion','Same conclusion if text differs','Both facts correct','Fact grade flipped','Same wrong fact']);
+    const pairedStats=table('Paired model differences',['Comparison','First − second','Measure','Prompts','Difference','95% interval']);
+    const title={cosine:'Cosine',agreement:'Conclusion agreement',both_correct:'Both facts correct'};
+    const score=(v,k)=>v==null?'—':k.includes('cosine')?v.toFixed(3):rate(v);
+    for(const section of meta.sections){
+      const comparison=(section.versus_original?'Original vs. ':'Repeat · ')+section.condition;
+      for(const [m,d] of Object.entries(section.models)){
+        const keys=['cosine','changed_cosine','agreement','changed_agreement','both_correct','fact_flip','same_wrong'];
+        const cells=line(summary,[m,comparison,...keys.map(k=>score(d.stats[k].value,k))]);
+        keys.forEach((k,i)=>{
+          const s=d.stats[k];
+          add(cells[i+2],'br');
+          add(cells[i+2],'small',s.prompts+' prompts · '+s.pairs+' pairs');
+        });
+      }
+      for(const pair of section.paired){
+        const fmt=x=>pair.metric==='cosine'?x.toFixed(3):points(x);
+        line(pairedStats,[comparison,pair.first+' − '+pair.second,title[pair.metric],pair.n,
+          pair.delta?fmt(pair.delta.estimate):'—',pair.delta?.confidence_interval?.map(fmt).join(' to ')??'—']);
+      }
+    }
+    add(summary.closest('article'),'small','Cosine measures relatedness from −1 to 1. Similar answers can contradict each other. Conclusion rates exclude unresolved pairs. Fact checks cover the main answer on factual prompts only. '+meta.reviews+' response reviews supplied.');
+    add(pairedStats.closest('article'),'small','Prompt averages use equal weights. Differences use shared eligible prompts and 2,000 paired bootstrap draws. Percentage point differences are labeled pp. Intervals are exploratory.');
+  }
   const repeat=table('Repeatability',['Model','Wording','Answer agreement','Strict accuracy','Grade flips','Errors']);
   const paired=table('Sensitivity to wording',['Model','Variant','Same answer','Accuracy change','95% interval','Improved / declined','Paired prompts']);
   for(const m of plan.models){
@@ -215,7 +241,7 @@ function robustness(report,name){
   add(repeat.closest('article'),'small','Agreement counts matching pairs of answers after trimming outer whitespace. A flip means both passes and misses occurred for the same prompt. Errors are excluded and reported separately.');
   if(plan.conditions.length===1)paired.closest('article').hidden=true;
   add(paired.closest('article'),'small','Same answer compares all original and variant pairs within a prompt. Accuracy change is variant minus original in percentage points across fully observed prompts. Intervals resample prompts. Small samples can be unstable.');
-  const rows=table('Trial log',['Prompt ID','Model','Wording','Repeat','Grade','Prompt','Response']);
+  const rows=table('Trial log',['Prompt ID','Model','Wording','Repeat','Grade','Prompt','Response',...(report.semantic?['Conclusion','Source']:[])]);
   const picker=document.createElement('select');
   picker.setAttribute('aria-label','Prompt ID');
   picker.add(new Option('All prompts',''));
@@ -225,7 +251,7 @@ function robustness(report,name){
     rows.replaceChildren();
     for(const r of report.results){
       if(picker.value && picker.value!==r.id)continue;
-      const cells=line(rows,[r.id,r.model,r.condition,r.trial,r.error?'Error':r.correct==null?'Unscored':r.correct?'Pass':'Miss',r.prompt,r.error||r.answer]);
+      const cells=line(rows,[r.id,r.model,r.condition,r.trial,r.error?'Error':r.correct==null?'Unscored':r.correct?'Pass':'Miss',r.prompt,r.error||r.answer,...(report.semantic?[r.conclusion??'Pending',r.conclusion_source]:[])]);
       cells[6].style.whiteSpace='pre-wrap';
     }
   }

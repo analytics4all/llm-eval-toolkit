@@ -154,7 +154,22 @@ def main(argv=None) -> int:
     robust.add_argument("--perturb", nargs="+", choices=["preface", "linebreak"], default=[],
                         help="Add an instruction preface or move the final clause onto a new line")
     robust.set_defaults(prices=None)
+    sr = sub.add_parser("semantic-robustness", help="Compare meaning across saved Core 100 trials")
+    sr.add_argument("report", type=Path)
+    sr.add_argument("--dataset", type=Path, required=True)
+    sr.add_argument("--reviews", type=Path)
+    sr.add_argument("--output", type=Path, required=True)
+    sr.add_argument("--embedding-model", default=DEFAULT_EMBEDDING_MODEL)
+    sr.add_argument("--embedding-revision")
+    sr.add_argument("--local-files-only", action="store_true")
+    sr.add_argument("--device", default="cpu")
     args = parser.parse_args(argv)
+    if args.command == "semantic-robustness":
+        from .semantic_robustness import run
+        try:
+            return run(args, _embedder(args))
+        except (ValueError, RuntimeError, OSError, KeyError, TypeError, IndexError, AttributeError) as exc:
+            parser.error(str(exc))
     if args.command == "robustness":
         from .robustness import run
         try:

@@ -66,6 +66,42 @@ Keep model versions, token caps and system conditions consistent across runs.
   It is unavailable for fewer than two paired prompts. Small pilots are descriptive.
   Wording effects can reflect sampling noise. Inspect examples before drawing conclusions.
 
+### Semantic robustness for saved Core 100 runs
+
+Install the semantic extra with `python -m pip install -e '.[semantic]'`.
+Use the same dataset and IDs as the robustness run. This step embeds existing
+answers locally. The first run may download model weights. Use
+`--local-files-only` for an already cached model.
+
+```bash
+llm-eval semantic-robustness full.json --dataset benchmarks/core-100-v1.jsonl \
+  --output semantic.json
+```
+
+Open semantic.json in dashboard.html. Each wording has a within-repeat
+comparison. Each variant also has a comparison against the original, using
+all cross-wording answer pairs. Pair means are averaged equally over eligible
+prompts. Model differences use shared prompt IDs with 2,000 bootstrap draws.
+Their available pairs can differ. Check prompt and pair counts before comparing.
+
+- Cosine measures whole-answer relatedness. A high value can hide contradictory
+  claims or different numbers. Changed-text measures omit identical trimmed text.
+- Conclusion agreement uses canonical answer labels. Conservative rules cover
+  reference matches, selected declarative frames, numeric answers and explicit
+  labels. Ambiguous prose and many incorrect transformations remain pending.
+  Rule coverage favors recognizable answers. Review uncertain cases to improve it.
+- On facts, compare the primary conclusion with the canonical reference.
+  Report both answers correct, a change in correctness, and repetition of the
+  same wrong answer separately. These checks omit incidental claims.
+
+Optional `--reviews decisions.jsonl` supplies one object per reviewed trial.
+Copy the fields model, condition, id, trial, prompt and answer from the saved
+row. Include reviewer and conclusion. Use the exact reference for a correct
+conclusion, the same distinct label for each equivalent wrong conclusion, or
+null to mark ambiguity. Match the original prompt and response verbatim.
+Failed requests never count as agreement. The output retains the original
+metrics and responses. Store response and review files privately.
+
 ## Core 100 v1
 
 [Download the 100-question JSONL](benchmarks/core-100-v1.jsonl). This original
@@ -481,7 +517,7 @@ the harness, not measurements of a real model's security.
 | Statistics | Crossed-effects models, BCa bootstrap, power analysis, multiplicity corrections, repeated generations |
 | Code security | Multi-language scanning, SAST integration, secret and dependency checks, sandbox policy |
 | Red teaming | Document ingestion, permission boundaries, canary exfiltration, mock tool calls |
-| Robustness | Semantic agreement across repeated generations |
+| Robustness | Independent validation of conclusion labels |
 | Performance | Concurrent load tests and rate-limit handling |
 | Reporting | Structured exports, baselines and risk gates |
 
