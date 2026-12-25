@@ -19,6 +19,53 @@ llm-eval scan-output examples/generated-answer.md
 
 The two demo targets are deterministic controls, **not actual LLMs**.
 
+## Robustness and repeatability
+
+Run the five-item Core 100 sample with one hand-written paraphrase per prompt.
+The following offline check uses a deterministic echo control. Replace
+`demo:echo` with `ollama:qwen2.5:0.5b ollama:smollm2:360m` to run two installed
+models. Open the resulting JSON in dashboard.html and select a prompt ID to
+inspect all its responses.
+
+```bash
+llm-eval robustness --models demo:echo --dataset examples/robustness.jsonl \
+  --repeats 3 --output repeat.json
+llm-eval robustness --models ollama:qwen2.5:0.5b ollama:smollm2:360m \
+  --dataset benchmarks/core-100-v1.jsonl --perturb preface linebreak \
+  --repeats 3 --output full.json --dry-run
+```
+
+The second command previews 1,800 calls without network access, credentials
+or output files. Remove `--dry-run` to run. Provider charges can apply.
+Use a fresh output path. A nonzero exit after saving indicates request errors.
+
+Use benchmark JSONL with optional `"variants":{"paraphrase":"alternative text"}`.
+Use the same names on all rows. Omit variants and perturbations for repeats alone.
+The optional preface adds a polite instruction. The line break replaces a space
+at the last sentence or colon boundary, falling back to the first space.
+Check that edits preserve the task, especially for whitespace-sensitive inputs.
+Only prompt text changes. Core 100 uses strict grading. Other references use
+case-sensitive exact matching after trimming. Without references only answer
+agreement is available.
+
+Each repeat shuffles prompt IDs, then model and wording order within each prompt.
+The seed controls scheduling and bootstrap draws. Providers use their default
+sampling settings. Calls are independent single-turn requests, with no retries.
+Keep model versions, token caps and system conditions consistent across runs.
+
+- **Answer agreement** is the fraction of unordered successful repeat pairs
+  with identical text after trimming. It averages equally over prompts with
+  at least two successes. Consistently wrong answers can score 100%.
+- **Grade flips** count prompts with both a pass and a miss for the same wording.
+  Errors are excluded from agreement and accuracy, with counts reported separately.
+- **Same answer** compares all successful original and variant combinations
+  within each prompt. Interpret it alongside ordinary repeat agreement.
+- **Accuracy change** averages variant minus original pass rates across fully
+  observed prompt pairs. A positive change favors the variant. The 95% percentile
+  interval resamples whole prompt IDs 2,000 times, keeping repeats together.
+  It is unavailable for fewer than two paired prompts. Small pilots are descriptive.
+  Wording effects can reflect sampling noise. Inspect examples before drawing conclusions.
+
 ## Core 100 v1
 
 [Download the 100-question JSONL](benchmarks/core-100-v1.jsonl). This original
@@ -434,7 +481,7 @@ the harness, not measurements of a real model's security.
 | Statistics | Crossed-effects models, BCa bootstrap, power analysis, multiplicity corrections, repeated generations |
 | Code security | Multi-language scanning, SAST integration, secret and dependency checks, sandbox policy |
 | Red teaming | Document ingestion, permission boundaries, canary exfiltration, mock tool calls |
-| Robustness | Perturbations, paraphrases and repeatability |
+| Robustness | Semantic agreement across repeated generations |
 | Performance | Concurrent load tests and rate-limit handling |
 | Reporting | Structured exports, baselines and risk gates |
 

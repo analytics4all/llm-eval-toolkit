@@ -59,5 +59,15 @@ with sync_playwright() as pw:
         assert page.locator("#bench tbody").nth(1).locator("tr").count() == 6
         assert page.locator("#bench tbody").last.locator("tr").count() == 100
         assert not errors
+        robust = Path(tmp) / "robustness.json"
+        subprocess.run([sys.executable, "-m", "llm_eval_toolkit.cli", "robustness", "--models",
+                        "demo:echo", "--dataset", "examples/robustness.jsonl", "--repeats", "2",
+                        "--output", str(robust)], check=True, stdout=subprocess.PIPE)
+        page.set_input_files("#file", robust)
+        page.wait_for_selector("#bench select[aria-label='Prompt ID']")
+        assert "Repeatability" in page.inner_text("#bench")
+        page.get_by_label("Prompt ID", exact=True).select_option("fac-01")
+        assert page.locator("#bench tbody").last.locator("tr:visible").count() == 4
+        assert not errors
     browser.close()
     print("Dashboard checks passed")
