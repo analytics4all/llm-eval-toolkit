@@ -142,7 +142,25 @@ def main(argv=None) -> int:
     score.add_argument("--dataset", type=Path, required=True)
     score.add_argument("--reviews", type=Path)
     score.add_argument("--output", type=Path, required=True)
+    robust = sub.add_parser("robustness", help="Repeat prompts and compare wording variants")
+    robust.add_argument("--models", nargs="+", required=True)
+    robust.add_argument("--dataset", type=Path, required=True)
+    robust.add_argument("--output", type=Path, required=True)
+    robust.add_argument("--repeats", type=int, default=3)
+    robust.add_argument("--max-tokens", type=int, default=64)
+    robust.add_argument("--timeout", type=float, default=180)
+    robust.add_argument("--seed", type=int, default=42, help="Schedule and bootstrap seed")
+    robust.add_argument("--dry-run", action="store_true")
+    robust.add_argument("--perturb", nargs="+", choices=["preface", "linebreak"], default=[],
+                        help="Add an instruction preface or move the final clause onto a new line")
+    robust.set_defaults(prices=None)
     args = parser.parse_args(argv)
+    if args.command == "robustness":
+        from .robustness import run
+        try:
+            return run(args)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
     if args.command == "rescore":
         from .dimensions import rescore
         try:
