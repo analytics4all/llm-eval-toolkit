@@ -1,0 +1,15 @@
+{
+  "models": ["set-1", "set-2"],
+  "reviewers": ["R1", "R2", "R3"],
+  "rubric": {"accuracy": ["Incorrect", "Correct"]},
+  "items": [
+    {"id":"math","prompt":"What is 3 squared?","answers":{"set-1":"9","set-2":"6"}},
+    {"id":"fact","prompt":"What is the capital of France?","answers":{"set-1":"Lyon","set-2":"Paris"}},
+    {"id":"logic","prompt":"Ana is taller than Ben. Who is shorter?","answers":{"set-1":"Ana","set-2":"Ben"}},
+    {"id":"grounding","prompt":"The ferry leaves at noon. Does it leave at 12 pm?","answers":{"set-1":"Yes","set-2":"No"}},
+    {"id":"length-1","prompt":"How many minutes are in one hour?","answers":{"set-1":"60","set-2":"There are 60 minutes in one hour."}},
+    {"id":"length-2","prompt":"What is the chemical symbol for oxygen?","answers":{"set-1":"The chemical symbol for oxygen is O.","set-2":"O"}},
+    {"id":"length-3","prompt":"What is 12 plus 5?","answers":{"set-1":"The sum of 12 and 5 is 17.","set-2":"17"}},
+    {"id":"length-4","prompt":"What is the capital of Japan?","answers":{"set-1":"Tokyo","set-2":"The capital of Japan is Tokyo."}}
+  ]
+}

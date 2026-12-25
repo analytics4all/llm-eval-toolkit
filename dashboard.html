@@ -191,9 +191,30 @@ function judgeView(report,name){
     return add(t,'tbody');
   };
   const number=v=>v==null?'Undefined':fmt(v);
-  add(top,'h2',report.judge);
+  const panelMode=report.format==='judge-panel-v1';
+  add(top,'h2',panelMode?'Judge reliability':report.judge);
   if(report.self_judge)add(top,'p','The judge is also one of the evaluated models. Use an independent judge for validation.');
-  if(report.format==='paired-judge-v1'){
+  if(panelMode){
+    const names=Object.keys(report.judges);
+    const rate=r=>r.count+'/'+r.total+' ('+r.interval.map(pct).join(' – ')+')';
+    const counts=(values,keys)=>keys.map(k=>values[k]||0).join(' / ');
+    const k=report.fleiss;
+    add(top,'p','Fleiss’ κ '+number(k.estimate)+' · '+k.items+' complete pairs · '+report.review.length+' flagged for review');
+    add(top,'p','Majority coverage '+rate(report.coverage.majority)+' · Weighted coverage '+rate(report.coverage.weighted));
+    add(top,'small','Ranges are 95% Wilson intervals for coverage. Machine consensus does not establish accuracy.');
+    const t=table('Order stability',['Judge','Weight','Stable (95% CI)','Flips','Failed / abstained','A / B / tie','Longer / shorter / tie']);
+    for(const [name,j] of Object.entries(report.judges)){
+      line(t,[name,report.weights[name],rate(j.stable),j.statuses.disagreement||0,
+        counts(j.statuses,['failed','abstained']),counts(j.position,['A','B','tie']),
+        Object.keys(j.length).length?counts(j.length,['longer','shorter','tie']):'Unavailable']);
+      if(j.constant_criteria.length)add(top,'p',name+' gave constant ratings for '+j.constant_criteria.join(', ')+'.');
+    }
+    add(panel,'p','Position counts include both orders. Length comparisons require stable votes and unequal word counts.');
+    const a=table('Decision audit',['Item',...names,'Majority','Weighted','Review reason']);
+    for(const [id,r] of Object.entries(report.items)){
+      line(a,[id,...names.map(n=>r.votes[n]??'—'),r.majority??'—',r.weighted??'—',r.flags.join(', ')]);
+    }
+  }else if(report.format==='paired-judge-v1'){
     const s=report.summary;
     add(top,'p',pct(s.score_coverage)+' scored · '+pct(s.preference_coverage)+' stable preferences · '+report.requests+' calls');
     add(top,'p',(s.counts.disagreement||0)+' order disagreements · '+(s.counts.abstained||0)+' abstentions · '+(s.counts.failed||0)+' failures');
@@ -223,7 +244,7 @@ function judgeView(report,name){
   $('bench').replaceChildren(panel);
   $('source').textContent=name;
   $('source').className='real';
-  $('size').textContent=report.criteria?'Human calibration':'Paired judge';
+  $('size').textContent=panelMode?'Judge panel':report.criteria?'Human calibration':'Paired judge';
   $('error').textContent='';
   mode(true);
 }
@@ -429,7 +450,7 @@ $('file').onchange=async e=>{
   try{
     const report=JSON.parse(await file.text());
     if(report.format==='robustness-v1')robustness(report,file.name);
-    else if(['paired-judge-v1','judge-calibration-v1'].includes(report.format))judgeView(report,file.name);
+    else if(['paired-judge-v1','judge-calibration-v1','judge-panel-v1'].includes(report.format))judgeView(report,file.name);
     else if(report.format==='benchmark-v1')benchmark(report,file.name);
     else load(report.reviews,file.name);
   }

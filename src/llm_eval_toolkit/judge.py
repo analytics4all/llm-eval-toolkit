@@ -121,11 +121,17 @@ def adjust(scores, offsets, rubric):
                 for c, value in ratings.items()} for m, ratings in scores.items()}
 
 
-def run(args):
-    models, rubric, items = study_data(args.private)
-    provider, _, name = args.model.partition(":")
+def validate_model(model, dry_run):
+    provider, _, name = model.partition(":")
     if provider not in (*KEYS, "ollama") or not re.fullmatch(r"[A-Za-z0-9][\w.:-]*", name):
         raise ValueError("Use a supported provider:model")
+    if not dry_run and provider in KEYS and not os.getenv(KEYS[provider], "").strip():
+        raise ValueError("Set " + KEYS[provider])
+
+
+def run(args, *, allow_failed=False):
+    models, rubric, items = study_data(args.private)
+    validate_model(args.model, args.dry_run)
     if not 0 < args.timeout < float("inf"):
         raise ValueError("Invalid timeout")
     plan = dict(format=VERSION, judge=args.model, models=models, rubric=rubric,
@@ -135,8 +141,6 @@ def run(args):
     if args.dry_run:
         print(json.dumps(plan, indent=2))
         return
-    if provider in KEYS and not os.getenv(KEYS[provider], "").strip():
-        raise ValueError("Set " + KEYS[provider])
     rows = {}
     with args.output.open("x", encoding="utf-8") as stream:
         for uid, item in sorted(items.items()):
@@ -156,7 +160,7 @@ def run(args):
                        preference_coverage=counts["stable"] / len(rows))
         json.dump(dict(**plan, summary=summary, items=rows), stream, indent=2)
     print(json.dumps(summary))
-    if counts["failed"] == len(rows):
+    if not allow_failed and counts["failed"] == len(rows):
         raise ValueError("All judge pairs failed. Check provider and response format.")
 
 

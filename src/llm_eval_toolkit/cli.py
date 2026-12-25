@@ -176,7 +176,22 @@ def main(argv=None) -> int:
     cal.add_argument("submissions", nargs="+", type=Path)
     cal.add_argument("--seed", type=int, default=42)
     cal.add_argument("--output", type=Path, required=True)
+    panel = sub.add_parser("judge-panel", help="Compare live judges or aggregate paired reports")
+    panel.add_argument("private", type=Path)
+    source = panel.add_mutually_exclusive_group(required=True)
+    source.add_argument("--judges", nargs="+")
+    source.add_argument("--reports", type=Path, nargs="+")
+    panel.add_argument("--weights", type=float, nargs="+")
+    panel.add_argument("--output", type=Path, required=True, help="New output directory")
+    panel.add_argument("--timeout", type=float, default=180)
+    panel.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
+    if args.command == "judge-panel":
+        from . import panel
+        try:
+            return panel.run(args)
+        except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as exc:
+            parser.error(str(exc))
     if args.command in ("judge", "judge-calibrate"):
         from . import judge as judging
         try:

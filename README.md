@@ -313,6 +313,41 @@ prompt injection can still bias evaluation. Inspect representative cases first.
   cannot repair position bias. Matching model identifiers and rubrics do not
   guarantee transfer across model revisions or tasks. Keep reports private.
 
+## Multi-judge reliability
+
+Use independent judges and a fresh output directory. These example pairs include four
+questions with one correct answer and four pairs of equivalent answers differing in length.
+The model names in this example label hand-written answer sets.
+
+```bash
+llm-eval review-create examples/judge-pilot.json pilot --copies 3
+llm-eval judge-panel pilot/private.json --judges ollama:qwen2.5:0.5b ollama:smollm2:360m --output panel --dry-run
+llm-eval judge-panel pilot/private.json --judges ollama:qwen2.5:0.5b ollama:smollm2:360m --output panel
+llm-eval judge-panel pilot/private.json --reports panel/judge-1.json panel/judge-2.json --output replay
+```
+
+Open `panel/panel.json` in the dashboard or read `panel/report.md`. Replay accepts
+reports in any order from the same study and rechecks the original decisions offline.
+Live runs contact each selected provider twice per item and preserve individual reports.
+Exact duplicate judge IDs and self-judging are rejected. Check aliases, model lineage
+and revisions yourself. Each judge sees the answers independently.
+
+- A vote must survive both answer orders. A tie is a real vote. Abstentions, failures
+  and unstable preferences leave a missing vote. Both majority rules require over
+  half of the original panel weight and at least two supporting judges. With two
+  judges this requires unanimity. Use positive `--weights 2 1 1` in input order
+  for a three-judge panel only when justified independently. Default weights are equal.
+- Coverage includes every item. Wilson intervals assume independent items. Fleiss’
+  kappa uses unweighted complete panels with ties as a category. Inspect coverage
+  first because exclusions can change the population. A constant category or no
+  complete panels makes kappa undefined. The position and length counts are
+  descriptive diagnostics. Use equivalent answers to isolate verbosity effects.
+- Disagreement, missing votes and weight-sensitive outcomes create fresh blind
+  packets for all original reviewers with tasks. Keep the output directory private.
+  Send each assigned reviewer only their numbered file from `review/` and
+  `reviewer.html`. Use `review/private.json` with `review-report` for these returns.
+  A flagged subset alone cannot validate the judge on the full population.
+
 ## Evaluation dashboard
 
 Open [dashboard.html](dashboard.html) locally. The initial results are synthetic.
