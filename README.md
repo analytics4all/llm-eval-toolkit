@@ -263,6 +263,56 @@ produce an undefined alpha. Use the individual reviews to compare human scores
 with automated results by item ID and model.
 
 
+## LLM judge and human calibration
+
+Use the same paired study for independent human and machine ratings. Choose a judge
+outside the evaluated pair and pin its version. The following commands use the
+example study above and an installed Ollama model for a smoke test. Use a larger
+representative study for validation.
+
+```bash
+llm-eval judge study/private.json --model ollama:qwen2.5:0.5b --output judged.json --dry-run
+llm-eval judge study/private.json --model ollama:qwen2.5:0.5b --output judged.json
+# Collect independent completed packets before viewing judge decisions with reviewers.
+llm-eval judge-calibrate study/private.json judged.json returned/*.json --output calibration.json
+# Optional application to new pairs after inspecting held-out error
+llm-eval judge new-study/private.json --model ollama:qwen2.5:0.5b --calibration calibration.json --output new.json
+```
+
+Open either report in [dashboard.html](dashboard.html). Use a fresh output path
+for each run. The dry run counts requests without contacting a provider. Live
+runs send the rubric, prompt and both answers to the selected provider. Keep
+sensitive data local with Ollama. OpenAI, Anthropic and Gemini use the benchmark
+credentials and may charge for requests. Identifying text inside answers and
+prompt injection can still bias evaluation. Inspect representative cases first.
+
+- Each item gets two calls with A/B swapped. Ollama receives a JSON schema and
+  temperature zero. All providers undergo strict response validation. A failure
+  or abstention in either call excludes the pair. Otherwise scores are averaged
+  by model. Only preferences consistent after restoring identities count, including
+  genuine ties. Disagreement may reflect ordering or sampling variability.
+- Keep reviewers blind to machine ratings and one another. Calibration checks
+  the study contents and completed packets, then uses the original judge readings.
+  It groups prompts ignoring case and repeated whitespace, shuffles with
+  `--seed 42` by default and fits on the first half rounded down before excluding
+  unscored cases. Keep related paraphrases out of separate splits when designing
+  the study. Avoid tuning the judge or selecting seeds on the held-out results.
+- Each criterion gets a mean human-minus-judge offset over fit prompts, with equal
+  weighting of prompts, pairs within prompt, answers and reviewers. This treats
+  rubric levels as equally spaced. Adjusted predictions are clipped to the scale.
+  Test mean absolute error compares predictions with reviewer means. Positive
+  reduction indicates improvement. The 95% percentile interval uses 2,000 paired
+  test-prompt bootstrap draws with the fit and reviewers fixed. Small or constant
+  samples can give uninformative intervals.
+- Preferences remain independent of score offsets. The report compares stable
+  decisions against strict human majorities on held-out items using exact agreement
+  and Cohen’s kappa. Check the denominator and exclusions. Human Krippendorff’s
+  alpha covers the full study. Undefined statistics appear as null.
+- Inspect coverage, rating variation, reviewer agreement and held-out errors before
+  applying offsets. Constant ratings cannot distinguish answers. Calibration
+  cannot repair position bias. Matching model identifiers and rubrics do not
+  guarantee transfer across model revisions or tasks. Keep reports private.
+
 ## Evaluation dashboard
 
 Open [dashboard.html](dashboard.html) locally. The initial results are synthetic.

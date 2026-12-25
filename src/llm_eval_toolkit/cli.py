@@ -163,7 +163,26 @@ def main(argv=None) -> int:
     sr.add_argument("--embedding-revision")
     sr.add_argument("--local-files-only", action="store_true")
     sr.add_argument("--device", default="cpu")
+    judge = sub.add_parser("judge", help="Score blind review pairs in both orders")
+    judge.add_argument("private", type=Path)
+    judge.add_argument("--model", required=True)
+    judge.add_argument("--calibration", type=Path, help="Apply saved offsets alongside raw ratings")
+    judge.add_argument("--output", type=Path, required=True)
+    judge.add_argument("--timeout", type=float, default=180)
+    judge.add_argument("--dry-run", action="store_true")
+    cal = sub.add_parser("judge-calibrate", help="Fit and test judge scores against human packets")
+    cal.add_argument("private", type=Path)
+    cal.add_argument("report", type=Path)
+    cal.add_argument("submissions", nargs="+", type=Path)
+    cal.add_argument("--seed", type=int, default=42)
+    cal.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.command in ("judge", "judge-calibrate"):
+        from . import judge as judging
+        try:
+            return judging.run(args) if args.command == "judge" else judging.calibrate(args)
+        except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as exc:
+            parser.error(str(exc))
     if args.command == "semantic-robustness":
         from .semantic_robustness import run
         try:

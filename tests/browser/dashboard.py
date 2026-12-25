@@ -69,5 +69,21 @@ with sync_playwright() as pw:
         page.get_by_label("Prompt ID", exact=True).select_option("fac-01")
         assert page.locator("#bench tbody").last.locator("tr:visible").count() == 4
         assert not errors
+        paired = dict(format="paired-judge-v1", judge="local", models=["x", "y"],
+                      rubric={"accuracy": ["poor", "good"]}, items={"q1": dict(status="failed")},
+                      summary=dict(score_coverage=0, preference_coverage=0,
+                                   counts={"failed": 1}, constant_criteria=[]))
+        calibrated = dict(format="judge-calibration-v1", judge="local", fit_scored=1,
+                          fit_prompts=1, test_scored=2, test_prompts=2, preference_pairs=0,
+                          held_out_items=2, no_majority=1, preference=None,
+                          human_agreement={"estimate": None}, audit={},
+                          criteria=dict(accuracy=dict(offset=.5, raw_mae=.5, adjusted_mae=0,
+                                                      mae_reduction=bootstrap_mean_ci([.5, .5]))))
+        for payload, expected in [(paired, "Blind pairs"), (calibrated, "Held-out mean absolute error")]:
+            page.set_input_files("#file", dict(name="judge.json", mimeType="application/json",
+                                               buffer=json.dumps(payload).encode()))
+            page.get_by_text(expected, exact=True).wait_for()
+            assert not page.inner_text("#error")
+            assert not errors
     browser.close()
     print("Dashboard checks passed")

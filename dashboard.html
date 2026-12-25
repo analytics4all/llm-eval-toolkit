@@ -180,6 +180,53 @@ function breakdown(){
   }
   if(!$('items').children.length)line($('items'),['No matching prompts'])[0].colSpan=6;
 }
+function judgeView(report,name){
+  const panel=document.createElement('div');
+  const top=add(panel,'article');
+  const table=(title,headers)=>{
+    const card=add(panel,'article');
+    add(card,'h2',title);
+    const t=add(add(card,'div','','scroll'),'table');
+    line(add(t,'thead'),headers,'th');
+    return add(t,'tbody');
+  };
+  const number=v=>v==null?'Undefined':fmt(v);
+  add(top,'h2',report.judge);
+  if(report.self_judge)add(top,'p','The judge is also one of the evaluated models. Use an independent judge for validation.');
+  if(report.format==='paired-judge-v1'){
+    const s=report.summary;
+    add(top,'p',pct(s.score_coverage)+' scored · '+pct(s.preference_coverage)+' stable preferences · '+report.requests+' calls');
+    add(top,'p',(s.counts.disagreement||0)+' order disagreements · '+(s.counts.abstained||0)+' abstentions · '+(s.counts.failed||0)+' failures');
+    if(s.constant_criteria.length)add(top,'p','No score variation across answers for '+s.constant_criteria.join(', ')+'.');
+    const t=table('Blind pairs',['Item','Status','Preference','Model',...Object.keys(report.rubric)]);
+    if(report.calibration)add(top,'p','Scores show raw → adjusted values. Preferences use the original decisions.');
+    for(const [id,r] of Object.entries(report.items)){
+      for(const m of report.models){
+        line(t,[id,r.status,r.preference??'—',m,...Object.keys(report.rubric).map(c=>
+          r.adjusted?fmt(r.scores[m][c])+' → '+fmt(r.adjusted[m][c]):r.scores?.[m][c]??'—')]);
+      }
+    }
+  }else{
+    const p=report.preference;
+    add(top,'p',report.fit_scored+' of '+report.fit_prompts+' fit prompts scored · '+report.test_scored+' of '+report.test_prompts+' test prompts scored');
+    add(top,'p',report.preference_pairs+' of '+report.held_out_items+' test items comparable · '+report.no_majority+' without a human majority');
+    add(top,'p','Majority agreement '+(p?pct(p.exact_agreement):'unavailable')+' · Cohen’s κ '+number(p?.estimate)+' · Human α across all items '+number(report.human_agreement.estimate));
+    const t=table('Held-out mean absolute error',['Criterion','Offset','Raw','Adjusted','Reduction','95% interval']);
+    for(const [c,v] of Object.entries(report.criteria)){
+      const ci=v.mae_reduction.confidence_interval;
+      line(t,[c,signed(v.offset),fmt(v.raw_mae),fmt(v.adjusted_mae),signed(v.mae_reduction.estimate),ci?ci.map(fmt).join(' to '):'Unavailable']);
+    }
+    add(panel,'p','Positive reductions indicate lower error in rubric points. Prompt bootstrap intervals can be unstable for small samples.');
+    const a=table('Preference audit',['Item','Split','Status','Human majority','Judge']);
+    for(const [id,r] of Object.entries(report.audit))line(a,[id,r.split,r.status,r.majority??'—',r.judge??'—']);
+  }
+  $('bench').replaceChildren(panel);
+  $('source').textContent=name;
+  $('source').className='real';
+  $('size').textContent=report.criteria?'Human calibration':'Paired judge';
+  $('error').textContent='';
+  mode(true);
+}
 function robustness(report,name){
   const panel=document.createElement('div');
   const plan=report.plan;
@@ -382,10 +429,11 @@ $('file').onchange=async e=>{
   try{
     const report=JSON.parse(await file.text());
     if(report.format==='robustness-v1')robustness(report,file.name);
+    else if(['paired-judge-v1','judge-calibration-v1'].includes(report.format))judgeView(report,file.name);
     else if(report.format==='benchmark-v1')benchmark(report,file.name);
     else load(report.reviews,file.name);
   }
-  catch{$('error').textContent='Could not load this file. Choose a robustness, benchmark or review-report JSON. Previous results remain visible.';}
+  catch{$('error').textContent='Could not load this file. Choose a judge, calibration, robustness, benchmark or review-report JSON. Previous results remain visible.';}
 };
 $('flip').onclick=()=>{data.models.reverse();render();};
 $('level').onchange=render;

@@ -23,7 +23,7 @@ class NoRedirect(request.HTTPRedirectHandler):
         return None
 
 
-def generate(spec, prompt, limit, timeout):
+def generate(spec, prompt, limit, timeout, *, schema=None):
     provider, model = spec.split(":", 1)
     headers = {"Content-Type": "application/json"}
     messages = [{"role": "user", "content": prompt}]
@@ -45,6 +45,9 @@ def generate(spec, prompt, limit, timeout):
     else:
         url = "http://127.0.0.1:11434/api/chat"
         body = dict(model=model, messages=messages, stream=False, options={"num_predict": limit})
+        if schema is not None:
+            body["format"] = schema
+            body["options"].update(temperature=0, num_thread=1)
     handlers = [NoRedirect()]
     if provider == "ollama":
         handlers.append(request.ProxyHandler({}))
