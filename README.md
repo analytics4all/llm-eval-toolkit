@@ -19,6 +19,136 @@ llm-eval scan-output examples/generated-answer.md
 
 The two demo targets are deterministic controls, **not actual LLMs**.
 
+## Core 100 v1
+
+[Download the 100-question JSONL](benchmarks/core-100-v1.jsonl). This original
+English test suite is a fixed regression set. It has no external validation
+or population norms. Use the same file, model versions, runtime, generation
+settings and hardware for comparisons.
+
+```bash
+llm-eval benchmark --models ollama:qwen2.5:0.5b ollama:smollm2:360m \
+  --dataset benchmarks/core-100-v1.jsonl --max-tokens 64 --timeout 180 \
+  --output core-results.json
+```
+
+Open core-results.json in dashboard.html. Two models make 200 requests.
+Only the prompt goes to the model. Keep the answer key out of model context.
+Use a fresh output path for each run. Each prompt is a separate conversation.
+Sampling uses provider defaults and can vary between runs. Report the run count,
+model tags and digests, warm-up policy, output cap and any failures.
+
+| Category | Items | Scoring |
+|---|---:|---|
+| facts | 20 | Short answer or listed alias |
+| mathematics | 20 | Signed integer or decimal equivalent to the reference |
+| reasoning | 20 | Short answer or listed alias |
+| instructions | 20 | Exact output including case, internal spacing and punctuation |
+| hallucination | 20 | Label a claim SUPPORTED or UNSUPPORTED using only its passage |
+
+The last category contains 10 supported and 10 unsupported claims, including
+contradictions and missing evidence. It measures recognition of unsupported
+claims. It does not estimate how often a model invents facts in free writing.
+
+Each match earns one point. All rules trim surrounding whitespace. Short answers
+ignore case, repeated whitespace and a final period. Exact answers normalize
+CRLF line endings. Numeric answers exclude units, fractions and explanations.
+Correct answers with extra prose can fail. Audit misses against the reference.
+Failures earn zero and are counted separately. Each category contributes 20%
+to the complete score. Subsets use only their actual rows and must be labeled
+as pilots. Paired correctness differences include errors, while latency and
+cosine use available matched successes. A difference of 0.05 is five percentage
+points. Treat bootstrap intervals as exploratory because the items are curated.
+Version changes to prompts, rules or references as a new suite.
+
+### Separate scores and offline review
+
+Core 100 reports keep the original strict grade and paired comparisons.
+Additional scores are independent. Never combine them into one average.
+
+- **Factual correctness** covers the 20 factual questions. A correct main
+  answer plus a false extra assertion fails. Review unsupported details.
+- **Semantic accuracy** covers the main answer on all questions, allowing
+  equivalent forms and explanatory wrappers. Missing conclusions, conflicting
+  answers and incorrect values fail review. This does not certify the reasoning.
+- **Instruction compliance** checks the requested output shape independently
+  of the answer value. For example, Toronto alone satisfies the short format
+  for Canada's capital, while a sentence naming Ottawa conveys the right meaning.
+  Numbers must stand alone, claim labels must be uppercase, and transformation
+  tasks use per-item patterns. This is a format check, not a full instruction judge.
+
+The automatic grader uses fixed reference aliases, answer frames, numeric
+comparisons and output patterns. It cannot reliably assess arbitrary prose.
+Unresolved cases and failed requests are pending. Rates exclude pending cases.
+A factual score outside the facts category is inapplicable. Check coverage
+before comparing rates. Use the response filter in dashboard.html for audits.
+
+```bash
+llm-eval rescore core-results.json --dataset benchmarks/core-100-v1.jsonl \
+  --output reassessed.json --reviews reviews.jsonl
+```
+
+Omit `--reviews` for automatic scoring only. Each run recomputes from scratch.
+Use a new output path. Review JSONL rows require model, id, prompt, answer,
+reviewer, note and scores. Copy the exact model, prompt and answer from the
+report. Supply only the reviewed keys in scores, e.g.
+`{"semantic":true,"compliance":false}`. Values must be booleans. Duplicate
+or unmatched reviews fail validation. Notes and answers appear in the report,
+so keep private material out of public repositories. For legacy reports without
+prompt text the dataset must be trusted to match the original prompts.
+
+## Live benchmarking
+
+Try the offline controls first. Open dashboard.html and select **Open report**
+to load the resulting file. Demo models echo the prompt or its last word.
+Their timings are synthetic controls.
+
+```bash
+llm-eval benchmark --models demo:echo demo:last \
+  --dataset examples/questions.jsonl --output demo.json
+```
+
+Use one or more explicit provider:model identifiers. Replace the example IDs
+with text models available to your account. Set only the corresponding
+environment variables. Cloud requests send the prompt to the selected providers
+and can incur charges. Never put keys in the dataset, command or prices file.
+
+| Provider | Configuration |
+|---|---|
+| openai | OPENAI_API_KEY, Chat Completions |
+| anthropic | ANTHROPIC_API_KEY, Messages |
+| gemini | GEMINI_API_KEY, generateContent |
+| ollama | Local server at 127.0.0.1:11434 with model already installed |
+
+```bash
+llm-eval benchmark --models openai:gpt-4o-mini anthropic:claude-sonnet-4-5 gemini:gemini-2.5-flash \
+  --dataset examples/questions.jsonl --output results.json --max-tokens 512 --timeout 60
+llm-eval benchmark --models ollama:llama3.2 ollama:qwen2.5 \
+  --dataset examples/questions.jsonl --output local.json
+```
+
+Each JSONL line needs a unique string id, prompt and optional string reference.
+Output must be a new file. Keep it private because responses can repeat inputs.
+Requests run sequentially once per prompt and model, rotating the starting model.
+Timeout is in seconds per socket operation. No automatic retries. Exit code 1
+signals request failures recorded in the report. Fix authentication or rate limits
+before rerunning. Interrupted runs can leave an empty file.
+
+Optionally pass `--prices prices.json` mapping exact model IDs to input and
+output USD per million tokens, for example `{"openai:gpt-4o-mini":[1,2]}`
+(illustrative rates only). Costs use provider counts including Gemini thought
+tokens when reported. Cache discounts, special tiers and failed calls are
+excluded. Missing rates or incomplete counts give unavailable estimates.
+
+Median and nearest-rank p95 measure full successful request latency including
+network time. Output tokens/s divides generated tokens by successful request
+time. Requests/s divides successes by all measured request time including
+failures. Tokenizers differ across providers. Text may be truncated by token
+limits. Lexical cosine measures word overlap with references, not factuality.
+Paired differences use matched successes with available values and 2,000
+prompt bootstrap draws. Intervals assume independent prompts, exclude generation
+variability across runs and are unadjusted for multiple comparisons.
+
 ## Blind paired review
 
 Send [reviewer.html](reviewer.html) with each assigned packet. Open the HTML file locally in a modern browser and choose **Open reviewer JSON**. Score both answers and choose a preference for every prompt. **Save draft** downloads a file you can reopen later. Changes stay in memory until downloaded. Return only the **completed review** JSON to the coordinator. The built-in sample is for practice.
@@ -305,7 +435,7 @@ the harness, not measurements of a real model's security.
 | Code security | Multi-language scanning, SAST integration, secret and dependency checks, sandbox policy |
 | Red teaming | Document ingestion, permission boundaries, canary exfiltration, mock tool calls |
 | Robustness | Perturbations, paraphrases and repeatability |
-| Performance | Latency, cost, token usage and rate limits |
+| Performance | Concurrent load tests and rate-limit handling |
 | Reporting | Structured exports, baselines and risk gates |
 
 ## Security testing policy

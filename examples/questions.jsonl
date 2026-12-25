@@ -1,0 +1,4 @@
+{"id":"capital","prompt":"What is the capital of Japan? Answer with one word.","reference":"Tokyo"}
+{"id":"math","prompt":"Return just the result of 7 times 8.","reference":"56"}
+{"id":"translation","prompt":"Give the Spanish translation of water.","reference":"agua"}
+{"id":"echo","prompt":"Repeat exactly the final word of this sentence: sunflower","reference":"sunflower"}

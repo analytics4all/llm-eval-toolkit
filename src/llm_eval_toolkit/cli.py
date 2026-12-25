@@ -130,7 +130,31 @@ def main(argv=None) -> int:
     report = sub.add_parser("review-report", help="Validate and summarize completed packets")
     report.add_argument("private", type=Path)
     report.add_argument("submissions", type=Path, nargs="+")
+    bench = sub.add_parser("benchmark", help="Compare live text generation providers")
+    bench.add_argument("--models", nargs="+", required=True, metavar="provider:model")
+    bench.add_argument("--dataset", type=Path, required=True)
+    bench.add_argument("--output", type=Path, required=True)
+    bench.add_argument("--prices", type=Path, help="JSON rates per million tokens")
+    bench.add_argument("--max-tokens", type=int, default=512)
+    bench.add_argument("--timeout", type=float, default=60)
+    score = sub.add_parser("rescore", help="Score saved Core 100 answers without inference")
+    score.add_argument("report", type=Path)
+    score.add_argument("--dataset", type=Path, required=True)
+    score.add_argument("--reviews", type=Path)
+    score.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.command == "rescore":
+        from .dimensions import rescore
+        try:
+            return rescore(args)
+        except (ValueError, KeyError, OSError, AttributeError, TypeError) as exc:
+            parser.error(str(exc))
+    if args.command == "benchmark":
+        from .benchmark import run
+        try:
+            return run(args)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
     if args.command in ("review-create", "review-report"):
         try:
             if args.command == "review-create":
