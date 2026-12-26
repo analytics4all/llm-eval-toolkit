@@ -185,7 +185,26 @@ def main(argv=None) -> int:
     panel.add_argument("--output", type=Path, required=True, help="New output directory")
     panel.add_argument("--timeout", type=float, default=180)
     panel.add_argument("--dry-run", action="store_true")
+    v2 = sub.add_parser("judge-v2", help="Compare five grading strategies against labeled answers")
+    v2.add_argument("dataset", type=Path)
+    source = v2.add_mutually_exclusive_group(required=True)
+    source.add_argument("--models", nargs="+")
+    source.add_argument("--logs", type=Path, nargs="+", help="Replay saved JSONL runs offline")
+    v2.add_argument("--output", type=Path, required=True, help="New directory")
+    v2.add_argument("--similarities", type=Path, help="Reuse frozen reference cosines")
+    v2.add_argument("--embedding-model", default=DEFAULT_EMBEDDING_MODEL)
+    v2.add_argument("--embedding-revision")
+    v2.add_argument("--device", default="cpu")
+    v2.add_argument("--local-files-only", action="store_true")
+    v2.add_argument("--timeout", type=float, default=180)
+    v2.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
+    if args.command == "judge-v2":
+        from . import protocol
+        try:
+            return protocol.run(args, _embedder)
+        except (OSError, RuntimeError, ValueError, KeyError, TypeError, IndexError, AttributeError) as exc:
+            parser.error(str(exc))
     if args.command == "judge-panel":
         from . import panel
         try:

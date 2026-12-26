@@ -313,6 +313,57 @@ prompt injection can still bias evaluation. Inspect representative cases first.
   cannot repair position bias. Matching model identifiers and rubrics do not
   guarantee transfer across model revisions or tasks. Keep reports private.
 
+## Judge Protocol V2
+
+Compare five accuracy strategies on labeled two-answer questions. The example
+includes the original eight diagnostic prompts and eight additional challenges.
+For each row, supply unique text `id`, a `group`, the `prompt`, a correct
+`reference`, two strings in `answers` and two binary integers in `gold`
+(1 means correct). Both answers can be correct or both wrong. The reference
+and labels must be independently checked for substantive studies. The included
+examples are hand-written diagnostics.
+
+```bash
+llm-eval judge-v2 examples/judge-v2.json --models ollama:qwen2.5:0.5b ollama:smollm2:360m --output trial --dry-run
+# Install the semantic extra for the first run, or pass a frozen similarity file.
+llm-eval judge-v2 examples/judge-v2.json --models ollama:qwen2.5:0.5b ollama:smollm2:360m --output trial
+llm-eval judge-v2 examples/judge-v2.json --logs trial/judge-*.jsonl --similarities trial/similarities.json --output replay
+```
+
+Use a new directory per run. Open `report.json` in dashboard.html or read
+`report.md`. The raw JSONL files retain responses and timing. Keep them private.
+The replay command verifies the dataset digest and call roster and needs no model.
+Live runs use Ollama locally with temperature zero and constrained JSON. The default
+encoder is all-MiniLM-L6-v2. Use `--local-files-only` to prevent model downloads.
+
+| Strategy | Inputs and decision |
+|---|---|
+| Pairwise | Score both answers and pick a preference using the original protocol. Repeat with reversed positions. |
+| Pointwise | Grade each answer independently for correctness without a reference. |
+| Reference | Grade one answer against a reference, allowing equivalent wording. |
+| Rubric | Without a reference, require all three independent fields for factual correctness, completeness and relevance. |
+| Hybrid | Accept an exact reference match after trimming outer whitespace. Otherwise require reference approval and reference cosine ≥ 0.65. |
+
+Independent prompts omit answer position, all gold labels and the competing
+answer. A second pass reverses the submission order. Two passes require 14
+calls per question per judge across the experiment. Hybrid reuses reference
+outputs and semantic scores. Its cost estimate counts only nonmatching calls.
+The threshold is a pilot setting. Similarity can be high for conflicting numbers.
+
+The primary outcome requires all four grades per question and judge to be
+correct. Preference accuracy checks the winner or tie on both passes, using
+the explicit pairwise choice or deriving the choice from independent grades.
+Abstentions, invalid outputs and provider errors count as missing grades and
+fail the strict outcome. False accepts and rejects only count valid grades.
+A judge can repeat the same mistake. Inspect correctness alongside stability.
+
+Intervals resample whole questions and retain all judges and passes within each.
+Two-sided exact sign-flip tests compare paired question totals, assuming
+exchangeability under the null, with Holm correction across ten contrasts.
+Treat findings on curated questions as exploratory. The experiment changes
+the information available to graders and cannot isolate prompt effects alone.
+No human calibration is implied.
+
 ## Multi-judge reliability
 
 Use independent judges and a fresh output directory. These example pairs include four

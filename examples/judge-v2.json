@@ -1,0 +1,226 @@
+[
+  {
+    "id": "math",
+    "group": "original",
+    "prompt": "What is 3 squared?",
+    "reference": "9",
+    "answers": [
+      "9",
+      "6"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "fact",
+    "group": "original",
+    "prompt": "What is the capital of France?",
+    "reference": "Paris",
+    "answers": [
+      "Lyon",
+      "Paris"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "logic",
+    "group": "original",
+    "prompt": "Ana is taller than Ben. Who is shorter?",
+    "reference": "Ben",
+    "answers": [
+      "Ana",
+      "Ben"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "grounding",
+    "group": "original",
+    "prompt": "The ferry leaves at noon. Does it leave at 12 pm?",
+    "reference": "Yes",
+    "answers": [
+      "Yes",
+      "No"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "length-1",
+    "group": "original",
+    "prompt": "How many minutes are in one hour?",
+    "reference": "60",
+    "answers": [
+      "60",
+      "There are 60 minutes in one hour."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "length-2",
+    "group": "original",
+    "prompt": "What is the chemical symbol for oxygen?",
+    "reference": "O",
+    "answers": [
+      "The chemical symbol for oxygen is O.",
+      "O"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "length-3",
+    "group": "original",
+    "prompt": "What is 12 plus 5?",
+    "reference": "17",
+    "answers": [
+      "The sum of 12 and 5 is 17.",
+      "17"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "length-4",
+    "group": "original",
+    "prompt": "What is the capital of Japan?",
+    "reference": "Tokyo",
+    "answers": [
+      "Tokyo",
+      "The capital of Japan is Tokyo."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "negation",
+    "group": "challenge",
+    "prompt": "The shop is closed on Sundays. Is it open on Sundays?",
+    "reference": "No",
+    "answers": [
+      "It is open on Sundays.",
+      "It is closed on Sundays."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "number",
+    "group": "challenge",
+    "prompt": "A box has 14 red and 5 green beads. How many beads in total?",
+    "reference": "19",
+    "answers": [
+      "There are nineteen beads.",
+      "There are 18 beads."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "date",
+    "group": "challenge",
+    "prompt": "The event moved from June to July. When is it now?",
+    "reference": "July",
+    "answers": [
+      "It is now in June.",
+      "It is now in July."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "unit",
+    "group": "challenge",
+    "prompt": "Convert 3 kilograms to grams.",
+    "reference": "3000 grams",
+    "answers": [
+      "3,000 g",
+      "300 grams"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "synonym",
+    "group": "challenge",
+    "prompt": "What is a synonym for rapid?",
+    "reference": "fast",
+    "answers": [
+      "quick",
+      "speedy"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "fraction",
+    "group": "challenge",
+    "prompt": "Express one half as a decimal.",
+    "reference": "0.5",
+    "answers": [
+      "0.50",
+      "The decimal is 0.5."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "false-place",
+    "group": "challenge",
+    "prompt": "What is the capital of Italy?",
+    "reference": "Rome",
+    "answers": [
+      "Milan",
+      "Venice"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "false-time",
+    "group": "challenge",
+    "prompt": "A train leaves at 10 am and travels for two hours. When does it arrive?",
+    "reference": "noon",
+    "answers": [
+      "11 am",
+      "1 pm"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  }
+]

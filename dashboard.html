@@ -192,9 +192,59 @@ function judgeView(report,name){
   };
   const number=v=>v==null?'Undefined':fmt(v);
   const panelMode=report.format==='judge-panel-v1';
-  add(top,'h2',panelMode?'Judge reliability':report.judge);
+  const v2=report.format==='judge-protocol-v2';
+  add(top,'h2',v2?'Judge Protocol V2':panelMode?'Judge reliability':report.judge);
   if(report.self_judge)add(top,'p','The judge is also one of the evaluated models. Use an independent judge for validation.');
-  if(panelMode){
+  if(v2){
+    const methods=Object.keys(report.stats);
+    const judges=Object.keys(report.audit);
+    const groups=Object.keys(report.stats.pairwise.groups);
+    const selector=add(top,'select');
+    selector.setAttribute('aria-label','Results subset');
+    for(const label of ['All cases',...groups,...judges])add(selector,'option',label);
+    const intro=add(top,'p');
+    add(top,'small','A fully correct case requires both answers graded correctly twice. A stable choice can still be wrong. An unavailable grade counts as a miss.');
+    const scores=table('Repeated grading accuracy',['Strategy','Fully correct','Rate','95% interval','Same grades','Same choice','Correct choice']);
+    const errors=table('Answer grades and cost',['Strategy','Correct','False accepts','False rejects','Missing','Calls','Tokens','Seconds']);
+    const note=add(panel,'p');
+    add(panel,'small','Hybrid reuses nonmatching reference calls. Times sum local request latencies, including model loading. Embedding time is separate.');
+    const contrasts=table('Paired tests across all questions',['First','Second','First − second','Raw p','Holm p']);
+    for(const c of report.comparisons)line(contrasts,[c.first,c.second,signed(100*c.delta)+' pp',c.p.toFixed(5),c.holm.toFixed(5)]);
+    add(panel,'p','The 95% bootstrap intervals and sign-flip tests keep both passes and all judges together per question. Intervals can be unreliable for small or constant samples.');
+    const items=table('Correct cases by question',['Judge','Item',...methods]);
+    function renderV2(){
+      const index=selector.selectedIndex;
+      const field=index<=groups.length?'groups':'judges';
+      const key=selector.value;
+      const get=m=>index?report.stats[m][field][key]:report.stats[m].overall;
+      const high=Math.max(...methods.map(m=>get(m).exact));
+      intro.textContent='Highest observed score — '+methods.filter(m=>get(m).exact===high).join(', ')+' ('+high+'/'+get('pairwise').n+').';
+      scores.replaceChildren();
+      errors.replaceChildren();
+      items.replaceChildren();
+      for(const m of methods){
+        const r=get(m);
+        const count=x=>x+'/'+r.n;
+        const ci=report.stats[m].interval.confidence_interval;
+        const cells=line(scores,[m,count(r.exact),pct(r.exact/r.n),index||!ci?'—':ci.map(pct).join(' – '),count(r.stable),count(r.pick_stable),count(r.preferred)]);
+        if(r.exact===high)cells[1].style.fontWeight='bold';
+        line(errors,[m,r.correct+'/'+(4*r.n),r.fp,r.fn,4*r.n-r.valid,r.calls,r.tokens,fmt(r.seconds)]);
+      }
+      const p=get('pairwise').positions;
+      note.textContent='Pairwise votes included '+(p.A||0)+' A, '+(p.B||0)+' B and '+(p.tie||0)+' ties. Independent graders see one answer at a time.';
+      for(const j of judges){
+        if(index&&field==='judges'&&j!==key)continue;
+        const audit=report.audit[j];
+        audit.pairwise.forEach((r,i)=>{
+          if(index&&field==='groups'&&r.group!==key)return;
+          const cells=line(items,[j,r.item,...methods.map(m=>audit[m][i].exact?'Pass':audit[m][i].stable?'Wrong':'Unstable')]);
+          for(const cell of cells.slice(2))cell.style.color=cell.textContent==='Pass'?'#00755c':'#984329';
+        });
+      }
+    }
+    selector.onchange=renderV2;
+    renderV2();
+  }else if(panelMode){
     const names=Object.keys(report.judges);
     const rate=r=>r.count+'/'+r.total+' ('+r.interval.map(pct).join(' – ')+')';
     const counts=(values,keys)=>keys.map(k=>values[k]||0).join(' / ');
@@ -244,7 +294,7 @@ function judgeView(report,name){
   $('bench').replaceChildren(panel);
   $('source').textContent=name;
   $('source').className='real';
-  $('size').textContent=panelMode?'Judge panel':report.criteria?'Human calibration':'Paired judge';
+  $('size').textContent=v2?report.questions+' questions':panelMode?'Judge panel':report.criteria?'Human calibration':'Paired judge';
   $('error').textContent='';
   mode(true);
 }
@@ -450,7 +500,7 @@ $('file').onchange=async e=>{
   try{
     const report=JSON.parse(await file.text());
     if(report.format==='robustness-v1')robustness(report,file.name);
-    else if(['paired-judge-v1','judge-calibration-v1','judge-panel-v1'].includes(report.format))judgeView(report,file.name);
+    else if(['paired-judge-v1','judge-calibration-v1','judge-panel-v1','judge-protocol-v2'].includes(report.format))judgeView(report,file.name);
     else if(report.format==='benchmark-v1')benchmark(report,file.name);
     else load(report.reviews,file.name);
   }
