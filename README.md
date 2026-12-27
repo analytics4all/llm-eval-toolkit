@@ -371,27 +371,52 @@ No human calibration is implied.
 
 ### Optional deterministic scoring
 
-Use `--numeric-only` to grade labeled numeric rows offline without an encoder,
-Ollama or saved logs. The output `numeric.json` includes normalized values,
+Use `--deterministic-only` for all seven supported Gold-256 domains or
+`--numeric-only` for the original three numeric domains. Both run offline
+without a model or saved logs. The respective outputs `deterministic.json`
+and `numeric.json` include normalized values,
 the decision reason, unsupported item IDs and review counts.
 
 ```bash
+llm-eval judge-v2 benchmarks/gold-256/dev.json --deterministic-only --output verified-dev
 llm-eval judge-v2 benchmarks/gold-256/dev.json --numeric-only --output numeric-dev
 llm-eval judge-v2 benchmarks/gold-256/dev.json --logs trial/judge-*.jsonl --similarities trial/similarities.json --domain-aware --output comparison
 ```
 
-The second example requires logs and cosines from the **same development
+The last example requires logs and cosines from the **same development
 dataset**. With `--domain-aware`, the full comparison adds a sixth strategy
 and keeps all five baselines. Open its report.json in dashboard.html.
 The live comparison still runs all baseline calls. To avoid all model calls
-on supported items, use numeric-only mode or import
-`llm_eval_toolkit.deterministic.score(group, reference, answer)`.
+on supported items, use deterministic-only mode or call
+`llm_eval_toolkit.deterministic.score(group, reference, answer, prompt=prompt)`.
 
 | Dataset group | Supported values |
 |---|---|
 | equivalence | Signed decimals, grouped thousands, fractions, percentages and “x out of y” |
 | measurement | Metric mass, length and volume in supported symbols or English units |
 | elapsed | Durations in days, hours, minutes and seconds, descending combinations and H:MM:SS |
+
+The following four rule families also require a supported prompt. They
+derive an expected value and flag any conflicting reference for review.
+
+| Group | Supported questions |
+|---|---|
+| weekday or calendar | Which weekday was 2024-02-29? What weekday is 3 days after 2024-02-29? |
+| calendar | What date is 60 days after 2023-12-31? How many days from 2024-02-28 to 2024-03-01? |
+| countries | What is the ISO 3166-1 alpha-3 code for New Zealand? Both alpha-2 and alpha-3 are supported. |
+| elements | What is the atomic number of Gold? What is the chemical symbol for Sodium? How many protons does He have? |
+| ordering | Bo arrived before Al. Cy arrived after Al. Who arrived first? |
+
+Dates follow the Gregorian calendar with ISO dates and elapsed days excluding
+the start date. Country codes ignore case. Chemical symbols preserve case.
+The offline tables use the 249 entries from Debian iso-codes 4.18.0-1 and
+118 elements from [PeriodicTableJSON](https://github.com/Bowserinator/Periodic-Table-JSON)
+checked against [periodic-table](https://github.com/andrejewski/periodic-table).
+The source hashes are in benchmarks/gold-256/sources.json. Ordering accepts
+single-word names and before/after statements about arrivals or finishes.
+A cycle or multiple possible first/last answers triggers review. These rules
+use a bounded English grammar. Unsupported prompts or answers in targeted
+groups abstain, including when the prompt is absent.
 
 Exact rational comparisons use the supplied reference. Only use this strategy
 for questions accepting physically equivalent quantities. It does not enforce
@@ -403,7 +428,7 @@ outcome and are listed in report.json under routing.review (zero-based index).
 A recognized dimension mismatch is incorrect. Groups outside this table
 retain hybrid scoring in the comparison. The default cutoff stays at 0.65.
 Use `--experimental-cutoff 0.52` only for a separate experimental comparison.
-The option applies to both hybrid and the nonnumeric fallback.
+The option applies to both hybrid and the fallback outside supported groups.
 
 ## Multi-judge reliability
 

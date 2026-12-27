@@ -190,6 +190,8 @@ def main(argv=None) -> int:
     source = v2.add_mutually_exclusive_group(required=True)
     source.add_argument("--models", nargs="+")
     source.add_argument("--logs", type=Path, nargs="+", help="Replay saved JSONL runs offline")
+    source.add_argument("--deterministic-only", action="store_true",
+                        help="Grade all supported deterministic domains without inference")
     source.add_argument("--numeric-only", action="store_true",
                         help="Grade only the three numeric domains without a judge or encoder")
     v2.add_argument("--output", type=Path, required=True, help="New directory")
@@ -199,7 +201,7 @@ def main(argv=None) -> int:
     v2.add_argument("--device", default="cpu")
     v2.add_argument("--local-files-only", action="store_true")
     v2.add_argument("--domain-aware", action="store_true",
-                    help="Add exact numeric grading with hybrid fallback outside numeric domains")
+                    help="Add deterministic grading with hybrid fallback for other domains")
     v2.add_argument("--experimental-cutoff", type=float, help="Override the default 0.65 hybrid cutoff")
     v2.add_argument("--timeout", type=float, default=180)
     v2.add_argument("--dry-run", action="store_true")

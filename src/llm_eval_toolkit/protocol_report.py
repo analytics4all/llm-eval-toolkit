@@ -134,7 +134,7 @@ def markdown(report):
     if report.get("routing"):
         route = report["routing"]
         lines.extend(["## Domain-aware scoring", "",
-                      f'Exact arithmetic resolved {route["resolved"]}/{route["targeted"]} targeted answers. '
+                      f'Deterministic rules resolved {route["resolved"]}/{route["targeted"]} targeted answers. '
                       f'{len(route["review"])} require review. Hybrid graded the other {route["hybrid"]} answers.',
                       "These counts are per unique answer slot. Deterministic results repeat across both "
                       "passes and all judges. Call counts estimate standalone use. The comparison run "

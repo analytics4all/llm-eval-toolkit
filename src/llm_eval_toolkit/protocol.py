@@ -144,7 +144,7 @@ def evaluate(row, strategy, calls, cosines, threshold=.65):
     checks = None
     if strategy == "domain-aware":
         if row["group"] in deterministic.DOMAINS:
-            checks = [deterministic.score(row["group"], row["reference"], answer)
+            checks = [deterministic.score(row["group"], row["reference"], answer, prompt=row.get("prompt"))
                       for answer in row["answers"]]
         else:
             strategy = "hybrid"
@@ -200,13 +200,14 @@ def evaluate(row, strategy, calls, cosines, threshold=.65):
 def run(args, embedder_factory):
     from .protocol_report import compare, write
     rows = load(args.dataset)
-    if args.numeric_only:
+    if args.numeric_only or args.deterministic_only:
         if args.domain_aware or args.experimental_cutoff is not None or args.similarities:
-            raise ValueError("Numeric-only scoring does not use hybrid options")
-        summary = deterministic.evaluate_numeric(rows)
+            raise ValueError("Offline deterministic scoring does not use hybrid options")
+        summary = deterministic.evaluate_rows(rows, numeric_only=args.numeric_only)
+        filename = "numeric.json" if args.numeric_only else "deterministic.json"
         if not args.dry_run:
             args.output.mkdir(mode=0o700)
-            (args.output/"numeric.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+            (args.output/filename).write_text(json.dumps(summary, indent=2), encoding="utf-8")
         print(json.dumps({k: v for k, v in summary.items() if k not in ("audit", "skipped")}))
         return
     cutoff = args.experimental_cutoff

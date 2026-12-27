@@ -2,7 +2,10 @@
 import re
 from fractions import Fraction
 
-DOMAINS = frozenset({"equivalence", "measurement", "elapsed"})
+from . import facts
+
+NUMERIC = frozenset({"equivalence", "measurement", "elapsed"})
+DOMAINS = NUMERIC | facts.DOMAINS
 _NUMBER = r"[+-]?(?:(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?|\.[0-9]+)"
 _UNITS = {
     "kg": ("g", 1000), "g": ("g", 1), "mg": ("g", Fraction(1, 1000)),
@@ -92,8 +95,10 @@ def normalize(group, text):
     return None
 
 
-def score(group, reference, answer):
+def score(group, reference, answer, *, prompt=None):
     """Return an auditable 1, 0 or None (review required)."""
+    if group in facts.DOMAINS:
+        return facts.score(group, prompt, reference, answer)
     expected = normalize(group, reference)
     actual = normalize(group, answer)
     if group not in DOMAINS:
@@ -116,18 +121,23 @@ def score(group, reference, answer):
 
 
 def evaluate_numeric(rows):
+    return evaluate_rows(rows, numeric_only=True)
+
+
+def evaluate_rows(rows, *, numeric_only=False):
     """Grade targeted answers once per slot without requiring an inference run."""
+    domains = NUMERIC if numeric_only else DOMAINS
     audit, skipped = [], []
     for row in rows:
         group = row["group"]
-        if group not in DOMAINS:
+        if group not in domains:
             skipped.append(row["id"])
             continue
-        checks = [score(group, row["reference"], a) for a in row["answers"]]
+        checks = [score(group, row["reference"], a, prompt=row.get("prompt")) for a in row["answers"]]
         grades = [c["grade"] for c in checks]
         audit.append(dict(item=row["id"], group=group, checks=checks, gold=row["gold"],
                           exact=grades == row["gold"]))
     pairs = [(c["grade"], gold) for row in audit for c, gold in zip(row["checks"], row["gold"])]
-    return dict(format="numeric-v1", questions=len(audit), answers=len(pairs), skipped=skipped,
+    return dict(format="numeric-v1" if numeric_only else "deterministic-v1", questions=len(audit), answers=len(pairs), skipped=skipped,
                 correct=sum(g == label for g, label in pairs), exact=sum(r["exact"] for r in audit),
                 review=sum(g is None for g, _ in pairs), audit=audit)

@@ -199,8 +199,8 @@ function judgeView(report,name){
     const methods=Object.keys(report.stats);
     if(report.routing){
       const r=report.routing;
-      add(top,'p',r.resolved+' of '+r.targeted+' numeric answers resolved · '+r.review.length+' for review · '+r.hybrid+' scored by hybrid');
-      add(top,'small','Numeric decisions use exact arithmetic once per answer. The comparison repeats them across judges and passes.');
+      add(top,'p',r.resolved+' of '+r.targeted+' targeted answers resolved · '+r.review.length+' for review · '+r.hybrid+' scored by hybrid');
+      add(top,'small','Deterministic rules apply once per answer. The comparison repeats them across judges and passes.');
     }
     if(report.thresholds)add(top,'p','Hybrid cutoffs · '+Object.entries(report.thresholds).map(([j,v])=>j+' '+v).join(' · '));
     const judges=Object.keys(report.audit);
