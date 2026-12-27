@@ -371,7 +371,7 @@ No human calibration is implied.
 
 ### Optional deterministic scoring
 
-Use `--deterministic-only` for all seven supported Gold-256 domains or
+Use `--deterministic-only` for all eight supported Gold-256 domains or
 `--numeric-only` for the original three numeric domains. Both run offline
 without a model or saved logs. The respective outputs `deterministic.json`
 and `numeric.json` include normalized values,
@@ -429,6 +429,41 @@ A recognized dimension mismatch is incorrect. Groups outside this table
 retain hybrid scoring in the comparison. The default cutoff stays at 0.65.
 Use `--experimental-cutoff 0.52` only for a separate experimental comparison.
 The option applies to both hybrid and the fallback outside supported groups.
+
+### Policy and contradiction evaluation
+
+Use group `policy` with a permission rule, a positive yes/no question about
+that activity and a Yes or No reference. The deterministic path needs no model.
+`--policy-only` skips other groups and writes policy.json with clause decisions.
+`--domain-aware` applies the same checks in a full comparison. Other supported
+domains are unchanged.
+
+```bash
+llm-eval judge-v2 examples/policy-checks.json --policy-only --output rules
+pip install '.[policy]'
+llm-eval judge-v2 examples/policy-checks.json --policy-only --policy-nli ./nli --output checked
+```
+
+For the optional local NLI path place config.json, tokenizer.json and
+onnx/model_quantized.onnx (as model_quantized.onnx) from
+[Xenova/nli-deberta-v3-small](https://huggingface.co/Xenova/nli-deberta-v3-small/tree/6bc2a55c7c0f7e2bc68de60bb248e523e2612abb)
+in the same trusted directory. The adapter records file hashes, uses CPU
+inference and requires explicit entailment, contradiction and neutral labels.
+No candidate text leaves the machine. Use the same `--policy-nli` option
+with `--domain-aware` to include clause probabilities in the comparison audit.
+
+The parser matches a limited English vocabulary of visitor activities and
+simple permissions or prohibitions. It checks subject and rule consistency,
+negation of both permissions and prohibitions, and opposite claims within
+one answer. For example, “No. Visitors may swim.” contradicts itself when
+asked whether visitors may swim. A wrong reference or conflicting policy
+requires review. The NLI model tests each in-scope clause against the policy.
+Explicit rules take precedence over model disagreement. For indirect permission
+phrases, the default `--policy-threshold 0.8` requires confident entailment
+or contradiction. Neutral or uncertain claims abstain. Unsupported exceptions,
+unrecognized activities and changes of scope should be reviewed manually.
+The grammar is intentionally bounded and is unsuitable for interpreting
+arbitrary legal policies. The included examples are regression checks.
 
 ## Multi-judge reliability
 

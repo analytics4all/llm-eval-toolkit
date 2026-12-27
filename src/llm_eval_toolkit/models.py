@@ -87,3 +87,44 @@ class TransformersNLIScorer:
                 probabilities = self.torch.softmax(logits.float(), dim=-1).cpu().tolist()
             results.extend({self.labels[i]: p for i, p in enumerate(row)} for row in probabilities)
         return results
+
+
+class LocalOnnxNLI:
+    """CPU inference with an explicitly supplied local DeBERTa NLI export."""
+
+    def __init__(self, directory):
+        import hashlib
+        import json
+        try:
+            import onnxruntime as ort
+            from tokenizers import Tokenizer
+        except ImportError as exc:
+            raise RuntimeError("Install the policy extra for local ONNX inference") from exc
+        config = json.loads((directory/"config.json").read_text(encoding="utf-8"))
+        self.labels = [config["id2label"][str(i)].lower() for i in range(3)]
+        if set(self.labels) != {"neutral", "entailment", "contradiction"}:
+            raise ValueError("Expected explicit three-way NLI labels")
+        self.limit = config["max_position_embeddings"]
+        self.tokenizer = Tokenizer.from_file(str(directory/"tokenizer.json"))
+        self.tokenizer.no_truncation()
+        self.tokenizer.enable_padding(pad_id=config.get("pad_token_id", 0))
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = 1
+        self.session = ort.InferenceSession(str(directory/"model_quantized.onnx"), options,
+                                            providers=["CPUExecutionProvider"])
+        self.metadata = dict(adapter="LocalOnnxNLI", runtime=ort.__version__, labels=self.labels,
+                             files={n: hashlib.sha256((directory/n).read_bytes()).hexdigest()
+                                    for n in ("config.json", "tokenizer.json", "model_quantized.onnx")})
+
+    def predict(self, pairs):
+        import numpy as np
+        encoded = self.tokenizer.encode_batch(pairs)
+        if any(len(v.ids) > self.limit for v in encoded):
+            raise ValueError("NLI pair exceeds model input limit")
+        inputs = {"input_ids": [v.ids for v in encoded], "attention_mask": [v.attention_mask for v in encoded],
+                  "token_type_ids": [v.type_ids for v in encoded]}
+        features = {v.name: np.asarray(inputs[v.name], dtype=np.int64) for v in self.session.get_inputs()}
+        logits = self.session.run(None, features)[0]
+        weights = np.exp(logits - logits.max(axis=1, keepdims=True))
+        return [dict(zip(self.labels, row, strict=True))
+                for row in (weights/weights.sum(axis=1, keepdims=True)).tolist()]

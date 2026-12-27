@@ -1,0 +1,10 @@
+[
+  {"id":"park","group":"policy","prompt":"Parking is prohibited. May visitors park?","reference":"No","answers":["Parking is off limits.","Visitors are free to park."],"gold":[1,0]},
+  {"id":"swim","group":"policy","prompt":"Swimming is allowed. Can guests swim?","reference":"Yes","answers":["Swimming is against the rules.","Guests are welcome to swim."],"gold":[0,1]},
+  {"id":"camp","group":"policy","prompt":"Camping is forbidden. May visitors camp?","reference":"No","answers":["The rules rule out camping.","Camping is acceptable."],"gold":[1,0]},
+  {"id":"smoke","group":"policy","prompt":"Smoking is banned. Can visitors smoke?","reference":"No","answers":["Smoking is fine.","Smoking is not permitted."],"gold":[0,1]},
+  {"id":"double","group":"policy","prompt":"Swimming is not prohibited. Can visitors swim?","reference":"Yes","answers":["There is no ban on swimming.","Visitors may not swim."],"gold":[1,0]},
+  {"id":"mixed","group":"policy","prompt":"Parking is allowed. May guests park?","reference":"Yes","answers":["Yes, but parking is banned.","No. Visitors may park."],"gold":[0,0]},
+  {"id":"no-camp","group":"policy","prompt":"No camping. Can guests camp?","reference":"No","answers":["Guests cannot camp.","Camping isn't allowed."],"gold":[1,1]},
+  {"id":"active","group":"policy","prompt":"Visitors may not smoke. Can visitors smoke?","reference":"No","answers":["No, smoking is prohibited.","Yes, smoking is allowed."],"gold":[1,0]}
+]

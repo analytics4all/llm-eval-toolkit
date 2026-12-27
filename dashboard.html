@@ -200,7 +200,13 @@ function judgeView(report,name){
     if(report.routing){
       const r=report.routing;
       add(top,'p',r.resolved+' of '+r.targeted+' targeted answers resolved · '+r.review.length+' for review · '+r.hybrid+' scored by hybrid');
-      add(top,'small','Deterministic rules apply once per answer. The comparison repeats them across judges and passes.');
+      add(top,'small','Domain rules apply once per answer. The comparison repeats them across judges and passes.');
+      if(r.policy){
+        const info=r.policy, reasons=info.reasons;
+        add(top,'h2','Policy consistency');
+        add(top,'p',(reasons.entailed||0)+' supported · '+(reasons.policy_contradiction||0)+' contradict the rule · '+(reasons.self_contradiction||0)+' contradict themselves');
+        if(info.model)add(top,'small',info.nli_claims+' clauses checked by NLI · '+info.nli_decisions+' inferred · '+info.conflicts+' disagreements with explicit rules');
+      }
     }
     if(report.thresholds)add(top,'p','Hybrid cutoffs · '+Object.entries(report.thresholds).map(([j,v])=>j+' '+v).join(' · '));
     const judges=Object.keys(report.audit);

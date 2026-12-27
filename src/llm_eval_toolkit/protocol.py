@@ -138,12 +138,14 @@ def preference(grades):
     return "tie" if grades[0] == grades[1] else str(grades.index(1))
 
 
-def evaluate(row, strategy, calls, cosines, threshold=.65):
+def evaluate(row, strategy, calls, cosines, threshold=.65, *, policy_checks=None):
     grades, picks, used, positions = [], [], [], []
     uid = row["id"]
     checks = None
     if strategy == "domain-aware":
-        if row["group"] in deterministic.DOMAINS:
+        if row["group"] == "policy" and policy_checks is not None:
+            checks = policy_checks[uid]
+        elif row["group"] in deterministic.DOMAINS:
             checks = [deterministic.score(row["group"], row["reference"], answer, prompt=row.get("prompt"))
                       for answer in row["answers"]]
         else:
@@ -200,6 +202,25 @@ def evaluate(row, strategy, calls, cosines, threshold=.65):
 def run(args, embedder_factory):
     from .protocol_report import compare, write
     rows = load(args.dataset)
+    if args.policy_nli and not (args.domain_aware or args.policy_only):
+        raise ValueError("Use --policy-nli with --domain-aware or --policy-only")
+    if not .5 < args.policy_threshold <= 1:
+        raise ValueError("Invalid policy threshold")
+    if args.policy_only:
+        if args.domain_aware or args.experimental_cutoff is not None or args.similarities:
+            raise ValueError("Policy-only scoring does not use hybrid options")
+        if args.dry_run:
+            print(json.dumps(dict(questions=sum(r["group"] == "policy" for r in rows), requests=0)))
+            return
+        from .models import LocalOnnxNLI
+        scorer = LocalOnnxNLI(args.policy_nli) if args.policy_nli else None
+        result = deterministic.evaluate_rows(rows, policy_only=True, scorer=scorer,
+                                             threshold=args.policy_threshold)
+        result.update(model=getattr(scorer, "metadata", None), threshold=args.policy_threshold)
+        args.output.mkdir(mode=0o700)
+        (args.output/"policy.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+        print(args.output/"policy.json")
+        return
     if args.numeric_only or args.deterministic_only:
         if args.domain_aware or args.experimental_cutoff is not None or args.similarities:
             raise ValueError("Offline deterministic scoring does not use hybrid options")
@@ -225,6 +246,10 @@ def run(args, embedder_factory):
         return
     if args.output.exists():
         raise ValueError("Choose a new output directory")
+    scorer = None
+    if args.policy_nli:
+        from .models import LocalOnnxNLI
+        scorer = LocalOnnxNLI(args.policy_nli)
     if args.similarities:
         sim = json.loads(args.similarities.read_text(encoding="utf-8"), object_pairs_hook=judge.unique_keys)
     else:
@@ -243,7 +268,8 @@ def run(args, embedder_factory):
         for log in logs:
             with log.open(encoding="utf-8") as stream:
                 limits[json.loads(stream.readline())["model"]] = cutoff
-    write(compare(rows, logs, sim, limits, domain_aware=args.domain_aware), args.output)
+    write(compare(rows, logs, sim, limits, domain_aware=args.domain_aware,
+                  scorer=scorer, policy_threshold=args.policy_threshold), args.output)
     print(args.output/"report.md")
 
 

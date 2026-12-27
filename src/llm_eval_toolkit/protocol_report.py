@@ -4,6 +4,7 @@ from collections import Counter
 from itertools import combinations
 from statistics import mean
 
+from . import policy
 from .protocol import STRATEGIES, evaluate, read_run, validate_cache
 from .statistical import bootstrap_mean_ci
 
@@ -40,9 +41,16 @@ def summarize(records):
     return dict(n=len(records), positions=Counter(p for r in records for p in r["positions"]), **sums)
 
 
-def compare(rows, paths, sim, thresholds=None, *, domain_aware=False):
+def compare(rows, paths, sim, thresholds=None, *, domain_aware=False, scorer=None, policy_threshold=.8):
     strategies = STRATEGIES + ("domain-aware",) if domain_aware else STRATEGIES
     validate_cache(rows, sim)
+    policy_checks = {}
+    if domain_aware:
+        for row in rows:
+            if row["group"] == "policy":
+                policy_checks[row["id"]] = [
+                    policy.score(row["prompt"], row["reference"], answer,
+                                 scorer=scorer, threshold=policy_threshold) for answer in row["answers"]]
     audit = {}
     for path in paths:
         model, calls = read_run(rows, path)
@@ -51,7 +59,7 @@ def compare(rows, paths, sim, thresholds=None, *, domain_aware=False):
         cutoff = .65 if thresholds is None else thresholds[model]
         if type(cutoff) not in (int, float) or not 0 <= cutoff <= 1:
             raise ValueError("Invalid hybrid threshold")
-        audit[model] = {s: [evaluate(r, s, calls, sim["values"][r["id"]], cutoff) for r in rows]
+        audit[model] = {s: [evaluate(r, s, calls, sim["values"][r["id"]], cutoff, policy_checks=policy_checks) for r in rows]
                         for s in strategies}
     if thresholds is not None and set(thresholds) != set(audit):
         raise ValueError("Thresholds must match the judge roster")
@@ -84,6 +92,15 @@ def compare(rows, paths, sim, thresholds=None, *, domain_aware=False):
                        review=[dict(item=r["item"], index=i, reason=c["reason"])
                                for r in records for i, c in enumerate(r.get("checks", []))
                                if c["grade"] is None])
+    if policy_checks:
+        decisions = [d for checks in policy_checks.values() for d in checks]
+        clauses = [c for d in decisions for c in d["claims"]]
+        routing["policy"] = dict(reasons=Counter(d["reason"] for d in decisions),
+                                 threshold=policy_threshold,
+                                 model=getattr(scorer, "metadata", None),
+                                 nli_claims=sum("nli" in c for c in clauses),
+                                 nli_decisions=sum(c["method"] == "nli" for c in clauses),
+                                 conflicts=sum(c.get("nli_disagrees", False) for c in clauses))
     return dict(format="judge-protocol-v2", routing=routing, thresholds=thresholds or dict.fromkeys(audit, .65), dataset=sim["dataset"], questions=len(rows),
                 positive=sum(sum(r["gold"]) for r in rows), exact_only=exact_only,
                 always_accept=sum(r["gold"] == [1, 1] for r in rows),
@@ -139,6 +156,13 @@ def markdown(report):
                       "These counts are per unique answer slot. Deterministic results repeat across both "
                       "passes and all judges. Call counts estimate standalone use. The comparison run "
                       "still collects every baseline.", ""])
+    if report.get("routing") and "policy" in report["routing"]:
+        info = report["routing"]["policy"]
+        lines.extend(["## Policy decisions", ""])
+        for reason, count in info["reasons"].items():
+            lines.append(f'- {reason.replace("_", " ")} — {count}')
+        lines.extend(["", f'NLI evaluated {info["nli_claims"]} clauses and resolved {info["nli_decisions"]}. '
+                      f'Explicit rules overrode {info["conflicts"]} confident NLI disagreements.', ""])
     positions = stats["pairwise"]["overall"]["positions"]
     lines.extend(["## Position and cost", "",
                   f'Pairwise raw votes included {positions.get("A",0)} A, {positions.get("B",0)} B and '

@@ -74,6 +74,6 @@ class VerifiedFacts(unittest.TestCase):
             dest = Path(tmp)/"output"
             main(["judge-v2", "benchmarks/gold-256/dev.json", "--deterministic-only", "--output", str(dest)])
             r = json.loads((dest/"deterministic.json").read_text())
-            self.assertEqual((r["correct"], len(r["skipped"])), (112,8))
+            self.assertEqual((r["correct"], len(r["skipped"])), (128,0))
             generate.assert_not_called()
             embedder.assert_not_called()
