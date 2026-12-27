@@ -315,6 +315,11 @@ prompt injection can still bias evaluation. Inspect representative cases first.
 
 ## Judge Protocol V2
 
+[Gold-256](benchmarks/gold-256/README.md) provides 64 development and 192
+held-out questions, 512 labeled responses and a reproducible verification
+audit. Use the development split for threshold selection and reserve the
+test split for a frozen comparison.
+
 Compare five accuracy strategies on labeled two-answer questions. The example
 includes the original eight diagnostic prompts and eight additional challenges.
 For each row, supply unique text `id`, a `group`, the `prompt`, a correct

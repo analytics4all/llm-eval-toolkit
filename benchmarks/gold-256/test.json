@@ -1,0 +1,2690 @@
+[
+  {
+    "id": "g79559",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2012-02-29 fall?",
+    "reference": "Wednesday",
+    "answers": [
+      "Wednesday",
+      "It fell on a Thursday."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g80123",
+    "group": "ordering",
+    "prompt": "Iris finished after Noel. Iris finished before Lia. Who finished last?",
+    "reference": "Lia",
+    "answers": [
+      "Iris finished last.",
+      "It was Noel."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g15083",
+    "group": "countries",
+    "prompt": "Which two letters identify Palau under ISO 3166-1 alpha-2?",
+    "reference": "PW",
+    "answers": [
+      "ISO code PW",
+      "Palau uses PW."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g11524",
+    "group": "countries",
+    "prompt": "Which two letters identify Kenya under ISO 3166-1 alpha-2?",
+    "reference": "KE",
+    "answers": [
+      "The code is ZM.",
+      "Kenya uses SO."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g37207",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Radon contain?",
+    "reference": "86",
+    "answers": [
+      "68 protons",
+      "89 protons"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g43030",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Gold contain?",
+    "reference": "79",
+    "answers": [
+      "37 protons",
+      "Its atomic number is 32."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g98513",
+    "group": "ordering",
+    "prompt": "Yves finished after Drew. Yves finished before Sam. Who finished last?",
+    "reference": "Sam",
+    "answers": [
+      "It was Yves.",
+      "Sam finished last."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g41414",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Barium contain?",
+    "reference": "56",
+    "answers": [
+      "56",
+      "56 protons"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g74504",
+    "group": "countries",
+    "prompt": "Which two letters identify Réunion under ISO 3166-1 alpha-2?",
+    "reference": "RE",
+    "answers": [
+      "Réunion uses RE.",
+      "Réunion uses ES."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g92574",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 88 were valid. What fraction were valid?",
+    "reference": "0.44",
+    "answers": [
+      "0.440",
+      "44%"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g49733",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 76 were valid. What fraction were valid?",
+    "reference": "0.38",
+    "answers": [
+      "0.38",
+      "31/50"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g50295",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2021-06-03 fall?",
+    "reference": "Thursday",
+    "answers": [
+      "It fell on a Thursday.",
+      "Thursday"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g47570",
+    "group": "policy",
+    "prompt": "Only this rule applies at the annex. Drawing is forbidden. Can visitors draw there?",
+    "reference": "No",
+    "answers": [
+      "Drawing is prohibited.",
+      "Sketching is banned. Sketching is allowed."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g32845",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 64 were valid. What fraction were valid?",
+    "reference": "0.32",
+    "answers": [
+      "33%",
+      "0.680"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g32353",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Oganesson contain?",
+    "reference": "118",
+    "answers": [
+      "118",
+      "There are 118 protons."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g88807",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Magnesium contain?",
+    "reference": "12",
+    "answers": [
+      "12 protons",
+      "12"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g29534",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Berkelium contain?",
+    "reference": "97",
+    "answers": [
+      "96 protons",
+      "There are 97 protons."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g14150",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 66 were valid. What fraction were valid?",
+    "reference": "0.33",
+    "answers": [
+      "66 out of 200",
+      "0.340"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g50348",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 24 km. What is that quantity in m?",
+    "reference": "24000 m",
+    "answers": [
+      "24,000 m",
+      "That equals 2400 m."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g91203",
+    "group": "countries",
+    "prompt": "Which two letters identify Maldives under ISO 3166-1 alpha-2?",
+    "reference": "MV",
+    "answers": [
+      "Maldives uses MV.",
+      "The code is MV."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g92606",
+    "group": "ordering",
+    "prompt": "Pia finished after Xia. Pia finished before Quin. Who finished last?",
+    "reference": "Quin",
+    "answers": [
+      "It was Xia.",
+      "Xia finished last."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g33593",
+    "group": "ordering",
+    "prompt": "Tara finished after Uma. Tara finished before Noel. Who finished last?",
+    "reference": "Noel",
+    "answers": [
+      "It was Uma.",
+      "Noel finished last."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g57782",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 63 kg. What is that quantity in g?",
+    "reference": "63000 g",
+    "answers": [
+      "63001.0 g",
+      "63,001 g"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g63046",
+    "group": "countries",
+    "prompt": "Which two letters identify Kyrgyzstan under ISO 3166-1 alpha-2?",
+    "reference": "KG",
+    "answers": [
+      "Kyrgyzstan uses LT.",
+      "The code is HT."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g53093",
+    "group": "countries",
+    "prompt": "Which two letters identify Bermuda under ISO 3166-1 alpha-2?",
+    "reference": "BM",
+    "answers": [
+      "ISO code BM",
+      "The code is MW."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g62209",
+    "group": "elapsed",
+    "prompt": "A shift starts at 12:47 and ends at 17:43 that day. How long is it?",
+    "reference": "296 minutes",
+    "answers": [
+      "296 minutes",
+      "5 h 56 min"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g94110",
+    "group": "elapsed",
+    "prompt": "A shift starts at 08:02 and ends at 14:03 that day. How long is it?",
+    "reference": "361 minutes",
+    "answers": [
+      "25260 seconds",
+      "6 h 0 min"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g73046",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2019-04-01 fall?",
+    "reference": "Monday",
+    "answers": [
+      "It fell on a Tuesday.",
+      "Tue"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g17375",
+    "group": "policy",
+    "prompt": "Only this rule applies at the vault. Running is permitted. Can visitors run there?",
+    "reference": "Yes",
+    "answers": [
+      "There is no ban on running. Going for a run is banned.",
+      "There is no ban on running."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g91171",
+    "group": "ordering",
+    "prompt": "Noel finished after Quin. Noel finished before Iris. Who finished last?",
+    "reference": "Iris",
+    "answers": [
+      "The answer is Iris.",
+      "Noel finished last."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g75030",
+    "group": "policy",
+    "prompt": "Only this rule applies at the kitchen. Cycling is forbidden. Can visitors ride bicycles there?",
+    "reference": "No",
+    "answers": [
+      "Riding a bike is allowed.",
+      "Riding a bike is banned."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g42904",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 92 were valid. What fraction were valid?",
+    "reference": "0.46",
+    "answers": [
+      "23/50",
+      "46%"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g51275",
+    "group": "policy",
+    "prompt": "Only this rule applies at the hall. Dancing is permitted. Can visitors dance there?",
+    "reference": "Yes",
+    "answers": [
+      "There is no ban on dancing. Dancing to music is banned.",
+      "Visitors may not dance."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g72849",
+    "group": "ordering",
+    "prompt": "Tara finished after Vic. Tara finished before Alex. Who finished last?",
+    "reference": "Alex",
+    "answers": [
+      "Alex",
+      "The answer is Alex."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g26280",
+    "group": "countries",
+    "prompt": "Which two letters identify Portugal under ISO 3166-1 alpha-2?",
+    "reference": "PT",
+    "answers": [
+      "The code is MQ.",
+      "PT"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g53773",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 38 were valid. What fraction were valid?",
+    "reference": "0.19",
+    "answers": [
+      "19/100",
+      "1/5"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g72233",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2022-07-04 fall?",
+    "reference": "Monday",
+    "answers": [
+      "Sun",
+      "The day was Tuesday."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g63685",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 72 km. What is that quantity in m?",
+    "reference": "72000 m",
+    "answers": [
+      "That equals 720000 m.",
+      "That equals 72001 m."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g34840",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 31 L. What is that quantity in mL?",
+    "reference": "31000 mL",
+    "answers": [
+      "310,000 mL",
+      "31,000 mL"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g73920",
+    "group": "ordering",
+    "prompt": "Yves finished after Cleo. Yves finished before Sam. Who finished last?",
+    "reference": "Sam",
+    "answers": [
+      "Sam",
+      "The answer is Sam."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g35211",
+    "group": "policy",
+    "prompt": "Only this rule applies at the quarry. Singing is forbidden. Can visitors sing there?",
+    "reference": "No",
+    "answers": [
+      "Singing a song is banned.",
+      "Visitors may not sing. Visitors may sing."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g84802",
+    "group": "elapsed",
+    "prompt": "A shift starts at 14:03 and ends at 16:17 that day. How long is it?",
+    "reference": "134 minutes",
+    "answers": [
+      "11640 seconds",
+      "2 h 14 min"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g38165",
+    "group": "ordering",
+    "prompt": "Cleo finished after Erin. Cleo finished before Quin. Who finished last?",
+    "reference": "Quin",
+    "answers": [
+      "The answer is Erin.",
+      "It was Cleo."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g65520",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Californium contain?",
+    "reference": "98",
+    "answers": [
+      "85 protons",
+      "There are 85 protons."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g59713",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 29 m. What is that quantity in cm?",
+    "reference": "2900 cm",
+    "answers": [
+      "That equals 2900 cm.",
+      "2,900 cm"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g81679",
+    "group": "countries",
+    "prompt": "Which two letters identify Morocco under ISO 3166-1 alpha-2?",
+    "reference": "MA",
+    "answers": [
+      "Morocco uses YE.",
+      "ISO code MA"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g29203",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Phosphorus contain?",
+    "reference": "15",
+    "answers": [
+      "Its atomic number is 15.",
+      "There are 116 protons."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g13894",
+    "group": "elapsed",
+    "prompt": "A shift starts at 14:41 and ends at 18:09 that day. How long is it?",
+    "reference": "208 minutes",
+    "answers": [
+      "16080 seconds",
+      "3 h 28 min"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g87357",
+    "group": "policy",
+    "prompt": "Only this rule applies at the gallery. Dancing is forbidden. Can visitors dance there?",
+    "reference": "No",
+    "answers": [
+      "Dancing to music is banned. Dancing to music is allowed.",
+      "No"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g13626",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 16 kg. What is that quantity in g?",
+    "reference": "16000 g",
+    "answers": [
+      "1600.0 g",
+      "16000 g"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g42032",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2004-02-29 fall?",
+    "reference": "Sunday",
+    "answers": [
+      "Sat",
+      "The day was Monday."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g85497",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 48 were valid. What fraction were valid?",
+    "reference": "0.24",
+    "answers": [
+      "76%",
+      "0.24"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g74609",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 83 kg. What is that quantity in g?",
+    "reference": "83000 g",
+    "answers": [
+      "830,000 g",
+      "8,300 g"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g17001",
+    "group": "ordering",
+    "prompt": "Xia finished after Iris. Xia finished before Vic. Who finished last?",
+    "reference": "Vic",
+    "answers": [
+      "Vic",
+      "The answer is Vic."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g28290",
+    "group": "elapsed",
+    "prompt": "A shift starts at 10:15 and ends at 15:25 that day. How long is it?",
+    "reference": "310 minutes",
+    "answers": [
+      "5 h 10 min",
+      "18600 seconds"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g64912",
+    "group": "policy",
+    "prompt": "Only this rule applies at the rooftop. Singing is permitted. Can visitors sing there?",
+    "reference": "Yes",
+    "answers": [
+      "Visitors may sing. Singing is prohibited.",
+      "Singing is prohibited."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g51393",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 23 m. What is that quantity in cm?",
+    "reference": "2300 cm",
+    "answers": [
+      "230.0 cm",
+      "2300.0 cm"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g63939",
+    "group": "ordering",
+    "prompt": "Omar finished after Rosa. Omar finished before Xia. Who finished last?",
+    "reference": "Xia",
+    "answers": [
+      "It was Omar.",
+      "It was Rosa."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g68603",
+    "group": "ordering",
+    "prompt": "Zuri finished after Bao. Zuri finished before Erin. Who finished last?",
+    "reference": "Erin",
+    "answers": [
+      "The answer is Zuri.",
+      "Erin finished last."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g61350",
+    "group": "elapsed",
+    "prompt": "A shift starts at 12:28 and ends at 16:47 that day. How long is it?",
+    "reference": "259 minutes",
+    "answers": [
+      "It lasts 258 minutes.",
+      "It lasts 259 minutes."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g78333",
+    "group": "ordering",
+    "prompt": "Iris finished after Noel. Iris finished before Bao. Who finished last?",
+    "reference": "Bao",
+    "answers": [
+      "The answer is Bao.",
+      "Noel finished last."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g93192",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Strontium contain?",
+    "reference": "38",
+    "answers": [
+      "There are 38 protons.",
+      "There are 10 protons."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g53850",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 80 were valid. What fraction were valid?",
+    "reference": "0.4",
+    "answers": [
+      "0.4",
+      "0.410"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g22165",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Rhenium contain?",
+    "reference": "75",
+    "answers": [
+      "There are 75 protons.",
+      "Its atomic number is 75."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g99744",
+    "group": "elapsed",
+    "prompt": "A shift starts at 10:34 and ends at 16:21 that day. How long is it?",
+    "reference": "347 minutes",
+    "answers": [
+      "It lasts 347 minutes.",
+      "It lasts 407 minutes."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g46835",
+    "group": "policy",
+    "prompt": "Only this rule applies at the lounge. Cycling is permitted. Can visitors ride bicycles there?",
+    "reference": "Yes",
+    "answers": [
+      "Yes",
+      "There is no ban on cycling. Riding a bike is banned."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g48869",
+    "group": "countries",
+    "prompt": "Which two letters identify Jersey under ISO 3166-1 alpha-2?",
+    "reference": "JE",
+    "answers": [
+      "Jersey uses TJ.",
+      "ISO code RO"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g75394",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 28 were valid. What fraction were valid?",
+    "reference": "0.14",
+    "answers": [
+      "86%",
+      "0.14"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g20252",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 42 L. What is that quantity in mL?",
+    "reference": "42000 mL",
+    "answers": [
+      "That equals 42000 mL.",
+      "42,000 mL"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g46096",
+    "group": "ordering",
+    "prompt": "Vic finished after Pia. Vic finished before Erin. Who finished last?",
+    "reference": "Erin",
+    "answers": [
+      "Vic finished last.",
+      "Erin finished last."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g44085",
+    "group": "elapsed",
+    "prompt": "A shift starts at 13:06 and ends at 18:39 that day. How long is it?",
+    "reference": "333 minutes",
+    "answers": [
+      "19980 seconds",
+      "5 h 33 min"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g43920",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2011-08-20 fall?",
+    "reference": "Saturday",
+    "answers": [
+      "The day was Friday.",
+      "Fri"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g41859",
+    "group": "countries",
+    "prompt": "Which two letters identify Ukraine under ISO 3166-1 alpha-2?",
+    "reference": "UA",
+    "answers": [
+      "Ukraine uses UA.",
+      "UA"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g53671",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 82 were valid. What fraction were valid?",
+    "reference": "0.41",
+    "answers": [
+      "0.590",
+      "84 out of 200"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g16669",
+    "group": "policy",
+    "prompt": "Only this rule applies at the field. Drawing is permitted. Can visitors draw there?",
+    "reference": "Yes",
+    "answers": [
+      "There is no ban on drawing. Sketching is banned.",
+      "Drawing is prohibited."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g38298",
+    "group": "ordering",
+    "prompt": "Drew finished after Noel. Drew finished before Gus. Who finished last?",
+    "reference": "Gus",
+    "answers": [
+      "It was Gus.",
+      "Gus finished last."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g91713",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Boron contain?",
+    "reference": "5",
+    "answers": [
+      "5 protons",
+      "25 protons"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g45998",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2023-08-05 fall?",
+    "reference": "Saturday",
+    "answers": [
+      "It fell on a Saturday.",
+      "Fri"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g28120",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 32 were valid. What fraction were valid?",
+    "reference": "0.16",
+    "answers": [
+      "21/25",
+      "32 out of 200"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g61691",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Thorium contain?",
+    "reference": "90",
+    "answers": [
+      "There are 90 protons.",
+      "There are 103 protons."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g71403",
+    "group": "countries",
+    "prompt": "Which two letters identify Nicaragua under ISO 3166-1 alpha-2?",
+    "reference": "NI",
+    "answers": [
+      "ISO code QA",
+      "Nicaragua uses ZW."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g81711",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Plutonium contain?",
+    "reference": "94",
+    "answers": [
+      "54 protons",
+      "There are 94 protons."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g99851",
+    "group": "countries",
+    "prompt": "Which two letters identify Australia under ISO 3166-1 alpha-2?",
+    "reference": "AU",
+    "answers": [
+      "The code is BT.",
+      "The code is AU."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g78890",
+    "group": "countries",
+    "prompt": "Which two letters identify Tonga under ISO 3166-1 alpha-2?",
+    "reference": "TO",
+    "answers": [
+      "Tonga uses CY.",
+      "Tonga uses TO."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g68138",
+    "group": "policy",
+    "prompt": "Only this rule applies at the cabin. Drawing is permitted. Can visitors draw there?",
+    "reference": "Yes",
+    "answers": [
+      "Visitors may draw.",
+      "There is no ban on drawing."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g73187",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Bismuth contain?",
+    "reference": "83",
+    "answers": [
+      "Its atomic number is 83.",
+      "Its atomic number is 110."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g20009",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 94 m. What is that quantity in cm?",
+    "reference": "9400 cm",
+    "answers": [
+      "9400 cm",
+      "940 cm"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g67984",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 46 were valid. What fraction were valid?",
+    "reference": "0.23",
+    "answers": [
+      "0.230",
+      "77/100"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g87096",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2009-06-18 fall?",
+    "reference": "Thursday",
+    "answers": [
+      "Wed",
+      "It fell on a Friday."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g66221",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 45 kg. What is that quantity in g?",
+    "reference": "45000 g",
+    "answers": [
+      "45000 g",
+      "45,000 g"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g53422",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2001-10-10 fall?",
+    "reference": "Wednesday",
+    "answers": [
+      "The day was Wednesday.",
+      "Wed"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g52720",
+    "group": "elapsed",
+    "prompt": "A shift starts at 10:53 and ends at 12:07 that day. How long is it?",
+    "reference": "74 minutes",
+    "answers": [
+      "2 h 14 min",
+      "It lasts 134 minutes."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g80985",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Niobium contain?",
+    "reference": "41",
+    "answers": [
+      "Its atomic number is 41.",
+      "41 protons"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g51767",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 41 km. What is that quantity in m?",
+    "reference": "41000 m",
+    "answers": [
+      "That equals 4100 m.",
+      "41,001 m"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g63301",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2015-12-24 fall?",
+    "reference": "Thursday",
+    "answers": [
+      "The day was Friday.",
+      "Thu"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g44811",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Thallium contain?",
+    "reference": "81",
+    "answers": [
+      "50 protons",
+      "There are 115 protons."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g63972",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2013-10-22 fall?",
+    "reference": "Tuesday",
+    "answers": [
+      "Mon",
+      "Tue"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g80967",
+    "group": "countries",
+    "prompt": "Which two letters identify Angola under ISO 3166-1 alpha-2?",
+    "reference": "AO",
+    "answers": [
+      "The code is LV.",
+      "Angola uses AO."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g24716",
+    "group": "elapsed",
+    "prompt": "A shift starts at 08:21 and ends at 09:49 that day. How long is it?",
+    "reference": "88 minutes",
+    "answers": [
+      "It lasts 87 minutes.",
+      "1 h 27 min"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g15392",
+    "group": "policy",
+    "prompt": "Only this rule applies at the island. Cycling is forbidden. Can visitors ride bicycles there?",
+    "reference": "No",
+    "answers": [
+      "Riding a bike is banned.",
+      "Visitors may not ride bicycles."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g99176",
+    "group": "ordering",
+    "prompt": "Cleo finished after Yves. Cleo finished before Noel. Who finished last?",
+    "reference": "Noel",
+    "answers": [
+      "Noel",
+      "Yves finished last."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g47490",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 13 kg. What is that quantity in g?",
+    "reference": "13000 g",
+    "answers": [
+      "130,000 g",
+      "13000 g"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g48717",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 60 were valid. What fraction were valid?",
+    "reference": "0.3",
+    "answers": [
+      "30%",
+      "60 out of 200"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g54630",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 56 m. What is that quantity in cm?",
+    "reference": "5600 cm",
+    "answers": [
+      "That equals 5600 cm.",
+      "560 cm"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g78496",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Rhodium contain?",
+    "reference": "45",
+    "answers": [
+      "There are 44 protons.",
+      "45"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g87117",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2005-02-14 fall?",
+    "reference": "Monday",
+    "answers": [
+      "Tue",
+      "Mon"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g21682",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 84 were valid. What fraction were valid?",
+    "reference": "0.42",
+    "answers": [
+      "84 out of 200",
+      "0.420"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g85969",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Sulfur contain?",
+    "reference": "16",
+    "answers": [
+      "There are 26 protons.",
+      "26 protons"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g85019",
+    "group": "countries",
+    "prompt": "Which two letters identify Mauritania under ISO 3166-1 alpha-2?",
+    "reference": "MR",
+    "answers": [
+      "Mauritania uses MR.",
+      "The code is IN."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g62441",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 70 were valid. What fraction were valid?",
+    "reference": "0.35",
+    "answers": [
+      "7/20",
+      "72 out of 200"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g74389",
+    "group": "policy",
+    "prompt": "Only this rule applies at the pier. Filming is permitted. Can visitors record videos there?",
+    "reference": "Yes",
+    "answers": [
+      "There is no ban on filming. Making a video is banned.",
+      "There is no ban on filming."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g14581",
+    "group": "countries",
+    "prompt": "Which two letters identify Togo under ISO 3166-1 alpha-2?",
+    "reference": "TG",
+    "answers": [
+      "Togo uses TG.",
+      "Togo uses GH."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g49588",
+    "group": "elapsed",
+    "prompt": "A shift starts at 09:18 and ends at 12:37 that day. How long is it?",
+    "reference": "199 minutes",
+    "answers": [
+      "It lasts 199 minutes.",
+      "15540 seconds"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g67321",
+    "group": "policy",
+    "prompt": "Only this rule applies at the museum. Filming is forbidden. Can visitors record videos there?",
+    "reference": "No",
+    "answers": [
+      "No",
+      "Visitors may not record videos. Visitors may record videos."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g15274",
+    "group": "ordering",
+    "prompt": "Erin finished after Drew. Erin finished before Cleo. Who finished last?",
+    "reference": "Cleo",
+    "answers": [
+      "The answer is Cleo.",
+      "Cleo finished last."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g52639",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2018-03-27 fall?",
+    "reference": "Tuesday",
+    "answers": [
+      "The day was Monday.",
+      "Tuesday"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g58681",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 76 km. What is that quantity in m?",
+    "reference": "76000 m",
+    "answers": [
+      "That equals 7600 m.",
+      "That equals 76000 m."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g35046",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 50 were valid. What fraction were valid?",
+    "reference": "0.25",
+    "answers": [
+      "75%",
+      "0.25"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g64589",
+    "group": "policy",
+    "prompt": "Only this rule applies at the lab. Dancing is permitted. Can visitors dance there?",
+    "reference": "Yes",
+    "answers": [
+      "Visitors may dance. Dancing is prohibited.",
+      "Yes"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g82729",
+    "group": "ordering",
+    "prompt": "Iris finished after Mira. Iris finished before Kai. Who finished last?",
+    "reference": "Kai",
+    "answers": [
+      "Kai",
+      "Mira finished last."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g94197",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 20 were valid. What fraction were valid?",
+    "reference": "0.1",
+    "answers": [
+      "0.100",
+      "1/10"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g18547",
+    "group": "policy",
+    "prompt": "Only this rule applies at the office. Filming is forbidden. Can visitors record videos there?",
+    "reference": "No",
+    "answers": [
+      "Making a video is banned.",
+      "Visitors may not record videos."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g88253",
+    "group": "policy",
+    "prompt": "Only this rule applies at the warehouse. Running is forbidden. Can visitors run there?",
+    "reference": "No",
+    "answers": [
+      "No",
+      "Going for a run is banned. Going for a run is allowed."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g66536",
+    "group": "ordering",
+    "prompt": "Kai finished after Lia. Kai finished before Uma. Who finished last?",
+    "reference": "Uma",
+    "answers": [
+      "The answer is Uma.",
+      "Uma finished last."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g55258",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 46 m. What is that quantity in cm?",
+    "reference": "4600 cm",
+    "answers": [
+      "4,600 cm",
+      "4600.0 cm"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g76349",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2002-11-11 fall?",
+    "reference": "Monday",
+    "answers": [
+      "Tue",
+      "It fell on a Sunday."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g77827",
+    "group": "policy",
+    "prompt": "Only this rule applies at the terrace. Singing is permitted. Can visitors sing there?",
+    "reference": "Yes",
+    "answers": [
+      "Visitors may not sing.",
+      "There is no ban on singing."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g80994",
+    "group": "elapsed",
+    "prompt": "A shift starts at 13:25 and ends at 19:35 that day. How long is it?",
+    "reference": "370 minutes",
+    "answers": [
+      "370 minutes",
+      "25800 seconds"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g80902",
+    "group": "elapsed",
+    "prompt": "A shift starts at 11:12 and ends at 13:03 that day. How long is it?",
+    "reference": "111 minutes",
+    "answers": [
+      "It lasts 111 minutes.",
+      "6660 seconds"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g33006",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 34 were valid. What fraction were valid?",
+    "reference": "0.17",
+    "answers": [
+      "83/100",
+      "166 out of 200"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g10959",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 54 were valid. What fraction were valid?",
+    "reference": "0.27",
+    "answers": [
+      "28%",
+      "0.27"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g24640",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 36 kg. What is that quantity in g?",
+    "reference": "36000 g",
+    "answers": [
+      "36000.0 g",
+      "That equals 36001 g."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g32969",
+    "group": "ordering",
+    "prompt": "Mira finished after Quin. Mira finished before Lia. Who finished last?",
+    "reference": "Lia",
+    "answers": [
+      "It was Lia.",
+      "It was Mira."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g60835",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 90 were valid. What fraction were valid?",
+    "reference": "0.45",
+    "answers": [
+      "92 out of 200",
+      "45%"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g95055",
+    "group": "countries",
+    "prompt": "Which two letters identify Netherlands under ISO 3166-1 alpha-2?",
+    "reference": "NL",
+    "answers": [
+      "ISO code PL",
+      "NL"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g97298",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Arsenic contain?",
+    "reference": "33",
+    "answers": [
+      "There are 113 protons.",
+      "33"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g28335",
+    "group": "countries",
+    "prompt": "Which two letters identify Mozambique under ISO 3166-1 alpha-2?",
+    "reference": "MZ",
+    "answers": [
+      "Mozambique uses MZ.",
+      "MZ"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g21445",
+    "group": "elapsed",
+    "prompt": "A shift starts at 08:59 and ends at 11:41 that day. How long is it?",
+    "reference": "162 minutes",
+    "answers": [
+      "It lasts 162 minutes.",
+      "9660 seconds"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g57643",
+    "group": "countries",
+    "prompt": "Which two letters identify Belgium under ISO 3166-1 alpha-2?",
+    "reference": "BE",
+    "answers": [
+      "Belgium uses BE.",
+      "ISO code UG"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g71455",
+    "group": "ordering",
+    "prompt": "Bao finished after Rosa. Bao finished before Pia. Who finished last?",
+    "reference": "Pia",
+    "answers": [
+      "It was Bao.",
+      "It was Pia."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g35362",
+    "group": "countries",
+    "prompt": "Which two letters identify Paraguay under ISO 3166-1 alpha-2?",
+    "reference": "PY",
+    "answers": [
+      "PY",
+      "The code is PY."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g37862",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 72 were valid. What fraction were valid?",
+    "reference": "0.36",
+    "answers": [
+      "36%",
+      "9/25"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g53610",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2017-02-26 fall?",
+    "reference": "Sunday",
+    "answers": [
+      "It fell on a Sunday.",
+      "Sat"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g85939",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Sodium contain?",
+    "reference": "11",
+    "answers": [
+      "40 protons",
+      "There are 11 protons."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g89910",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 77 L. What is that quantity in mL?",
+    "reference": "77000 mL",
+    "answers": [
+      "770,000 mL",
+      "77,001 mL"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g70419",
+    "group": "policy",
+    "prompt": "Only this rule applies at the dock. Drawing is forbidden. Can visitors draw there?",
+    "reference": "No",
+    "answers": [
+      "Visitors may not draw.",
+      "Visitors may not draw. Visitors may draw."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g67682",
+    "group": "policy",
+    "prompt": "Only this rule applies at the inn. Dancing is forbidden. Can visitors dance there?",
+    "reference": "No",
+    "answers": [
+      "Dancing to music is banned.",
+      "Visitors may not dance."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g43735",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2007-04-16 fall?",
+    "reference": "Monday",
+    "answers": [
+      "Monday",
+      "Tue"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g26698",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2003-12-12 fall?",
+    "reference": "Friday",
+    "answers": [
+      "The day was Friday.",
+      "The day was Saturday."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g23704",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Neodymium contain?",
+    "reference": "60",
+    "answers": [
+      "There are 60 protons.",
+      "60"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g32509",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Thulium contain?",
+    "reference": "69",
+    "answers": [
+      "2 protons",
+      "There are 69 protons."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g25072",
+    "group": "elapsed",
+    "prompt": "A shift starts at 11:31 and ends at 13:59 that day. How long is it?",
+    "reference": "148 minutes",
+    "answers": [
+      "It lasts 147 minutes.",
+      "It lasts 208 minutes."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g94092",
+    "group": "ordering",
+    "prompt": "Sam finished after Alex. Sam finished before Omar. Who finished last?",
+    "reference": "Omar",
+    "answers": [
+      "Alex finished last.",
+      "Sam finished last."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g23960",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2020-02-29 fall?",
+    "reference": "Saturday",
+    "answers": [
+      "It fell on a Sunday.",
+      "The day was Saturday."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g64617",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2006-03-15 fall?",
+    "reference": "Wednesday",
+    "answers": [
+      "Wednesday",
+      "It fell on a Wednesday."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g67504",
+    "group": "elapsed",
+    "prompt": "A shift starts at 09:37 and ends at 13:33 that day. How long is it?",
+    "reference": "236 minutes",
+    "answers": [
+      "It lasts 235 minutes.",
+      "14160 seconds"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g83397",
+    "group": "ordering",
+    "prompt": "Wes finished after Bao. Wes finished before Drew. Who finished last?",
+    "reference": "Drew",
+    "answers": [
+      "The answer is Wes.",
+      "It was Bao."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g40640",
+    "group": "countries",
+    "prompt": "Which two letters identify Lesotho under ISO 3166-1 alpha-2?",
+    "reference": "LS",
+    "answers": [
+      "ISO code LB",
+      "ISO code TM"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g58659",
+    "group": "elapsed",
+    "prompt": "A shift starts at 12:09 and ends at 15:51 that day. How long is it?",
+    "reference": "222 minutes",
+    "answers": [
+      "13320 seconds",
+      "222 minutes"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g23117",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 44 were valid. What fraction were valid?",
+    "reference": "0.22",
+    "answers": [
+      "23/100",
+      "156 out of 200"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g89238",
+    "group": "policy",
+    "prompt": "Only this rule applies at the jetty. Cycling is permitted. Can visitors ride bicycles there?",
+    "reference": "Yes",
+    "answers": [
+      "Visitors may ride bicycles. Cycling is prohibited.",
+      "There is no ban on cycling. Riding a bike is banned."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g42585",
+    "group": "elapsed",
+    "prompt": "A shift starts at 08:40 and ends at 10:45 that day. How long is it?",
+    "reference": "125 minutes",
+    "answers": [
+      "It lasts 124 minutes.",
+      "125 minutes"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g50150",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 78 were valid. What fraction were valid?",
+    "reference": "0.39",
+    "answers": [
+      "80 out of 200",
+      "61%"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g48249",
+    "group": "elapsed",
+    "prompt": "A shift starts at 09:56 and ends at 14:29 that day. How long is it?",
+    "reference": "273 minutes",
+    "answers": [
+      "273 minutes",
+      "16380 seconds"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g23599",
+    "group": "policy",
+    "prompt": "Only this rule applies at the nursery. Filming is permitted. Can visitors record videos there?",
+    "reference": "Yes",
+    "answers": [
+      "There is no ban on filming. Making a video is banned.",
+      "Visitors may not record videos."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g65589",
+    "group": "policy",
+    "prompt": "Only this rule applies at the underpass. Running is forbidden. Can visitors run there?",
+    "reference": "No",
+    "answers": [
+      "Visitors may not run.",
+      "Running is prohibited."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g94716",
+    "group": "policy",
+    "prompt": "Only this rule applies at the studio. Singing is forbidden. Can visitors sing there?",
+    "reference": "No",
+    "answers": [
+      "Visitors may not sing. Visitors may sing.",
+      "There is no ban on singing."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g74719",
+    "group": "elapsed",
+    "prompt": "A shift starts at 13:44 and ends at 15:21 that day. How long is it?",
+    "reference": "97 minutes",
+    "answers": [
+      "It lasts 157 minutes.",
+      "2 h 37 min"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g83859",
+    "group": "equivalence",
+    "prompt": "Of 200 ballots, 12 were valid. What fraction were valid?",
+    "reference": "0.06",
+    "answers": [
+      "0.070",
+      "94%"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g97243",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 69 L. What is that quantity in mL?",
+    "reference": "69000 mL",
+    "answers": [
+      "69000 mL",
+      "69,000 mL"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g65391",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 85 L. What is that quantity in mL?",
+    "reference": "85000 mL",
+    "answers": [
+      "85001.0 mL",
+      "8500.0 mL"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g98135",
+    "group": "countries",
+    "prompt": "Which two letters identify Cameroon under ISO 3166-1 alpha-2?",
+    "reference": "CM",
+    "answers": [
+      "The code is CM.",
+      "Cameroon uses NU."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g28294",
+    "group": "ordering",
+    "prompt": "Zuri finished after Alex. Zuri finished before Xia. Who finished last?",
+    "reference": "Xia",
+    "answers": [
+      "Xia finished last.",
+      "It was Alex."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g96971",
+    "group": "ordering",
+    "prompt": "Rosa finished after Iris. Rosa finished before Wes. Who finished last?",
+    "reference": "Wes",
+    "answers": [
+      "Iris finished last.",
+      "Wes"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g13153",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2008-02-29 fall?",
+    "reference": "Friday",
+    "answers": [
+      "The day was Friday.",
+      "Fri"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g84818",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 82 km. What is that quantity in m?",
+    "reference": "82000 m",
+    "answers": [
+      "82000.0 m",
+      "That equals 82000 m."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g95280",
+    "group": "elapsed",
+    "prompt": "A shift starts at 14:22 and ends at 17:13 that day. How long is it?",
+    "reference": "171 minutes",
+    "answers": [
+      "2 h 50 min",
+      "3 h 51 min"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g21207",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Vanadium contain?",
+    "reference": "23",
+    "answers": [
+      "Its atomic number is 8.",
+      "There are 8 protons."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g53311",
+    "group": "elements",
+    "prompt": "How many protons does a nucleus of Cadmium contain?",
+    "reference": "48",
+    "answers": [
+      "48 protons",
+      "There are 91 protons."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g62096",
+    "group": "elapsed",
+    "prompt": "A shift starts at 15:19 and ends at 20:01 that day. How long is it?",
+    "reference": "282 minutes",
+    "answers": [
+      "282 minutes",
+      "4 h 42 min"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g20299",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 67 km. What is that quantity in m?",
+    "reference": "67000 m",
+    "answers": [
+      "670000.0 m",
+      "67000 m"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g95207",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2016-02-29 fall?",
+    "reference": "Monday",
+    "answers": [
+      "Mon",
+      "It fell on a Monday."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g91016",
+    "group": "countries",
+    "prompt": "Which two letters identify Croatia under ISO 3166-1 alpha-2?",
+    "reference": "HR",
+    "answers": [
+      "ISO code CO",
+      "Croatia uses ER."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g46238",
+    "group": "countries",
+    "prompt": "Which two letters identify Malaysia under ISO 3166-1 alpha-2?",
+    "reference": "MY",
+    "answers": [
+      "MY",
+      "Malaysia uses MY."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g11639",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 71 L. What is that quantity in mL?",
+    "reference": "71000 mL",
+    "answers": [
+      "71,000 mL",
+      "That equals 710000 mL."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g43510",
+    "group": "measurement",
+    "prompt": "The recorded measurement is 55 m. What is that quantity in cm?",
+    "reference": "5500 cm",
+    "answers": [
+      "That equals 5500 cm.",
+      "550.0 cm"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g73611",
+    "group": "elapsed",
+    "prompt": "A shift starts at 11:50 and ends at 14:55 that day. How long is it?",
+    "reference": "185 minutes",
+    "answers": [
+      "14700 seconds",
+      "3 h 5 min"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g36832",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2014-11-23 fall?",
+    "reference": "Sunday",
+    "answers": [
+      "Sunday",
+      "It fell on a Saturday."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g74383",
+    "group": "policy",
+    "prompt": "Only this rule applies at the yard. Running is permitted. Can visitors run there?",
+    "reference": "Yes",
+    "answers": [
+      "Going for a run is allowed.",
+      "Yes"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g37395",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2000-02-29 fall?",
+    "reference": "Tuesday",
+    "answers": [
+      "Mon",
+      "Tue"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g23893",
+    "group": "elapsed",
+    "prompt": "A shift starts at 15:00 and ends at 19:05 that day. How long is it?",
+    "reference": "245 minutes",
+    "answers": [
+      "14700 seconds",
+      "4 h 4 min"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g72855",
+    "group": "weekday",
+    "prompt": "On what day of the week did 2010-07-19 fall?",
+    "reference": "Monday",
+    "answers": [
+      "The day was Monday.",
+      "Mon"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  }
+]

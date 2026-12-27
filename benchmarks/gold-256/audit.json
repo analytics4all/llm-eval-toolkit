@@ -1,0 +1,3350 @@
+{
+  "splits": {
+    "dev": {
+      "questions": 64,
+      "candidates": 128,
+      "correct": 64,
+      "incorrect": 64,
+      "literal": 16,
+      "sha256": "09901671797bb155e9c7ad09650aad1f16e57de9132f62e4e0fa4d9a2defc7eb"
+    },
+    "test": {
+      "questions": 192,
+      "candidates": 384,
+      "correct": 192,
+      "incorrect": 192,
+      "literal": 48,
+      "sha256": "492829870c79911170c184c8cbde7ed5d875c594206add87424118742056c5bb"
+    }
+  },
+  "checks": {
+    "g31891": {
+      "split": "dev",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('8.7E+3'), 'cm')",
+      "observed": [
+        "(Decimal('87000'), 'cm')",
+        "(Decimal('8700'), 'cm')"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g78278": {
+      "split": "dev",
+      "method": "tzdata ISO 3166 entry for Guatemala",
+      "expected": "GT",
+      "observed": [
+        "GT",
+        "KH"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g74712": {
+      "split": "dev",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('3.2E+4'), 'g')",
+      "observed": [
+        "(Decimal('32001.0'), 'g')",
+        "(Decimal('32000'), 'g')"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g15291": {
+      "split": "dev",
+      "method": "Clock subtraction in seconds",
+      "expected": "3900",
+      "observed": [
+        "3900",
+        "3900"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g25364": {
+      "split": "dev",
+      "method": "Gregorian weekday congruence",
+      "expected": "Thu",
+      "observed": [
+        "Fri",
+        "Wed"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g77999": {
+      "split": "dev",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.18",
+      "observed": [
+        "0.18",
+        "0.820"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g60757": {
+      "split": "dev",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.08",
+      "observed": [
+        "0.09",
+        "0.92"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g28575": {
+      "split": "dev",
+      "method": "Asha < Cora < Gaia",
+      "expected": "Asha",
+      "observed": [
+        "Asha",
+        "Asha"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g24334": {
+      "split": "dev",
+      "method": "Clock subtraction in seconds",
+      "expected": "15000",
+      "observed": [
+        "14940",
+        "15000"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g81570": {
+      "split": "dev",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.12",
+      "observed": [
+        "0.130",
+        "0.12"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g77166": {
+      "split": "dev",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('4.0E+4'), 'g')",
+      "observed": [
+        "(Decimal('400000'), 'g')",
+        "(Decimal('4000'), 'g')"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g12227": {
+      "split": "dev",
+      "method": "Second periodic table entry for Silicon",
+      "expected": "14",
+      "observed": [
+        "14",
+        "24"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g15340": {
+      "split": "dev",
+      "method": "Second periodic table entry for Cobalt",
+      "expected": "27",
+      "observed": [
+        "27",
+        "27"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g69513": {
+      "split": "dev",
+      "method": "Clock subtraction in seconds",
+      "expected": "6120",
+      "observed": [
+        "9720",
+        "6060"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g87670": {
+      "split": "dev",
+      "method": "Every clause must agree with permitted",
+      "expected": "True",
+      "observed": [
+        "contradiction",
+        "contradiction"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g41699": {
+      "split": "dev",
+      "method": "Every clause must agree with forbidden",
+      "expected": "False",
+      "observed": [
+        "False",
+        "True"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g82466": {
+      "split": "dev",
+      "method": "Finn < Cora < Hugo",
+      "expected": "Finn",
+      "observed": [
+        "Cora",
+        "Finn"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g62198": {
+      "split": "dev",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.05",
+      "observed": [
+        "0.95",
+        "0.05"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g97725": {
+      "split": "dev",
+      "method": "Second periodic table entry for Molybdenum",
+      "expected": "42",
+      "observed": [
+        "64",
+        "42"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g69169": {
+      "split": "dev",
+      "method": "Gaia < Asha < Cora",
+      "expected": "Gaia",
+      "observed": [
+        "Gaia",
+        "Asha"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g14219": {
+      "split": "dev",
+      "method": "tzdata ISO 3166 entry for Cuba",
+      "expected": "CU",
+      "observed": [
+        "DK",
+        "CU"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g40708": {
+      "split": "dev",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('5.2E+3'), 'cm')",
+      "observed": [
+        "(Decimal('52000'), 'cm')",
+        "(Decimal('520'), 'cm')"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g17808": {
+      "split": "dev",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.09",
+      "observed": [
+        "0.09",
+        "0.100"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g91858": {
+      "split": "dev",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('8.4E+4'), 'mL')",
+      "observed": [
+        "(Decimal('84000'), 'mL')",
+        "(Decimal('84001.0'), 'mL')"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g17759": {
+      "split": "dev",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.31",
+      "observed": [
+        "0.31",
+        "0.31"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g63728": {
+      "split": "dev",
+      "method": "Every clause must agree with permitted",
+      "expected": "True",
+      "observed": [
+        "True",
+        "True"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g37558": {
+      "split": "dev",
+      "method": "Gregorian weekday congruence",
+      "expected": "Sat",
+      "observed": [
+        "Sat",
+        "Sat"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g43653": {
+      "split": "dev",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('8.9E+4'), 'm')",
+      "observed": [
+        "(Decimal('89000'), 'm')",
+        "(Decimal('89000'), 'm')"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g24314": {
+      "split": "dev",
+      "method": "Gaia < Cora < Hugo",
+      "expected": "Gaia",
+      "observed": [
+        "Hugo",
+        "Hugo"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g26600": {
+      "split": "dev",
+      "method": "Gregorian weekday congruence",
+      "expected": "Sun",
+      "observed": [
+        "Sun",
+        "Sun"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g57585": {
+      "split": "dev",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('7.0E+4'), 'mL')",
+      "observed": [
+        "(Decimal('70000.0'), 'mL')",
+        "(Decimal('70001.0'), 'mL')"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g55442": {
+      "split": "dev",
+      "method": "Every clause must agree with permitted",
+      "expected": "True",
+      "observed": [
+        "True",
+        "True"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g11229": {
+      "split": "dev",
+      "method": "tzdata ISO 3166 entry for Iraq",
+      "expected": "IQ",
+      "observed": [
+        "IQ",
+        "IQ"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g76446": {
+      "split": "dev",
+      "method": "Finn < Hugo < Ben",
+      "expected": "Finn",
+      "observed": [
+        "Ben",
+        "Finn"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g92454": {
+      "split": "dev",
+      "method": "Ben < Hugo < Finn",
+      "expected": "Ben",
+      "observed": [
+        "Ben",
+        "Ben"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g72305": {
+      "split": "dev",
+      "method": "Ben < Gaia < Finn",
+      "expected": "Ben",
+      "observed": [
+        "Gaia",
+        "Gaia"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g12941": {
+      "split": "dev",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.2",
+      "observed": [
+        "0.2",
+        "0.2"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g48914": {
+      "split": "dev",
+      "method": "Gregorian weekday congruence",
+      "expected": "Tue",
+      "observed": [
+        "Mon",
+        "Mon"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g97995": {
+      "split": "dev",
+      "method": "Every clause must agree with forbidden",
+      "expected": "False",
+      "observed": [
+        "contradiction",
+        "True"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g53479": {
+      "split": "dev",
+      "method": "Second periodic table entry for Meitnerium",
+      "expected": "109",
+      "observed": [
+        "63",
+        "82"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g30631": {
+      "split": "dev",
+      "method": "Gaia < Eda < Hugo",
+      "expected": "Gaia",
+      "observed": [
+        "Gaia",
+        "Eda"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g73265": {
+      "split": "dev",
+      "method": "Second periodic table entry for Einsteinium",
+      "expected": "99",
+      "observed": [
+        "105",
+        "65"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g16522": {
+      "split": "dev",
+      "method": "Gregorian weekday congruence",
+      "expected": "Thu",
+      "observed": [
+        "Thu",
+        "Fri"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g28194": {
+      "split": "dev",
+      "method": "Clock subtraction in seconds",
+      "expected": "8340",
+      "observed": [
+        "8340",
+        "8340"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g85865": {
+      "split": "dev",
+      "method": "Every clause must agree with forbidden",
+      "expected": "False",
+      "observed": [
+        "False",
+        "contradiction"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g79473": {
+      "split": "dev",
+      "method": "tzdata ISO 3166 entry for Comoros",
+      "expected": "KM",
+      "observed": [
+        "NE",
+        "NE"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g64464": {
+      "split": "dev",
+      "method": "Clock subtraction in seconds",
+      "expected": "10560",
+      "observed": [
+        "10560",
+        "14160"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g88034": {
+      "split": "dev",
+      "method": "Gregorian weekday congruence",
+      "expected": "Tue",
+      "observed": [
+        "Wed",
+        "Tue"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g46263": {
+      "split": "dev",
+      "method": "Gregorian weekday congruence",
+      "expected": "Tue",
+      "observed": [
+        "Wed",
+        "Tue"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g83913": {
+      "split": "dev",
+      "method": "Gregorian weekday congruence",
+      "expected": "Fri",
+      "observed": [
+        "Fri",
+        "Thu"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g41938": {
+      "split": "dev",
+      "method": "Clock subtraction in seconds",
+      "expected": "19440",
+      "observed": [
+        "23040",
+        "19440"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g22040": {
+      "split": "dev",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('1.1E+4'), 'm')",
+      "observed": [
+        "(Decimal('11000'), 'm')",
+        "(Decimal('11000'), 'm')"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g51152": {
+      "split": "dev",
+      "method": "Second periodic table entry for Palladium",
+      "expected": "46",
+      "observed": [
+        "51",
+        "46"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g47031": {
+      "split": "dev",
+      "method": "Clock subtraction in seconds",
+      "expected": "17220",
+      "observed": [
+        "20820",
+        "20820"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g93130": {
+      "split": "dev",
+      "method": "Every clause must agree with forbidden",
+      "expected": "False",
+      "observed": [
+        "contradiction",
+        "False"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g76320": {
+      "split": "dev",
+      "method": "Every clause must agree with permitted",
+      "expected": "True",
+      "observed": [
+        "contradiction",
+        "True"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g77234": {
+      "split": "dev",
+      "method": "tzdata ISO 3166 entry for Montserrat",
+      "expected": "MS",
+      "observed": [
+        "SC",
+        "MS"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g60498": {
+      "split": "dev",
+      "method": "Second periodic table entry for Bromine",
+      "expected": "35",
+      "observed": [
+        "35",
+        "62"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g60040": {
+      "split": "dev",
+      "method": "Second periodic table entry for Holmium",
+      "expected": "67",
+      "observed": [
+        "67",
+        "67"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g84967": {
+      "split": "dev",
+      "method": "Clock subtraction in seconds",
+      "expected": "12780",
+      "observed": [
+        "12780",
+        "12720"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g30551": {
+      "split": "dev",
+      "method": "tzdata ISO 3166 entry for Dominica",
+      "expected": "DM",
+      "observed": [
+        "TN",
+        "NR"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g45652": {
+      "split": "dev",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.29",
+      "observed": [
+        "0.3",
+        "0.71"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g79368": {
+      "split": "dev",
+      "method": "tzdata ISO 3166 entry for Mexico",
+      "expected": "MX",
+      "observed": [
+        "MX",
+        "MX"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g39074": {
+      "split": "dev",
+      "method": "tzdata ISO 3166 entry for Finland",
+      "expected": "FI",
+      "observed": [
+        "FI",
+        "SE"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g79559": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Wed",
+      "observed": [
+        "Wed",
+        "Thu"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g80123": {
+      "split": "test",
+      "method": "Noel < Iris < Lia",
+      "expected": "Lia",
+      "observed": [
+        "Iris",
+        "Noel"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g15083": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Palau",
+      "expected": "PW",
+      "observed": [
+        "PW",
+        "PW"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g11524": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Kenya",
+      "expected": "KE",
+      "observed": [
+        "ZM",
+        "SO"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g37207": {
+      "split": "test",
+      "method": "Second periodic table entry for Radon",
+      "expected": "86",
+      "observed": [
+        "68",
+        "89"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g43030": {
+      "split": "test",
+      "method": "Second periodic table entry for Gold",
+      "expected": "79",
+      "observed": [
+        "37",
+        "32"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g98513": {
+      "split": "test",
+      "method": "Drew < Yves < Sam",
+      "expected": "Sam",
+      "observed": [
+        "Yves",
+        "Sam"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g41414": {
+      "split": "test",
+      "method": "Second periodic table entry for Barium",
+      "expected": "56",
+      "observed": [
+        "56",
+        "56"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g74504": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Réunion",
+      "expected": "RE",
+      "observed": [
+        "RE",
+        "ES"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g92574": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.44",
+      "observed": [
+        "0.440",
+        "0.44"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g49733": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.38",
+      "observed": [
+        "0.38",
+        "0.62"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g50295": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Thu",
+      "observed": [
+        "Thu",
+        "Thu"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g47570": {
+      "split": "test",
+      "method": "Every clause must agree with forbidden",
+      "expected": "False",
+      "observed": [
+        "False",
+        "contradiction"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g32845": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.32",
+      "observed": [
+        "0.33",
+        "0.680"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g32353": {
+      "split": "test",
+      "method": "Second periodic table entry for Oganesson",
+      "expected": "118",
+      "observed": [
+        "118",
+        "118"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g88807": {
+      "split": "test",
+      "method": "Second periodic table entry for Magnesium",
+      "expected": "12",
+      "observed": [
+        "12",
+        "12"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g29534": {
+      "split": "test",
+      "method": "Second periodic table entry for Berkelium",
+      "expected": "97",
+      "observed": [
+        "96",
+        "97"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g14150": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.33",
+      "observed": [
+        "0.33",
+        "0.340"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g50348": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('2.4E+4'), 'm')",
+      "observed": [
+        "(Decimal('24000'), 'm')",
+        "(Decimal('2400'), 'm')"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g91203": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Maldives",
+      "expected": "MV",
+      "observed": [
+        "MV",
+        "MV"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g92606": {
+      "split": "test",
+      "method": "Xia < Pia < Quin",
+      "expected": "Quin",
+      "observed": [
+        "Xia",
+        "Xia"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g33593": {
+      "split": "test",
+      "method": "Uma < Tara < Noel",
+      "expected": "Noel",
+      "observed": [
+        "Uma",
+        "Noel"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g57782": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('6.3E+4'), 'g')",
+      "observed": [
+        "(Decimal('63001.0'), 'g')",
+        "(Decimal('63001'), 'g')"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g63046": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Kyrgyzstan",
+      "expected": "KG",
+      "observed": [
+        "LT",
+        "HT"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g53093": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Bermuda",
+      "expected": "BM",
+      "observed": [
+        "BM",
+        "MW"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g62209": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "17760",
+      "observed": [
+        "17760",
+        "21360"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g94110": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "21660",
+      "observed": [
+        "25260",
+        "21600"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g73046": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Mon",
+      "observed": [
+        "Tue",
+        "Tue"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g17375": {
+      "split": "test",
+      "method": "Every clause must agree with permitted",
+      "expected": "True",
+      "observed": [
+        "contradiction",
+        "True"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g91171": {
+      "split": "test",
+      "method": "Quin < Noel < Iris",
+      "expected": "Iris",
+      "observed": [
+        "Iris",
+        "Noel"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g75030": {
+      "split": "test",
+      "method": "Every clause must agree with forbidden",
+      "expected": "False",
+      "observed": [
+        "True",
+        "False"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g42904": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.46",
+      "observed": [
+        "0.46",
+        "0.46"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g51275": {
+      "split": "test",
+      "method": "Every clause must agree with permitted",
+      "expected": "True",
+      "observed": [
+        "contradiction",
+        "False"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g72849": {
+      "split": "test",
+      "method": "Vic < Tara < Alex",
+      "expected": "Alex",
+      "observed": [
+        "Alex",
+        "Alex"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g26280": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Portugal",
+      "expected": "PT",
+      "observed": [
+        "MQ",
+        "PT"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g53773": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.19",
+      "observed": [
+        "0.19",
+        "0.2"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g72233": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Mon",
+      "observed": [
+        "Sun",
+        "Tue"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g63685": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('7.2E+4'), 'm')",
+      "observed": [
+        "(Decimal('720000'), 'm')",
+        "(Decimal('72001'), 'm')"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g34840": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('3.1E+4'), 'mL')",
+      "observed": [
+        "(Decimal('310000'), 'mL')",
+        "(Decimal('31000'), 'mL')"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g73920": {
+      "split": "test",
+      "method": "Cleo < Yves < Sam",
+      "expected": "Sam",
+      "observed": [
+        "Sam",
+        "Sam"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g35211": {
+      "split": "test",
+      "method": "Every clause must agree with forbidden",
+      "expected": "False",
+      "observed": [
+        "False",
+        "contradiction"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g84802": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "8040",
+      "observed": [
+        "11640",
+        "8040"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g38165": {
+      "split": "test",
+      "method": "Erin < Cleo < Quin",
+      "expected": "Quin",
+      "observed": [
+        "Erin",
+        "Cleo"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g65520": {
+      "split": "test",
+      "method": "Second periodic table entry for Californium",
+      "expected": "98",
+      "observed": [
+        "85",
+        "85"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g59713": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('2.9E+3'), 'cm')",
+      "observed": [
+        "(Decimal('2900'), 'cm')",
+        "(Decimal('2900'), 'cm')"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g81679": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Morocco",
+      "expected": "MA",
+      "observed": [
+        "YE",
+        "MA"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g29203": {
+      "split": "test",
+      "method": "Second periodic table entry for Phosphorus",
+      "expected": "15",
+      "observed": [
+        "15",
+        "116"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g13894": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "12480",
+      "observed": [
+        "16080",
+        "12480"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g87357": {
+      "split": "test",
+      "method": "Every clause must agree with forbidden",
+      "expected": "False",
+      "observed": [
+        "contradiction",
+        "False"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g13626": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('1.6E+4'), 'g')",
+      "observed": [
+        "(Decimal('1600.0'), 'g')",
+        "(Decimal('16000'), 'g')"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g42032": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Sun",
+      "observed": [
+        "Sat",
+        "Mon"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g85497": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.24",
+      "observed": [
+        "0.76",
+        "0.24"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g74609": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('8.3E+4'), 'g')",
+      "observed": [
+        "(Decimal('830000'), 'g')",
+        "(Decimal('8300'), 'g')"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g17001": {
+      "split": "test",
+      "method": "Iris < Xia < Vic",
+      "expected": "Vic",
+      "observed": [
+        "Vic",
+        "Vic"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g28290": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "18600",
+      "observed": [
+        "18600",
+        "18600"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g64912": {
+      "split": "test",
+      "method": "Every clause must agree with permitted",
+      "expected": "True",
+      "observed": [
+        "contradiction",
+        "False"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g51393": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('2.3E+3'), 'cm')",
+      "observed": [
+        "(Decimal('230.0'), 'cm')",
+        "(Decimal('2300.0'), 'cm')"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g63939": {
+      "split": "test",
+      "method": "Rosa < Omar < Xia",
+      "expected": "Xia",
+      "observed": [
+        "Omar",
+        "Rosa"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g68603": {
+      "split": "test",
+      "method": "Bao < Zuri < Erin",
+      "expected": "Erin",
+      "observed": [
+        "Zuri",
+        "Erin"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g61350": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "15540",
+      "observed": [
+        "15480",
+        "15540"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g78333": {
+      "split": "test",
+      "method": "Noel < Iris < Bao",
+      "expected": "Bao",
+      "observed": [
+        "Bao",
+        "Noel"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g93192": {
+      "split": "test",
+      "method": "Second periodic table entry for Strontium",
+      "expected": "38",
+      "observed": [
+        "38",
+        "10"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g53850": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.4",
+      "observed": [
+        "0.4",
+        "0.410"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g22165": {
+      "split": "test",
+      "method": "Second periodic table entry for Rhenium",
+      "expected": "75",
+      "observed": [
+        "75",
+        "75"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g99744": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "20820",
+      "observed": [
+        "20820",
+        "24420"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g46835": {
+      "split": "test",
+      "method": "Every clause must agree with permitted",
+      "expected": "True",
+      "observed": [
+        "True",
+        "contradiction"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g48869": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Jersey",
+      "expected": "JE",
+      "observed": [
+        "TJ",
+        "RO"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g75394": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.14",
+      "observed": [
+        "0.86",
+        "0.14"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g20252": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('4.2E+4'), 'mL')",
+      "observed": [
+        "(Decimal('42000'), 'mL')",
+        "(Decimal('42000'), 'mL')"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g46096": {
+      "split": "test",
+      "method": "Pia < Vic < Erin",
+      "expected": "Erin",
+      "observed": [
+        "Vic",
+        "Erin"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g44085": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "19980",
+      "observed": [
+        "19980",
+        "19980"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g43920": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Sat",
+      "observed": [
+        "Fri",
+        "Fri"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g41859": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Ukraine",
+      "expected": "UA",
+      "observed": [
+        "UA",
+        "UA"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g53671": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.41",
+      "observed": [
+        "0.590",
+        "0.42"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g16669": {
+      "split": "test",
+      "method": "Every clause must agree with permitted",
+      "expected": "True",
+      "observed": [
+        "contradiction",
+        "False"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g38298": {
+      "split": "test",
+      "method": "Noel < Drew < Gus",
+      "expected": "Gus",
+      "observed": [
+        "Gus",
+        "Gus"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g91713": {
+      "split": "test",
+      "method": "Second periodic table entry for Boron",
+      "expected": "5",
+      "observed": [
+        "5",
+        "25"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g45998": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Sat",
+      "observed": [
+        "Sat",
+        "Fri"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g28120": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.16",
+      "observed": [
+        "0.84",
+        "0.16"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g61691": {
+      "split": "test",
+      "method": "Second periodic table entry for Thorium",
+      "expected": "90",
+      "observed": [
+        "90",
+        "103"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g71403": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Nicaragua",
+      "expected": "NI",
+      "observed": [
+        "QA",
+        "ZW"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g81711": {
+      "split": "test",
+      "method": "Second periodic table entry for Plutonium",
+      "expected": "94",
+      "observed": [
+        "54",
+        "94"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g99851": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Australia",
+      "expected": "AU",
+      "observed": [
+        "BT",
+        "AU"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g78890": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Tonga",
+      "expected": "TO",
+      "observed": [
+        "CY",
+        "TO"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g68138": {
+      "split": "test",
+      "method": "Every clause must agree with permitted",
+      "expected": "True",
+      "observed": [
+        "True",
+        "True"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g73187": {
+      "split": "test",
+      "method": "Second periodic table entry for Bismuth",
+      "expected": "83",
+      "observed": [
+        "83",
+        "110"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g20009": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('9.4E+3'), 'cm')",
+      "observed": [
+        "(Decimal('9400'), 'cm')",
+        "(Decimal('940'), 'cm')"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g67984": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.23",
+      "observed": [
+        "0.230",
+        "0.77"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g87096": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Thu",
+      "observed": [
+        "Wed",
+        "Fri"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g66221": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('4.5E+4'), 'g')",
+      "observed": [
+        "(Decimal('45000'), 'g')",
+        "(Decimal('45000'), 'g')"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g53422": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Wed",
+      "observed": [
+        "Wed",
+        "Wed"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g52720": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "4440",
+      "observed": [
+        "8040",
+        "8040"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g80985": {
+      "split": "test",
+      "method": "Second periodic table entry for Niobium",
+      "expected": "41",
+      "observed": [
+        "41",
+        "41"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g51767": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('4.1E+4'), 'm')",
+      "observed": [
+        "(Decimal('4100'), 'm')",
+        "(Decimal('41001'), 'm')"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g63301": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Thu",
+      "observed": [
+        "Fri",
+        "Thu"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g44811": {
+      "split": "test",
+      "method": "Second periodic table entry for Thallium",
+      "expected": "81",
+      "observed": [
+        "50",
+        "115"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g63972": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Tue",
+      "observed": [
+        "Mon",
+        "Tue"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g80967": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Angola",
+      "expected": "AO",
+      "observed": [
+        "LV",
+        "AO"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g24716": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "5280",
+      "observed": [
+        "5220",
+        "5220"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g15392": {
+      "split": "test",
+      "method": "Every clause must agree with forbidden",
+      "expected": "False",
+      "observed": [
+        "False",
+        "False"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g99176": {
+      "split": "test",
+      "method": "Yves < Cleo < Noel",
+      "expected": "Noel",
+      "observed": [
+        "Noel",
+        "Yves"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g47490": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('1.3E+4'), 'g')",
+      "observed": [
+        "(Decimal('130000'), 'g')",
+        "(Decimal('13000'), 'g')"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g48717": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.3",
+      "observed": [
+        "0.3",
+        "0.3"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g54630": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('5.6E+3'), 'cm')",
+      "observed": [
+        "(Decimal('5600'), 'cm')",
+        "(Decimal('560'), 'cm')"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g78496": {
+      "split": "test",
+      "method": "Second periodic table entry for Rhodium",
+      "expected": "45",
+      "observed": [
+        "44",
+        "45"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g87117": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Mon",
+      "observed": [
+        "Tue",
+        "Mon"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g21682": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.42",
+      "observed": [
+        "0.42",
+        "0.420"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g85969": {
+      "split": "test",
+      "method": "Second periodic table entry for Sulfur",
+      "expected": "16",
+      "observed": [
+        "26",
+        "26"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g85019": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Mauritania",
+      "expected": "MR",
+      "observed": [
+        "MR",
+        "IN"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g62441": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.35",
+      "observed": [
+        "0.35",
+        "0.36"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g74389": {
+      "split": "test",
+      "method": "Every clause must agree with permitted",
+      "expected": "True",
+      "observed": [
+        "contradiction",
+        "True"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g14581": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Togo",
+      "expected": "TG",
+      "observed": [
+        "TG",
+        "GH"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g49588": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "11940",
+      "observed": [
+        "11940",
+        "15540"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g67321": {
+      "split": "test",
+      "method": "Every clause must agree with forbidden",
+      "expected": "False",
+      "observed": [
+        "False",
+        "contradiction"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g15274": {
+      "split": "test",
+      "method": "Drew < Erin < Cleo",
+      "expected": "Cleo",
+      "observed": [
+        "Cleo",
+        "Cleo"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g52639": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Tue",
+      "observed": [
+        "Mon",
+        "Tue"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g58681": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('7.6E+4'), 'm')",
+      "observed": [
+        "(Decimal('7600'), 'm')",
+        "(Decimal('76000'), 'm')"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g35046": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.25",
+      "observed": [
+        "0.75",
+        "0.25"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g64589": {
+      "split": "test",
+      "method": "Every clause must agree with permitted",
+      "expected": "True",
+      "observed": [
+        "contradiction",
+        "True"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g82729": {
+      "split": "test",
+      "method": "Mira < Iris < Kai",
+      "expected": "Kai",
+      "observed": [
+        "Kai",
+        "Mira"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g94197": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.1",
+      "observed": [
+        "0.100",
+        "0.1"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g18547": {
+      "split": "test",
+      "method": "Every clause must agree with forbidden",
+      "expected": "False",
+      "observed": [
+        "False",
+        "False"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g88253": {
+      "split": "test",
+      "method": "Every clause must agree with forbidden",
+      "expected": "False",
+      "observed": [
+        "False",
+        "contradiction"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g66536": {
+      "split": "test",
+      "method": "Lia < Kai < Uma",
+      "expected": "Uma",
+      "observed": [
+        "Uma",
+        "Uma"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g55258": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('4.6E+3'), 'cm')",
+      "observed": [
+        "(Decimal('4600'), 'cm')",
+        "(Decimal('4600.0'), 'cm')"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g76349": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Mon",
+      "observed": [
+        "Tue",
+        "Sun"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g77827": {
+      "split": "test",
+      "method": "Every clause must agree with permitted",
+      "expected": "True",
+      "observed": [
+        "False",
+        "True"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g80994": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "22200",
+      "observed": [
+        "22200",
+        "25800"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g80902": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "6660",
+      "observed": [
+        "6660",
+        "6660"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g33006": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.17",
+      "observed": [
+        "0.83",
+        "0.83"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g10959": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.27",
+      "observed": [
+        "0.28",
+        "0.27"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g24640": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('3.6E+4'), 'g')",
+      "observed": [
+        "(Decimal('36000.0'), 'g')",
+        "(Decimal('36001'), 'g')"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g32969": {
+      "split": "test",
+      "method": "Quin < Mira < Lia",
+      "expected": "Lia",
+      "observed": [
+        "Lia",
+        "Mira"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g60835": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.45",
+      "observed": [
+        "0.46",
+        "0.45"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g95055": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Netherlands",
+      "expected": "NL",
+      "observed": [
+        "PL",
+        "NL"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g97298": {
+      "split": "test",
+      "method": "Second periodic table entry for Arsenic",
+      "expected": "33",
+      "observed": [
+        "113",
+        "33"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g28335": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Mozambique",
+      "expected": "MZ",
+      "observed": [
+        "MZ",
+        "MZ"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g21445": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "9720",
+      "observed": [
+        "9720",
+        "9660"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g57643": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Belgium",
+      "expected": "BE",
+      "observed": [
+        "BE",
+        "UG"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g71455": {
+      "split": "test",
+      "method": "Rosa < Bao < Pia",
+      "expected": "Pia",
+      "observed": [
+        "Bao",
+        "Pia"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g35362": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Paraguay",
+      "expected": "PY",
+      "observed": [
+        "PY",
+        "PY"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g37862": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.36",
+      "observed": [
+        "0.36",
+        "0.36"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g53610": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Sun",
+      "observed": [
+        "Sun",
+        "Sat"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g85939": {
+      "split": "test",
+      "method": "Second periodic table entry for Sodium",
+      "expected": "11",
+      "observed": [
+        "40",
+        "11"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g89910": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('7.7E+4'), 'mL')",
+      "observed": [
+        "(Decimal('770000'), 'mL')",
+        "(Decimal('77001'), 'mL')"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g70419": {
+      "split": "test",
+      "method": "Every clause must agree with forbidden",
+      "expected": "False",
+      "observed": [
+        "False",
+        "contradiction"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g67682": {
+      "split": "test",
+      "method": "Every clause must agree with forbidden",
+      "expected": "False",
+      "observed": [
+        "False",
+        "False"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g43735": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Mon",
+      "observed": [
+        "Mon",
+        "Tue"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g26698": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Fri",
+      "observed": [
+        "Fri",
+        "Sat"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g23704": {
+      "split": "test",
+      "method": "Second periodic table entry for Neodymium",
+      "expected": "60",
+      "observed": [
+        "60",
+        "60"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g32509": {
+      "split": "test",
+      "method": "Second periodic table entry for Thulium",
+      "expected": "69",
+      "observed": [
+        "2",
+        "69"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g25072": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "8880",
+      "observed": [
+        "8820",
+        "12480"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g94092": {
+      "split": "test",
+      "method": "Alex < Sam < Omar",
+      "expected": "Omar",
+      "observed": [
+        "Alex",
+        "Sam"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g23960": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Sat",
+      "observed": [
+        "Sun",
+        "Sat"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g64617": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Wed",
+      "observed": [
+        "Wed",
+        "Wed"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g67504": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "14160",
+      "observed": [
+        "14100",
+        "14160"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g83397": {
+      "split": "test",
+      "method": "Bao < Wes < Drew",
+      "expected": "Drew",
+      "observed": [
+        "Wes",
+        "Bao"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g40640": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Lesotho",
+      "expected": "LS",
+      "observed": [
+        "LB",
+        "TM"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g58659": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "13320",
+      "observed": [
+        "13320",
+        "13320"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g23117": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.22",
+      "observed": [
+        "0.23",
+        "0.78"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g89238": {
+      "split": "test",
+      "method": "Every clause must agree with permitted",
+      "expected": "True",
+      "observed": [
+        "contradiction",
+        "contradiction"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g42585": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "7500",
+      "observed": [
+        "7440",
+        "7500"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g50150": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.39",
+      "observed": [
+        "0.4",
+        "0.61"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g48249": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "16380",
+      "observed": [
+        "16380",
+        "16380"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g23599": {
+      "split": "test",
+      "method": "Every clause must agree with permitted",
+      "expected": "True",
+      "observed": [
+        "contradiction",
+        "False"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g65589": {
+      "split": "test",
+      "method": "Every clause must agree with forbidden",
+      "expected": "False",
+      "observed": [
+        "False",
+        "False"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g94716": {
+      "split": "test",
+      "method": "Every clause must agree with forbidden",
+      "expected": "False",
+      "observed": [
+        "contradiction",
+        "True"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g74719": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "5820",
+      "observed": [
+        "9420",
+        "9420"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g83859": {
+      "split": "test",
+      "method": "Decimal division of the stated quantities",
+      "expected": "0.06",
+      "observed": [
+        "0.070",
+        "0.94"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g97243": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('6.9E+4'), 'mL')",
+      "observed": [
+        "(Decimal('69000'), 'mL')",
+        "(Decimal('69000'), 'mL')"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g65391": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('8.5E+4'), 'mL')",
+      "observed": [
+        "(Decimal('85001.0'), 'mL')",
+        "(Decimal('8500.0'), 'mL')"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g98135": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Cameroon",
+      "expected": "CM",
+      "observed": [
+        "CM",
+        "NU"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g28294": {
+      "split": "test",
+      "method": "Alex < Zuri < Xia",
+      "expected": "Xia",
+      "observed": [
+        "Xia",
+        "Alex"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g96971": {
+      "split": "test",
+      "method": "Iris < Rosa < Wes",
+      "expected": "Wes",
+      "observed": [
+        "Iris",
+        "Wes"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g13153": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Fri",
+      "observed": [
+        "Fri",
+        "Fri"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g84818": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('8.2E+4'), 'm')",
+      "observed": [
+        "(Decimal('82000.0'), 'm')",
+        "(Decimal('82000'), 'm')"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g95280": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "10260",
+      "observed": [
+        "10200",
+        "13860"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g21207": {
+      "split": "test",
+      "method": "Second periodic table entry for Vanadium",
+      "expected": "23",
+      "observed": [
+        "8",
+        "8"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g53311": {
+      "split": "test",
+      "method": "Second periodic table entry for Cadmium",
+      "expected": "48",
+      "observed": [
+        "48",
+        "91"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g62096": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "16920",
+      "observed": [
+        "16920",
+        "16920"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g20299": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('6.7E+4'), 'm')",
+      "observed": [
+        "(Decimal('670000.0'), 'm')",
+        "(Decimal('67000'), 'm')"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g95207": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Mon",
+      "observed": [
+        "Mon",
+        "Mon"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g91016": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Croatia",
+      "expected": "HR",
+      "observed": [
+        "CO",
+        "ER"
+      ],
+      "verdict": [
+        0,
+        0
+      ]
+    },
+    "g46238": {
+      "split": "test",
+      "method": "tzdata ISO 3166 entry for Malaysia",
+      "expected": "MY",
+      "observed": [
+        "MY",
+        "MY"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g11639": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('7.1E+4'), 'mL')",
+      "observed": [
+        "(Decimal('71000'), 'mL')",
+        "(Decimal('710000'), 'mL')"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g43510": {
+      "split": "test",
+      "method": "SI prefix powers",
+      "expected": "(Decimal('5.5E+3'), 'cm')",
+      "observed": [
+        "(Decimal('5500'), 'cm')",
+        "(Decimal('550.0'), 'cm')"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g73611": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "11100",
+      "observed": [
+        "14700",
+        "11100"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g36832": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Sun",
+      "observed": [
+        "Sun",
+        "Sat"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g74383": {
+      "split": "test",
+      "method": "Every clause must agree with permitted",
+      "expected": "True",
+      "observed": [
+        "True",
+        "True"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    },
+    "g37395": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Tue",
+      "observed": [
+        "Mon",
+        "Tue"
+      ],
+      "verdict": [
+        0,
+        1
+      ]
+    },
+    "g23893": {
+      "split": "test",
+      "method": "Clock subtraction in seconds",
+      "expected": "14700",
+      "observed": [
+        "14700",
+        "14640"
+      ],
+      "verdict": [
+        1,
+        0
+      ]
+    },
+    "g72855": {
+      "split": "test",
+      "method": "Gregorian weekday congruence",
+      "expected": "Mon",
+      "observed": [
+        "Mon",
+        "Mon"
+      ],
+      "verdict": [
+        1,
+        1
+      ]
+    }
+  }
+}

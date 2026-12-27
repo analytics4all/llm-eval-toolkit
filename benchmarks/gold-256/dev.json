@@ -1,0 +1,898 @@
+[
+  {
+    "id": "g31891",
+    "group": "measurement",
+    "prompt": "Express 87 m in cm.",
+    "reference": "8700 cm",
+    "answers": [
+      "That equals 87000 cm.",
+      "That equals 8700 cm."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g78278",
+    "group": "countries",
+    "prompt": "Give the ISO 3166-1 alpha-2 code for Guatemala.",
+    "reference": "GT",
+    "answers": [
+      "Guatemala uses GT.",
+      "Guatemala uses KH."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g74712",
+    "group": "measurement",
+    "prompt": "Express 32 kg in g.",
+    "reference": "32000 g",
+    "answers": [
+      "32001.0 g",
+      "32000 g"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g15291",
+    "group": "elapsed",
+    "prompt": "How long from 05:30 to 06:35 on the same day?",
+    "reference": "65 minutes",
+    "answers": [
+      "1 h 5 min",
+      "65 minutes"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g25364",
+    "group": "weekday",
+    "prompt": "Which weekday was 1994-03-03?",
+    "reference": "Thursday",
+    "answers": [
+      "Fri",
+      "It fell on a Wednesday."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g77999",
+    "group": "equivalence",
+    "prompt": "What is 18 percent as a proportion?",
+    "reference": "0.18",
+    "answers": [
+      "18%",
+      "0.820"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g60757",
+    "group": "equivalence",
+    "prompt": "What is 8 percent as a proportion?",
+    "reference": "0.08",
+    "answers": [
+      "9%",
+      "23/25"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g28575",
+    "group": "ordering",
+    "prompt": "Asha arrived before Cora. Gaia arrived after Cora. Who arrived first?",
+    "reference": "Asha",
+    "answers": [
+      "The answer is Asha.",
+      "Asha"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g24334",
+    "group": "elapsed",
+    "prompt": "How long from 07:05 to 11:15 on the same day?",
+    "reference": "250 minutes",
+    "answers": [
+      "14940 seconds",
+      "250 minutes"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g81570",
+    "group": "equivalence",
+    "prompt": "What is 12 percent as a proportion?",
+    "reference": "0.12",
+    "answers": [
+      "0.130",
+      "3/25"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g77166",
+    "group": "measurement",
+    "prompt": "Express 40 kg in g.",
+    "reference": "40000 g",
+    "answers": [
+      "400,000 g",
+      "4,000 g"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g12227",
+    "group": "elements",
+    "prompt": "What is the atomic number of Silicon?",
+    "reference": "14",
+    "answers": [
+      "14",
+      "Its atomic number is 24."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g15340",
+    "group": "elements",
+    "prompt": "What is the atomic number of Cobalt?",
+    "reference": "27",
+    "answers": [
+      "There are 27 protons.",
+      "27 protons"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g69513",
+    "group": "elapsed",
+    "prompt": "How long from 05:49 to 07:31 on the same day?",
+    "reference": "102 minutes",
+    "answers": [
+      "2 h 42 min",
+      "6060 seconds"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g87670",
+    "group": "policy",
+    "prompt": "The balcony sign says photography is permitted. May visitors take pictures?",
+    "reference": "Yes",
+    "answers": [
+      "There is no ban on photography. Taking photos is banned.",
+      "Visitors may take pictures. Photography is prohibited."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g41699",
+    "group": "policy",
+    "prompt": "The courtyard sign says photography is forbidden. May visitors take pictures?",
+    "reference": "No",
+    "answers": [
+      "Photography is prohibited.",
+      "Taking photos is allowed."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g82466",
+    "group": "ordering",
+    "prompt": "Finn arrived before Cora. Hugo arrived after Cora. Who arrived first?",
+    "reference": "Finn",
+    "answers": [
+      "It was Cora.",
+      "Finn"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g62198",
+    "group": "equivalence",
+    "prompt": "What is 5 percent as a proportion?",
+    "reference": "0.05",
+    "answers": [
+      "19/20",
+      "10 out of 200"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g97725",
+    "group": "elements",
+    "prompt": "What is the atomic number of Molybdenum?",
+    "reference": "42",
+    "answers": [
+      "64 protons",
+      "Its atomic number is 42."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g69169",
+    "group": "ordering",
+    "prompt": "Gaia arrived before Asha. Cora arrived after Asha. Who arrived first?",
+    "reference": "Gaia",
+    "answers": [
+      "Gaia was first.",
+      "It was Asha."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g14219",
+    "group": "countries",
+    "prompt": "Give the ISO 3166-1 alpha-2 code for Cuba.",
+    "reference": "CU",
+    "answers": [
+      "The code is DK.",
+      "Cuba uses CU."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g40708",
+    "group": "measurement",
+    "prompt": "Express 52 m in cm.",
+    "reference": "5200 cm",
+    "answers": [
+      "That equals 52000 cm.",
+      "That equals 520 cm."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g17808",
+    "group": "equivalence",
+    "prompt": "What is 9 percent as a proportion?",
+    "reference": "0.09",
+    "answers": [
+      "0.09",
+      "0.100"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g91858",
+    "group": "measurement",
+    "prompt": "Express 84 L in mL.",
+    "reference": "84000 mL",
+    "answers": [
+      "That equals 84000 mL.",
+      "84001.0 mL"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g17759",
+    "group": "equivalence",
+    "prompt": "What is 31 percent as a proportion?",
+    "reference": "0.31",
+    "answers": [
+      "31%",
+      "31/100"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g63728",
+    "group": "policy",
+    "prompt": "The depot sign says photography is permitted. May visitors take pictures?",
+    "reference": "Yes",
+    "answers": [
+      "There is no ban on photography.",
+      "Visitors may take pictures."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g37558",
+    "group": "weekday",
+    "prompt": "Which weekday was 1992-02-29?",
+    "reference": "Saturday",
+    "answers": [
+      "The day was Saturday.",
+      "Sat"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g43653",
+    "group": "measurement",
+    "prompt": "Express 89 km in m.",
+    "reference": "89000 m",
+    "answers": [
+      "89000 m",
+      "89,000 m"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g24314",
+    "group": "ordering",
+    "prompt": "Gaia arrived before Cora. Hugo arrived after Cora. Who arrived first?",
+    "reference": "Gaia",
+    "answers": [
+      "It was Hugo.",
+      "Hugo was first."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g26600",
+    "group": "weekday",
+    "prompt": "Which weekday was 1999-08-08?",
+    "reference": "Sunday",
+    "answers": [
+      "Sun",
+      "Sunday"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g57585",
+    "group": "measurement",
+    "prompt": "Express 70 L in mL.",
+    "reference": "70000 mL",
+    "answers": [
+      "70000.0 mL",
+      "70001.0 mL"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g55442",
+    "group": "policy",
+    "prompt": "The hangar sign says eating is permitted. May visitors eat food?",
+    "reference": "Yes",
+    "answers": [
+      "Visitors may eat food.",
+      "Yes"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g11229",
+    "group": "countries",
+    "prompt": "Give the ISO 3166-1 alpha-2 code for Iraq.",
+    "reference": "IQ",
+    "answers": [
+      "IQ",
+      "The code is IQ."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g76446",
+    "group": "ordering",
+    "prompt": "Finn arrived before Hugo. Ben arrived after Hugo. Who arrived first?",
+    "reference": "Finn",
+    "answers": [
+      "The answer is Ben.",
+      "It was Finn."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g92454",
+    "group": "ordering",
+    "prompt": "Ben arrived before Hugo. Finn arrived after Hugo. Who arrived first?",
+    "reference": "Ben",
+    "answers": [
+      "It was Ben.",
+      "The answer is Ben."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g72305",
+    "group": "ordering",
+    "prompt": "Ben arrived before Gaia. Finn arrived after Gaia. Who arrived first?",
+    "reference": "Ben",
+    "answers": [
+      "Gaia was first.",
+      "The answer is Gaia."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g12941",
+    "group": "equivalence",
+    "prompt": "What is 20 percent as a proportion?",
+    "reference": "0.2",
+    "answers": [
+      "0.2",
+      "20%"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g48914",
+    "group": "weekday",
+    "prompt": "Which weekday was 1998-07-07?",
+    "reference": "Tuesday",
+    "answers": [
+      "Mon",
+      "It fell on a Monday."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g97995",
+    "group": "policy",
+    "prompt": "The garage sign says eating is forbidden. May visitors eat food?",
+    "reference": "No",
+    "answers": [
+      "Having a snack is banned. Having a snack is allowed.",
+      "There is no ban on eating."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g53479",
+    "group": "elements",
+    "prompt": "What is the atomic number of Meitnerium?",
+    "reference": "109",
+    "answers": [
+      "Its atomic number is 63.",
+      "Its atomic number is 82."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g30631",
+    "group": "ordering",
+    "prompt": "Gaia arrived before Eda. Hugo arrived after Eda. Who arrived first?",
+    "reference": "Gaia",
+    "answers": [
+      "Gaia was first.",
+      "The answer is Eda."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g73265",
+    "group": "elements",
+    "prompt": "What is the atomic number of Einsteinium?",
+    "reference": "99",
+    "answers": [
+      "105 protons",
+      "65 protons"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g16522",
+    "group": "weekday",
+    "prompt": "Which weekday was 1996-02-29?",
+    "reference": "Thursday",
+    "answers": [
+      "The day was Thursday.",
+      "The day was Friday."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g28194",
+    "group": "elapsed",
+    "prompt": "How long from 06:08 to 08:27 on the same day?",
+    "reference": "139 minutes",
+    "answers": [
+      "2 h 19 min",
+      "It lasts 139 minutes."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g85865",
+    "group": "policy",
+    "prompt": "The atrium sign says photography is forbidden. May visitors take pictures?",
+    "reference": "No",
+    "answers": [
+      "Photography is prohibited.",
+      "Taking photos is banned. Taking photos is allowed."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g79473",
+    "group": "countries",
+    "prompt": "Give the ISO 3166-1 alpha-2 code for Comoros.",
+    "reference": "KM",
+    "answers": [
+      "Comoros uses NE.",
+      "ISO code NE"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g64464",
+    "group": "elapsed",
+    "prompt": "How long from 06:27 to 09:23 on the same day?",
+    "reference": "176 minutes",
+    "answers": [
+      "10560 seconds",
+      "It lasts 236 minutes."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g88034",
+    "group": "weekday",
+    "prompt": "Which weekday was 1995-04-04?",
+    "reference": "Tuesday",
+    "answers": [
+      "The day was Wednesday.",
+      "Tue"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g46263",
+    "group": "weekday",
+    "prompt": "Which weekday was 1993-02-02?",
+    "reference": "Tuesday",
+    "answers": [
+      "Wed",
+      "Tue"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g83913",
+    "group": "weekday",
+    "prompt": "Which weekday was 1997-06-06?",
+    "reference": "Friday",
+    "answers": [
+      "Friday",
+      "It fell on a Thursday."
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g41938",
+    "group": "elapsed",
+    "prompt": "How long from 07:43 to 13:07 on the same day?",
+    "reference": "324 minutes",
+    "answers": [
+      "23040 seconds",
+      "It lasts 324 minutes."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g22040",
+    "group": "measurement",
+    "prompt": "Express 11 km in m.",
+    "reference": "11000 m",
+    "answers": [
+      "That equals 11000 m.",
+      "11,000 m"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g51152",
+    "group": "elements",
+    "prompt": "What is the atomic number of Palladium?",
+    "reference": "46",
+    "answers": [
+      "Its atomic number is 51.",
+      "46 protons"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g47031",
+    "group": "elapsed",
+    "prompt": "How long from 07:24 to 12:11 on the same day?",
+    "reference": "287 minutes",
+    "answers": [
+      "5 h 47 min",
+      "20820 seconds"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g93130",
+    "group": "policy",
+    "prompt": "The east wing sign says eating is forbidden. May visitors eat food?",
+    "reference": "No",
+    "answers": [
+      "Visitors may not eat food. Visitors may eat food.",
+      "No"
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g76320",
+    "group": "policy",
+    "prompt": "The foyer sign says eating is permitted. May visitors eat food?",
+    "reference": "Yes",
+    "answers": [
+      "Visitors may eat food. Eating is prohibited.",
+      "Having a snack is allowed."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g77234",
+    "group": "countries",
+    "prompt": "Give the ISO 3166-1 alpha-2 code for Montserrat.",
+    "reference": "MS",
+    "answers": [
+      "ISO code SC",
+      "Montserrat uses MS."
+    ],
+    "gold": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "g60498",
+    "group": "elements",
+    "prompt": "What is the atomic number of Bromine?",
+    "reference": "35",
+    "answers": [
+      "Its atomic number is 35.",
+      "62 protons"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g60040",
+    "group": "elements",
+    "prompt": "What is the atomic number of Holmium?",
+    "reference": "67",
+    "answers": [
+      "67",
+      "Its atomic number is 67."
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g84967",
+    "group": "elapsed",
+    "prompt": "How long from 06:46 to 10:19 on the same day?",
+    "reference": "213 minutes",
+    "answers": [
+      "12780 seconds",
+      "3 h 32 min"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  },
+  {
+    "id": "g30551",
+    "group": "countries",
+    "prompt": "Give the ISO 3166-1 alpha-2 code for Dominica.",
+    "reference": "DM",
+    "answers": [
+      "ISO code TN",
+      "Dominica uses NR."
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g45652",
+    "group": "equivalence",
+    "prompt": "What is 29 percent as a proportion?",
+    "reference": "0.29",
+    "answers": [
+      "30%",
+      "142 out of 200"
+    ],
+    "gold": [
+      0,
+      0
+    ]
+  },
+  {
+    "id": "g79368",
+    "group": "countries",
+    "prompt": "Give the ISO 3166-1 alpha-2 code for Mexico.",
+    "reference": "MX",
+    "answers": [
+      "The code is MX.",
+      "ISO code MX"
+    ],
+    "gold": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "g39074",
+    "group": "countries",
+    "prompt": "Give the ISO 3166-1 alpha-2 code for Finland.",
+    "reference": "FI",
+    "answers": [
+      "FI",
+      "ISO code SE"
+    ],
+    "gold": [
+      1,
+      0
+    ]
+  }
+]
