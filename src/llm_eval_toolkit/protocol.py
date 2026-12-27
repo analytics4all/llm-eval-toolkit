@@ -49,13 +49,13 @@ def single(strategy, row, index, call):
     return result
 
 
-def hybrid(reference, answer, similarity, llm):
+def hybrid(reference, answer, similarity, llm, threshold=.65):
     # Exact short answers bypass the model. Otherwise require both signals.
     if reference.strip() == answer.strip():
         return 1
     if llm is None:
         return None
-    return int(similarity >= .65 and llm == 1)
+    return int(similarity >= threshold and llm == 1)
 
 
 def collect(rows, model, path, timeout=180):
@@ -138,7 +138,7 @@ def preference(grades):
     return "tie" if grades[0] == grades[1] else str(grades.index(1))
 
 
-def evaluate(row, strategy, calls, cosines):
+def evaluate(row, strategy, calls, cosines, threshold=.65):
     grades, picks, used, positions = [], [], [], []
     uid = row["id"]
     for t in range(2):
@@ -165,7 +165,7 @@ def evaluate(row, strategy, calls, cosines):
                 if strategy != "hybrid" or answer.strip() != row["reference"].strip():
                     used.append(obs)
                 if strategy == "hybrid":
-                    value = hybrid(row["reference"], answer, cosines[i], value)
+                    value = hybrid(row["reference"], answer, cosines[i], value, threshold)
                 scores.append(value)
             grades.append(scores)
             picks.append(preference(scores))

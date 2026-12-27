@@ -40,15 +40,20 @@ def summarize(records):
     return dict(n=len(records), positions=Counter(p for r in records for p in r["positions"]), **sums)
 
 
-def compare(rows, paths, sim):
+def compare(rows, paths, sim, thresholds=None):
     validate_cache(rows, sim)
     audit = {}
     for path in paths:
         model, calls = read_run(rows, path)
         if model in audit:
             raise ValueError("Duplicate judge")
-        audit[model] = {s: [evaluate(r, s, calls, sim["values"][r["id"]]) for r in rows]
+        cutoff = .65 if thresholds is None else thresholds[model]
+        if type(cutoff) not in (int, float) or not 0 <= cutoff <= 1:
+            raise ValueError("Invalid hybrid threshold")
+        audit[model] = {s: [evaluate(r, s, calls, sim["values"][r["id"]], cutoff) for r in rows]
                         for s in STRATEGIES}
+    if thresholds is not None and set(thresholds) != set(audit):
+        raise ValueError("Thresholds must match the judge roster")
     if not audit:
         raise ValueError("No runs")
     stats, totals = {}, {}
@@ -69,7 +74,7 @@ def compare(rows, paths, sim):
     for name in stats:
         stats[name]["nonliteral"] = summarize([r for m in audit.values() for r in m[name]
                                                 if r["item"] in nonliteral])
-    return dict(format="judge-protocol-v2", dataset=sim["dataset"], questions=len(rows),
+    return dict(format="judge-protocol-v2", thresholds=thresholds or dict.fromkeys(audit, .65), dataset=sim["dataset"], questions=len(rows),
                 positive=sum(sum(r["gold"]) for r in rows), exact_only=exact_only,
                 always_accept=sum(r["gold"] == [1, 1] for r in rows),
                 always_reject=sum(r["gold"] == [0, 0] for r in rows),
@@ -81,7 +86,8 @@ def markdown(report):
     stats = report["stats"]
     best = max(x["overall"]["exact"] for x in stats.values())
     leaders = [s for s, x in stats.items() if x["overall"]["exact"] == best]
-    lines = ["# Judge Protocol V2", "", f'Highest observed repeated grading accuracy — {", ".join(leaders)}.',
+    lines = ["# Judge Protocol V2", "", "Hybrid cosine thresholds — " + ", ".join(
+             f"{name} {v:.2f}" for name, v in report["thresholds"].items()), "", f'Highest observed repeated grading accuracy — {", ".join(leaders)}.',
              "", "Both answers must be graded correctly on both passes. An unavailable grade counts "
              "as a miss. Preference accuracy requires the correct winner or tie on both passes.", "",
              "| Strategy | Fully correct | 95% interval | Correct grades | FP | FN | Missing | Same grades | Correct preference |",
