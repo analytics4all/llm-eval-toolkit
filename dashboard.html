@@ -180,6 +180,64 @@ function breakdown(){
   }
   if(!$('items').children.length)line($('items'),['No matching prompts'])[0].colSpan=6;
 }
+function robustness(report,name){
+  const panel=document.createElement('div');
+  const plan=report.plan;
+  const rate=v=>v==null?'—':pct(v);
+  const points=v=>v==null?'—':signed(100*v)+' pp';
+  const table=(title,labels)=>{
+    const card=add(panel,'article');
+    add(card,'h2',title);
+    const t=add(add(card,'div','','scroll'),'table');
+    line(add(t,'thead'),labels,'th');
+    return add(t,'tbody');
+  };
+  const repeat=table('Repeatability',['Model','Wording','Answer agreement','Strict accuracy','Grade flips','Errors']);
+  const paired=table('Sensitivity to wording',['Model','Variant','Same answer','Accuracy change','95% interval','Improved / declined','Paired prompts']);
+  for(const m of plan.models){
+    for(const key of plan.conditions){
+      const s=report.summary[m][key];
+      const cells=line(repeat,[m,key,rate(s.agreement),rate(s.accuracy),s.flip_eligible?s.flips+'/'+s.flip_eligible:'—',s.errors]);
+      for(const [i,v,n] of [[2,s.agreement,s.comparable],[3,s.accuracy,s.scored]]){
+        if(v==null)continue;
+        const meter=add(cells[i],'progress');
+        meter.value=v;
+        meter.style.width='100%';
+        meter.setAttribute('aria-label',m+' '+key+(i===2?' agreement':' accuracy'));
+        add(cells[i],'small',n+' prompts');
+      }
+      if(key==='original')continue;
+      const c=report.comparisons[m][key], ci=c.delta?.confidence_interval;
+      line(paired,[m,key,rate(c.cross)+' (n='+c.cross_n+')',points(c.delta?.estimate),
+        ci?ci.map(points).join(' to '):'—',c.matched?c.improved+' / '+c.declined:'—',c.matched]);
+    }
+  }
+  add(repeat.closest('article'),'small','Agreement counts matching pairs of answers after trimming outer whitespace. A flip means both passes and misses occurred for the same prompt. Errors are excluded and reported separately.');
+  if(plan.conditions.length===1)paired.closest('article').hidden=true;
+  add(paired.closest('article'),'small','Same answer compares all original and variant pairs within a prompt. Accuracy change is variant minus original in percentage points across fully observed prompts. Intervals resample prompts. Small samples can be unstable.');
+  const rows=table('Trial log',['Prompt ID','Model','Wording','Repeat','Grade','Prompt','Response']);
+  const picker=document.createElement('select');
+  picker.setAttribute('aria-label','Prompt ID');
+  picker.add(new Option('All prompts',''));
+  for(const id of new Set(report.results.map(r=>r.id)))picker.add(new Option(id,id));
+  rows.closest('article').querySelector('h2').after(picker);
+  function display(){
+    rows.replaceChildren();
+    for(const r of report.results){
+      if(picker.value && picker.value!==r.id)continue;
+      const cells=line(rows,[r.id,r.model,r.condition,r.trial,r.error?'Error':r.correct==null?'Unscored':r.correct?'Pass':'Miss',r.prompt,r.error||r.answer]);
+      cells[6].style.whiteSpace='pre-wrap';
+    }
+  }
+  picker.onchange=display;
+  display();
+  $('bench').replaceChildren(panel);
+  $('source').textContent=name;
+  $('source').className='real';
+  $('size').textContent=plan.prompts+' prompts · '+plan.repeats+' repeats · '+plan.requests+' requests';
+  $('error').textContent='';
+  mode(true);
+}
 function benchmark(report,name){
   const panel=document.createElement('div');
   function table(title,headers){
@@ -297,10 +355,11 @@ $('file').onchange=async e=>{
   if(!file)return;
   try{
     const report=JSON.parse(await file.text());
-    if(report.format==='benchmark-v1')benchmark(report,file.name);
+    if(report.format==='robustness-v1')robustness(report,file.name);
+    else if(report.format==='benchmark-v1')benchmark(report,file.name);
     else load(report.reviews,file.name);
   }
-  catch{$('error').textContent='Could not load this file. Choose a benchmark or review-report JSON. Previous results remain visible.';}
+  catch{$('error').textContent='Could not load this file. Choose a robustness, benchmark or review-report JSON. Previous results remain visible.';}
 };
 $('flip').onclick=()=>{data.models.reverse();render();};
 $('level').onchange=render;

@@ -83,7 +83,7 @@ def validate(args):
             raise ValueError("Use provider:model for openai, anthropic, gemini, ollama or demo")
         if provider == "demo" and model not in ("echo", "last"):
             raise ValueError("Use demo:echo or demo:last")
-        if provider in KEYS and not os.getenv(KEYS[provider], "").strip():
+        if provider in KEYS and not getattr(args, "dry_run", False) and not os.getenv(KEYS[provider], "").strip():
             raise ValueError("Set " + KEYS[provider])
         if spec in prices:
             rates = prices[spec]
