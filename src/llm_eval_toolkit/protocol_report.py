@@ -40,7 +40,8 @@ def summarize(records):
     return dict(n=len(records), positions=Counter(p for r in records for p in r["positions"]), **sums)
 
 
-def compare(rows, paths, sim, thresholds=None):
+def compare(rows, paths, sim, thresholds=None, *, domain_aware=False):
+    strategies = STRATEGIES + ("domain-aware",) if domain_aware else STRATEGIES
     validate_cache(rows, sim)
     audit = {}
     for path in paths:
@@ -51,13 +52,13 @@ def compare(rows, paths, sim, thresholds=None):
         if type(cutoff) not in (int, float) or not 0 <= cutoff <= 1:
             raise ValueError("Invalid hybrid threshold")
         audit[model] = {s: [evaluate(r, s, calls, sim["values"][r["id"]], cutoff) for r in rows]
-                        for s in STRATEGIES}
+                        for s in strategies}
     if thresholds is not None and set(thresholds) != set(audit):
         raise ValueError("Thresholds must match the judge roster")
     if not audit:
         raise ValueError("No runs")
     stats, totals = {}, {}
-    for s in STRATEGIES:
+    for s in strategies:
         records = [rec for model in audit.values() for rec in model[s]]
         totals[s] = [sum(m[s][i]["exact"] for m in audit.values()) for i in range(len(rows))]
         stats[s] = dict(overall=summarize(records),
@@ -74,7 +75,16 @@ def compare(rows, paths, sim, thresholds=None):
     for name in stats:
         stats[name]["nonliteral"] = summarize([r for m in audit.values() for r in m[name]
                                                 if r["item"] in nonliteral])
-    return dict(format="judge-protocol-v2", thresholds=thresholds or dict.fromkeys(audit, .65), dataset=sim["dataset"], questions=len(rows),
+    routing = None
+    if domain_aware:
+        records = next(iter(audit.values()))["domain-aware"]
+        checks = [c for r in records for c in r.get("checks", [])]
+        routing = dict(targeted=len(checks), resolved=sum(c["grade"] is not None for c in checks),
+                       hybrid=2*len(rows)-len(checks),
+                       review=[dict(item=r["item"], index=i, reason=c["reason"])
+                               for r in records for i, c in enumerate(r.get("checks", []))
+                               if c["grade"] is None])
+    return dict(format="judge-protocol-v2", routing=routing, thresholds=thresholds or dict.fromkeys(audit, .65), dataset=sim["dataset"], questions=len(rows),
                 positive=sum(sum(r["gold"]) for r in rows), exact_only=exact_only,
                 always_accept=sum(r["gold"] == [1, 1] for r in rows),
                 always_reject=sum(r["gold"] == [0, 0] for r in rows),
@@ -121,6 +131,14 @@ def markdown(report):
         r = x["nonliteral"]
         lines.append(f'| {name} | {r["exact"]}/{r["n"]} |' if r["n"] else f'| {name} | No cases |')
     lines.append("")
+    if report.get("routing"):
+        route = report["routing"]
+        lines.extend(["## Domain-aware scoring", "",
+                      f'Exact arithmetic resolved {route["resolved"]}/{route["targeted"]} targeted answers. '
+                      f'{len(route["review"])} require review. Hybrid graded the other {route["hybrid"]} answers.',
+                      "These counts are per unique answer slot. Deterministic results repeat across both "
+                      "passes and all judges. Call counts estimate standalone use. The comparison run "
+                      "still collects every baseline.", ""])
     positions = stats["pairwise"]["overall"]["positions"]
     lines.extend(["## Position and cost", "",
                   f'Pairwise raw votes included {positions.get("A",0)} A, {positions.get("B",0)} B and '
@@ -135,12 +153,12 @@ def markdown(report):
                   "Times include local model loading and contention. Missing token usage contributes zero.",
                   "", "## Paired comparisons", "",
                   "Differences use the first strategy minus the second. Two-sided sign flips exchange strategies "
-                  "within whole questions. Holm adjustment covers all ten comparisons.", "",
+                  "within whole questions. Holm adjustment covers all comparisons.", "",
                   "| First | Second | Difference | Raw p | Holm p |", "|---|---|---|---|---|"])
     for c in report["comparisons"]:
-        lines.append(f'| {c["first"]} | {c["second"]} | {100*c["delta"]:+.1f} pp | {c["p"]:.5f} | {c["holm"]:.5f} |')
+        lines.append(f'| {c["first"]} | {c["second"]} | {100*c["delta"]:+.1f} pp | {c["p"]:.5g} | {c["holm"]:.5g} |')
     significant = [c for c in report["comparisons"] if c["holm"] < .05]
-    lines.extend(["", f'{len(significant)} of 10 contrasts met the adjusted 0.05 threshold. '
+    lines.extend(["", f'{len(significant)} of {len(report["comparisons"])} contrasts met the adjusted 0.05 threshold. '
                   "These results describe this diagnostic set and the selected judges. "
                   "Repeated calls are dependent. Agreement with human reviewers remains untested."])
     return "\n".join(lines)+"\n"

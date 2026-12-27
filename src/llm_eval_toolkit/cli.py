@@ -190,12 +190,17 @@ def main(argv=None) -> int:
     source = v2.add_mutually_exclusive_group(required=True)
     source.add_argument("--models", nargs="+")
     source.add_argument("--logs", type=Path, nargs="+", help="Replay saved JSONL runs offline")
+    source.add_argument("--numeric-only", action="store_true",
+                        help="Grade only the three numeric domains without a judge or encoder")
     v2.add_argument("--output", type=Path, required=True, help="New directory")
     v2.add_argument("--similarities", type=Path, help="Reuse frozen reference cosines")
     v2.add_argument("--embedding-model", default=DEFAULT_EMBEDDING_MODEL)
     v2.add_argument("--embedding-revision")
     v2.add_argument("--device", default="cpu")
     v2.add_argument("--local-files-only", action="store_true")
+    v2.add_argument("--domain-aware", action="store_true",
+                    help="Add exact numeric grading with hybrid fallback outside numeric domains")
+    v2.add_argument("--experimental-cutoff", type=float, help="Override the default 0.65 hybrid cutoff")
     v2.add_argument("--timeout", type=float, default=180)
     v2.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)

@@ -3,7 +3,7 @@ import json
 import math
 import time
 from pathlib import Path
-from . import judge
+from . import deterministic, judge
 
 STRATEGIES = ("pairwise", "pointwise", "reference", "rubric", "hybrid")
 RUBRIC = {"accuracy": ["Incorrect", "Correct"]}
@@ -141,8 +141,19 @@ def preference(grades):
 def evaluate(row, strategy, calls, cosines, threshold=.65):
     grades, picks, used, positions = [], [], [], []
     uid = row["id"]
+    checks = None
+    if strategy == "domain-aware":
+        if row["group"] in deterministic.DOMAINS:
+            checks = [deterministic.score(row["group"], row["reference"], answer)
+                      for answer in row["answers"]]
+        else:
+            strategy = "hybrid"
     for t in range(2):
-        if strategy == "pairwise":
+        if checks is not None:
+            # One computation per answer. Mirror it for the two-pass report.
+            grades.append([check["grade"] for check in checks])
+            picks.append(preference(grades[-1]))
+        elif strategy == "pairwise":
             obs = calls[strategy, uid, t, None]
             used.append(obs)
             r = obs["result"]
@@ -171,7 +182,7 @@ def evaluate(row, strategy, calls, cosines, threshold=.65):
             picks.append(preference(scores))
     gold = row["gold"]
     ratings = [(v, label) for pair in grades for v, label in zip(pair, gold) if v is not None]
-    return dict(item=uid, group=row["group"], grades=grades, picks=picks, positions=positions,
+    result = dict(item=uid, group=row["group"], grades=grades, picks=picks, positions=positions,
                 exact=grades == [gold, gold], preferred=picks == [preference(gold)]*2,
                 stable=grades[0] == grades[1] and None not in grades[0],
                 pick_stable=picks[0] is not None and picks[0] == picks[1],
@@ -181,10 +192,26 @@ def evaluate(row, strategy, calls, cosines, threshold=.65):
                 calls=len(used), seconds=sum(o["seconds"] for o in used),
                 tokens=sum((o.get("input_tokens") or 0)+(o.get("output_tokens") or 0) for o in used))
 
+    if checks is not None:
+        result["checks"] = checks
+    return result
+
 
 def run(args, embedder_factory):
     from .protocol_report import compare, write
     rows = load(args.dataset)
+    if args.numeric_only:
+        if args.domain_aware or args.experimental_cutoff is not None or args.similarities:
+            raise ValueError("Numeric-only scoring does not use hybrid options")
+        summary = deterministic.evaluate_numeric(rows)
+        if not args.dry_run:
+            args.output.mkdir(mode=0o700)
+            (args.output/"numeric.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        print(json.dumps({k: v for k, v in summary.items() if k not in ("audit", "skipped")}))
+        return
+    cutoff = args.experimental_cutoff
+    if cutoff is not None and not 0 <= cutoff <= 1:
+        raise ValueError("Experimental cutoff must be between 0 and 1")
     if args.models:
         for name in args.models:
             judge.validate_model(name, False)
@@ -209,7 +236,13 @@ def run(args, embedder_factory):
         path = args.output/f"judge-{i+1}.jsonl"
         collect(rows, name, path, args.timeout)
         logs.append(path)
-    write(compare(rows, logs, sim), args.output)
+    limits = None
+    if cutoff is not None:
+        limits = {}
+        for log in logs:
+            with log.open(encoding="utf-8") as stream:
+                limits[json.loads(stream.readline())["model"]] = cutoff
+    write(compare(rows, logs, sim, limits, domain_aware=args.domain_aware), args.output)
     print(args.output/"report.md")
 
 

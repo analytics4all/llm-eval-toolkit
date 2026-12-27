@@ -197,6 +197,12 @@ function judgeView(report,name){
   if(report.self_judge)add(top,'p','The judge is also one of the evaluated models. Use an independent judge for validation.');
   if(v2){
     const methods=Object.keys(report.stats);
+    if(report.routing){
+      const r=report.routing;
+      add(top,'p',r.resolved+' of '+r.targeted+' numeric answers resolved · '+r.review.length+' for review · '+r.hybrid+' scored by hybrid');
+      add(top,'small','Numeric decisions use exact arithmetic once per answer. The comparison repeats them across judges and passes.');
+    }
+    if(report.thresholds)add(top,'p','Hybrid cutoffs · '+Object.entries(report.thresholds).map(([j,v])=>j+' '+v).join(' · '));
     const judges=Object.keys(report.audit);
     const groups=Object.keys(report.stats.pairwise.groups);
     const selector=add(top,'select');
@@ -209,7 +215,7 @@ function judgeView(report,name){
     const note=add(panel,'p');
     add(panel,'small','Hybrid reuses nonmatching reference calls. Times sum local request latencies, including model loading. Embedding time is separate.');
     const contrasts=table('Paired tests across all questions',['First','Second','First − second','Raw p','Holm p']);
-    for(const c of report.comparisons)line(contrasts,[c.first,c.second,signed(100*c.delta)+' pp',c.p.toFixed(5),c.holm.toFixed(5)]);
+    for(const c of report.comparisons)line(contrasts,[c.first,c.second,signed(100*c.delta)+' pp',c.p.toPrecision(4),c.holm.toPrecision(4)]);
     add(panel,'p','The 95% bootstrap intervals and sign-flip tests keep both passes and all judges together per question. Intervals can be unreliable for small or constant samples.');
     const items=table('Correct cases by question',['Judge','Item',...methods]);
     function renderV2(){
@@ -237,7 +243,7 @@ function judgeView(report,name){
         const audit=report.audit[j];
         audit.pairwise.forEach((r,i)=>{
           if(index&&field==='groups'&&r.group!==key)return;
-          const cells=line(items,[j,r.item,...methods.map(m=>audit[m][i].exact?'Pass':audit[m][i].stable?'Wrong':'Unstable')]);
+          const cells=line(items,[j,r.item,...methods.map(m=>audit[m][i].valid<4?'Review':audit[m][i].exact?'Pass':audit[m][i].stable?'Wrong':'Unstable')]);
           for(const cell of cells.slice(2))cell.style.color=cell.textContent==='Pass'?'#00755c':'#984329';
         });
       }

@@ -369,6 +369,42 @@ Treat findings on curated questions as exploratory. The experiment changes
 the information available to graders and cannot isolate prompt effects alone.
 No human calibration is implied.
 
+### Optional deterministic scoring
+
+Use `--numeric-only` to grade labeled numeric rows offline without an encoder,
+Ollama or saved logs. The output `numeric.json` includes normalized values,
+the decision reason, unsupported item IDs and review counts.
+
+```bash
+llm-eval judge-v2 benchmarks/gold-256/dev.json --numeric-only --output numeric-dev
+llm-eval judge-v2 benchmarks/gold-256/dev.json --logs trial/judge-*.jsonl --similarities trial/similarities.json --domain-aware --output comparison
+```
+
+The second example requires logs and cosines from the **same development
+dataset**. With `--domain-aware`, the full comparison adds a sixth strategy
+and keeps all five baselines. Open its report.json in dashboard.html.
+The live comparison still runs all baseline calls. To avoid all model calls
+on supported items, use numeric-only mode or import
+`llm_eval_toolkit.deterministic.score(group, reference, answer)`.
+
+| Dataset group | Supported values |
+|---|---|
+| equivalence | Signed decimals, grouped thousands, fractions, percentages and “x out of y” |
+| measurement | Metric mass, length and volume in supported symbols or English units |
+| elapsed | Durations in days, hours, minutes and seconds, descending combinations and H:MM:SS |
+
+Exact rational comparisons use the supplied reference. Only use this strategy
+for questions accepting physically equivalent quantities. It does not enforce
+a requested display format, rounding policy or unit spelling. Supply duration
+references for elapsed questions. Two-field clocks, ambiguous prose, division
+by zero and unknown units require review. The parser reads the whole answer
+and returns a missing grade for unsupported forms. Review cases fail the strict
+outcome and are listed in report.json under routing.review (zero-based index).
+A recognized dimension mismatch is incorrect. Groups outside this table
+retain hybrid scoring in the comparison. The default cutoff stays at 0.65.
+Use `--experimental-cutoff 0.52` only for a separate experimental comparison.
+The option applies to both hybrid and the nonnumeric fallback.
+
 ## Multi-judge reliability
 
 Use independent judges and a fresh output directory. These example pairs include four
