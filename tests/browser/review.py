@@ -1,4 +1,5 @@
 """Run with PYTHONPATH=src python tests/browser/review.py and Playwright + Chromium."""
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from playwright.sync_api import sync_playwright
@@ -8,7 +9,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     root = Path(tmp)
     study = root / "study"
     files = prepare(Path("examples/study.json"), study)
-    browser = pw.chromium.launch(executable_path="/usr/bin/chromium")
+    browser = pw.chromium.launch(executable_path=os.getenv("LLM_EVAL_CHROMIUM_PATH"))
     page = browser.new_page()
     page.set_default_timeout(3000)
     html = Path("reviewer.html").read_text(encoding="utf-8")
