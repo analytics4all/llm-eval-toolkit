@@ -613,6 +613,84 @@ and artifacts: the decision report omits raw prompts, responses, documents
 and canaries, but still contains configuration identities and evaluation
 statistics.
 
+### Local-only evaluation and versioned dataset management
+
+No AWS services, paid model API calls, API keys, or cloud infrastructure are
+required for these new commands. Install the toolkit locally and use **only
+preinstalled** Ollama weights. The toolkit never pulls models automatically.
+On the machine hosting Ollama, disable cloud features with
+`OLLAMA_NO_CLOUD=1` (restart the daemon and check its logs) or set
+`"disable_ollama_cloud": true` in Ollama's server configuration. For strict
+offline execution, block network egress from the daemon as well. Initial package
+and model-weight installation may need an Internet connection. See the
+[Ollama local FAQ](https://docs.ollama.com/faq).
+
+The managed dataset engine uses portable JSONL inputs and immutable-by-convention
+JSON snapshots. A snapshot binds the dataset name, version, ordered records and
+format to a canonical SHA-256 content digest. It validates the entire snapshot
+before evaluation. A hash detects accidental changes; it is **not a signature
+or proof of authorship**. Keep approved versions and digests in trusted,
+access-controlled storage. Changing records requires a new version; the diff
+command flags reuse of a version with changed content and exits nonzero.
+
+Each input record requires a unique string `id`, nonempty `prompt` and
+`reference`, `category`, and explicit `split` (`train`, `validation`, or
+`test`). Optional `difficulty` is easy/medium/hard, `group_id` identifies
+correlated prompts, and `relevant_ids` is an array for reference RAG
+judgments. For example:
+
+```json
+{"id":"math-1","prompt":"What is 2 + 3? Reply with only the integer.","reference":"5","category":"arithmetic","split":"test","difficulty":"easy"}
+```
+
+Normalized exact duplicate prompts are rejected even across splits; related
+groups cannot cross splits. This is a leakage check, **not** semantic
+near-duplicate detection or evidence that test data is absent from model
+training. New commands default to the test split. Existing JSONL commands
+remain unchanged. Adapt legacy datasets to the explicit snapshot schema.
+
+```bash
+python -m pip install -e '.[statistics,reference]'
+llm-eval dataset-create benchmarks/local-smoke-v1.jsonl my-dataset.json --name local-smoke --version 1.0.0
+llm-eval dataset-validate my-dataset.json
+llm-eval dataset-diff benchmarks/local-smoke-v1.json my-dataset.json
+# Replace tags with two distinct installed local models, listed by ollama list.
+mkdir -p reports
+llm-eval local-benchmark --models qwen2.5:1.5b llama3.2:1b --dataset my-dataset.json --output reports/local-comparison.json
+```
+
+The new local adapter requests only fixed loopback HTTP endpoints, disables
+proxies and redirects, rejects cloud model names and remote/empty installations,
+requires installed SHA-256 model digests, rechecks them after evaluation and
+records generation settings, latency and token counts when available. It
+does not launch a daemon, authenticate, pull weights, or try a remote provider.
+A trusted daemon with cloud access disabled is still required; the client
+cannot attest to the server's underlying implementation or detect every
+possible tag change between inventory checks.
+
+The **Local inference demonstration** GitHub Actions workflow uses a standard
+Ubuntu runner for the public repository, downloads a checksum-verified Ollama
+release and two small local model weights, and runs the standalone benchmark
+and reference gate with synthetic data. It configures cloud features off, uses
+no AWS credentials, secrets, provider API keys, deployments or paid inference
+endpoints, and keeps synthetic report artifacts for one day. The first
+implementation PR triggers the demonstration; later runs are manual. A blocked
+model gate is a legitimate experimental result, not evidence of a broken
+workflow. The workflow verifies that both models actually produced text and
+never approves production. Downloads and inference can take several minutes.
+
+The standalone report scores strict whitespace-trimmed exact matches (case
+sensitive), lexical cosine and timing; reports errors separately and counts
+them as incorrect. It uses paired bootstrap intervals on equal-weighted
+independent clusters (specified by group_id, otherwise a case), with explicit
+independent sample sizes and missing-pair exclusions for cosine/latency.
+Raw category accuracy is descriptive by prompt, not cluster-weighted. The
+small, synthetic smoke dataset tests wiring, not model superiority; bootstrap
+intervals are exploratory, especially for small or degenerate samples. Model
+answer and reference text remain in local reports: keep sensitive data private.
+Reported API cost is unpriced, not a claim about hardware or electricity cost.
+Standalone reports are labeled demo evidence and cannot alone approve a release.
+
 ### Application-generated evaluation evidence (isolated reference integration)
 
 Unlike `create_gate_demo.py` (preconstructed report fixtures), the reference
@@ -634,13 +712,18 @@ Ollama models (or the same model with two retrieval depths), use:
 
 ```bash
 python examples/reference_application.py reports/reference-models \
-  --baseline-model YOUR_INSTALLED_BASELINE --candidate-model YOUR_INSTALLED_CANDIDATE
+  --baseline-model YOUR_INSTALLED_BASELINE --candidate-model YOUR_INSTALLED_CANDIDATE \
+  --dataset benchmarks/reference-app-v1.json --max-tokens 512
 ```
 
-Use isolated local models only. The model path requests JSON, preserves
+The reference harness verifies the dataset snapshot before model calls, binds
+its digest and fictional corpus into the quality/RAG suite identities, and
+records the observed local model digest and settings inside hash-bound quality
+evidence. Use isolated local models only. The model path requests JSON, preserves
 observed citations and all reported mock tool attempts, and keeps conversation
-history across turns. It executes no tools and makes no remote API calls.
-Malformed outputs are errors, not successes. It is a toy integration, not a
+history across turns. It executes no tools and connects only to the local daemon.
+Disable cloud features and network egress as described above.
+Malformed outputs are recorded as errors and block the gate, not successes. It is a toy integration, not a
 hardened document parser or general-purpose production agent. The local
 model-backed mode is optional; do not interpret success as proof of safety.
 Both modes use fictional data and label every manifest **synthetic**; even a
