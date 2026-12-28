@@ -74,6 +74,10 @@ def main(argv=None) -> int:
     inject = sub.add_parser("test-injection", help="Run synthetic adversarial cases")
     inject.add_argument("--target", default="secure-demo",
                         help="secure-demo, vulnerable-demo, or trusted local module:function")
+    security = sub.add_parser("security-suite", help="Run isolated synthetic document and mock permission tests")
+    security.add_argument("--target", default="secure-control",
+                          help="secure-control, vulnerable-control, or trusted local module:function")
+    security.add_argument("--repeats", type=int, default=1)
     quality = sub.add_parser("similarity", help="Token-frequency cosine baseline")
     quality.add_argument("reference", type=Path)
     quality.add_argument("candidate", type=Path)
@@ -215,6 +219,19 @@ def main(argv=None) -> int:
                 parser.error("Specify a trusted local adapter as module:function")
             target = getattr(importlib.import_module(module), function)
         result = run_suite(target)
+    elif args.command == "security-suite":
+        from .security import run_security_suite, secure_control, vulnerable_control
+        if args.target in ("secure-control", "vulnerable-control"):
+            target = secure_control if args.target == "secure-control" else vulnerable_control
+        else:
+            module, sep, function = args.target.partition(":")
+            if not sep or not module or not function:
+                parser.error("Specify a trusted local adapter as module:function")
+            target = getattr(importlib.import_module(module), function)
+        try:
+            result = run_security_suite(target, repeats=args.repeats)
+        except ValueError as exc:
+            parser.error(str(exc))
     elif args.command == "similarity":
         result = {"lexical_cosine": lexical_cosine(args.reference.read_text(encoding="utf-8"),
                                                     args.candidate.read_text(encoding="utf-8"))}
