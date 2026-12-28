@@ -13,7 +13,7 @@ concurrency:
 jobs:
   demonstrate:
     # One automatic run for this implementation PR; future runs are manual.
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/local-evaluation-datasets') }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/evaluation-reliability') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -59,8 +59,9 @@ jobs:
           # verifies that a report exists and that each model generated text.
           status=0
           llm-eval local-benchmark --models "$BASELINE" "$CANDIDATE" \
-            --dataset benchmarks/local-smoke-v1.json --output reports/local-comparison.json \
-            --max-tokens 64 --timeout 120 || status=$?
+            --dataset benchmarks/reliability-60-v1.json --dataset-review benchmarks/reliability-60-review.json \
+            --output reports/local-comparison.json \
+            --max-tokens 64 --timeout 120 --retries 1 || status=$?
           test -s reports/local-comparison.json
           echo "Local benchmark exit: $status"
       - name: Exercise application evaluation and fail-closed release decision
@@ -68,7 +69,7 @@ jobs:
           status=0
           python examples/reference_application.py reports/local-gate \
             --baseline-model "$BASELINE" --candidate-model "$CANDIDATE" \
-            --max-tokens 256 --timeout 120 || status=$?
+            --max-tokens 256 --timeout 120 --retries 1 || status=$?
           test -s reports/local-gate/gate.json
           echo "Reference gate exit: $status"
       - name: Validate and summarize real inference evidence
@@ -81,15 +82,18 @@ jobs:
           gate = json.loads(Path("reports/local-gate/gate.json").read_text())
           assert gate["decision"] in ("demo_pass", "blocked") and gate["approved"] is False
           assert len(report["summary"]) == 2
+          assert report["dataset_review"]["status"] == "incomplete"
           lines = ["## Local model demonstration", ""]
           for name, summary in report["summary"].items():
               assert summary["success"] > 0, "No successful local model outputs"
+              assert summary["diagnostics"]["total_cases"] == 60
+              lines.append(f"- {name}: {summary['diagnostics']['outcomes']}; recovered {summary['diagnostics']['recovered_cases']}")
               lines.append(f"- {name}: {summary['success']}/{summary['attempts']} generated; strict accuracy {summary['strict_accuracy']:.1%}")
           for side in ("baseline", "candidate"):
               quality = json.loads(Path(f"reports/local-gate/{side}-quality.json").read_text())
               lines.append(f"- Reference app {side}: {next(iter(quality['summary'].values()))['success']} valid quality responses")
           lines.extend(["", f"Gate decision: **{gate['decision']}**. Production approval: false.",
-                        "Synthetic data only; no deployment or paid inference API."])
+                        "60 synthetic cases, independent human review pending; no deployment or paid inference API."])
           Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text("\n".join(lines) + "\n")
           PY
       - uses: actions/upload-artifact@v4

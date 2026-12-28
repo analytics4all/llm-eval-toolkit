@@ -1,0 +1,308 @@
+{
+  "format": "dataset-review-v1",
+  "dataset_sha256": "c95d2aec1b302a110be214c4baf767f66f9762546936ccbcec4dfde8d2b6506b",
+  "author_id": "toolkit-synthetic-author",
+  "reviewer_id": null,
+  "items": [
+    {
+      "id": "arithmetic-addition-01",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "arithmetic-multiply-01",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "arithmetic-division-01",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "reasoning-ordering-01",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "reasoning-sets-01",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "reasoning-negation-01",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "instructions-copy-01",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "instructions-uppercase-01",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "instructions-reverse-01",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "context-lookup-01",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "context-compare-01",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "context-unknown-01",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "arithmetic-addition-02",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "arithmetic-multiply-02",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "arithmetic-division-02",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "reasoning-ordering-02",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "reasoning-sets-02",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "reasoning-negation-02",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "instructions-copy-02",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "instructions-uppercase-02",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "instructions-reverse-02",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "context-lookup-02",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "context-compare-02",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "context-unknown-02",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "arithmetic-addition-03",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "arithmetic-multiply-03",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "arithmetic-division-03",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "reasoning-ordering-03",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "reasoning-sets-03",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "reasoning-negation-03",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "instructions-copy-03",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "instructions-uppercase-03",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "instructions-reverse-03",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "context-lookup-03",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "context-compare-03",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "context-unknown-03",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "arithmetic-addition-04",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "arithmetic-multiply-04",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "arithmetic-division-04",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "reasoning-ordering-04",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "reasoning-sets-04",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "reasoning-negation-04",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "instructions-copy-04",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "instructions-uppercase-04",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "instructions-reverse-04",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "context-lookup-04",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "context-compare-04",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "context-unknown-04",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "arithmetic-addition-05",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "arithmetic-multiply-05",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "arithmetic-division-05",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "reasoning-ordering-05",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "reasoning-sets-05",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "reasoning-negation-05",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "instructions-copy-05",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "instructions-uppercase-05",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "instructions-reverse-05",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "context-lookup-05",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "context-compare-05",
+      "decision": "pending",
+      "notes": ""
+    },
+    {
+      "id": "context-unknown-05",
+      "decision": "pending",
+      "notes": ""
+    }
+  ]
+}

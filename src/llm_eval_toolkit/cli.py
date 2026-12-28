@@ -77,6 +77,13 @@ def main(argv=None) -> int:
     dataset_diff = sub.add_parser("dataset-diff", help="Compare two snapshots of a dataset")
     dataset_diff.add_argument("before", type=Path)
     dataset_diff.add_argument("after", type=Path)
+    review_template = sub.add_parser("dataset-review-template", help="Prepare item-level review of a dataset snapshot")
+    review_template.add_argument("dataset", type=Path)
+    review_template.add_argument("output", type=Path)
+    review_template.add_argument("--author-id", required=True)
+    review_validate = sub.add_parser("dataset-review-validate", help="Validate reviewer decisions tied to the dataset digest")
+    review_validate.add_argument("dataset", type=Path)
+    review_validate.add_argument("review", type=Path)
     local = sub.add_parser("local-benchmark", help="Compare installed Ollama models on a verified dataset")
     local.add_argument("--models", nargs="+", required=True, metavar="MODEL")
     local.add_argument("--dataset", type=Path, required=True)
@@ -85,6 +92,10 @@ def main(argv=None) -> int:
     local.add_argument("--max-tokens", type=int, default=128)
     local.add_argument("--timeout", type=float, default=120)
     local.add_argument("--seed", type=int, default=42)
+    local.add_argument("--retries", type=int, default=0, help="Retry transient inference errors (0–3)")
+    local.add_argument("--dataset-review", type=Path, help="Optional hash-bound independent review file")
+    local.add_argument("--require-reviewed", action="store_true", help="Require all cases accepted by a distinct attested reviewer")
+    local.add_argument("--retry-invalid", action="store_true", help="Also retry invalid model outputs")
     gate = sub.add_parser("release-gate", help="Evaluate a versioned policy against matched reports")
     gate.add_argument("--policy", type=Path, required=True)
     gate.add_argument("--baseline", type=Path, required=True)
@@ -207,6 +218,22 @@ def main(argv=None) -> int:
             parser.error(str(exc))
         print(json.dumps(result, indent=2))
         return int(result.get("version_reused", False))
+    if args.command in ("dataset-review-template", "dataset-review-validate"):
+        from .dataset_registry import load_snapshot
+        from .dataset_review import review_template, load_review
+        try:
+            snapshot = load_snapshot(args.dataset)
+            if args.command == "dataset-review-template":
+                review = review_template(snapshot, args.author_id)
+                with args.output.open("x", encoding="utf-8") as stream:
+                    json.dump(review, stream, indent=2, allow_nan=False)
+                print(json.dumps({"status": "pending", "cases": len(review["items"])}))
+                return 0
+            result = load_review(snapshot, args.review)
+        except (ValueError, OSError, TypeError, KeyError):
+            parser.error("Invalid dataset or item-level review")
+        print(json.dumps(result, indent=2))
+        return int(result["status"] != "complete_attested")
     if args.command == "local-benchmark":
         from .local_benchmark import run_local
         try:

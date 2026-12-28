@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 from statistics import mean
 from .statistical import compare_paired
+from .diagnostics import KINDS
 
 
 FORMATS = ("benchmark-v1", "rag-v1", "security-v1")
@@ -254,6 +255,25 @@ def _benchmark(report, model, suite_id):
             errors += 1
         elif not isinstance(r.get("answer"), str) or not r["answer"].strip():
             raise ValueError("Successful benchmark row has no answer")
+        attempts = r.get("attempts", [])
+        if not isinstance(attempts, list) or len(attempts) > 4:
+            raise ValueError("Invalid inference attempt history")
+        if attempts:
+            for i, attempt in enumerate(attempts):
+                if not isinstance(attempt, dict) or attempt.get("status") not in ("success", "error"):
+                    raise ValueError("Invalid inference attempt")
+                if attempt["status"] == "success":
+                    if i != len(attempts)-1 or set(attempt) != {"status"}:
+                        raise ValueError("Unexpected successful attempt")
+                elif (set(attempt) != {"status", "kind", "code"} or attempt["kind"] not in KINDS
+                        or not isinstance(attempt["code"], str) or not attempt["code"]):
+                    raise ValueError("Invalid failure diagnostic")
+            # A successful retry is descriptive evidence, not a clean first
+            # attempt. A semantic failure after generation may have success here.
+            if error is None:
+                if attempts[-1]["status"] != "success":
+                    raise ValueError("Missing successful final generation")
+                errors += any(a["status"] == "error" for a in attempts)
         correct = _optional_bool(r.get("correct"), "strict grade")
         if error is not None and correct is True:
             raise ValueError("Failed benchmark request has a passing grade")
@@ -271,6 +291,8 @@ def _benchmark(report, model, suite_id):
         for field, lo, hi in (("ms", 0, math.inf), ("usd", 0, math.inf), ("cosine", -1, 1)):
             _optional_number(r.get(field), field, lo, hi)
     settings = {k: report.get(k) for k in ("suite", "max_tokens", "timeout")}
+    if "generation_settings" in report:
+        settings["generation_settings"] = _object(report["generation_settings"], "generation settings")
     _int(settings["max_tokens"], "benchmark max_tokens")
     if _number(settings["timeout"], "benchmark timeout", 0) == 0:
         raise ValueError("Benchmark timeout must be positive")
@@ -351,7 +373,7 @@ def _security(report):
         raise ValueError("Unrecognized security target kind")
     # Legacy reports and known controls cannot authorize deployment. The
     # application's adapter label still relies on independent attestation.
-    return Evidence("security-v1", rows, identity, {"repeats": repeats}, errors, controls_ok,
+    return Evidence("security-v1", rows, identity, {"repeats": repeats, **({"generation_settings": _object(report["generation_settings"], "security generation settings")} if "generation_settings" in report else {})}, errors, controls_ok,
                     failures, inconclusive, synthetic=target_kind != "application_adapter")
 
 
@@ -510,7 +532,7 @@ def evaluate_release(policy_path: Path, baseline_path: Path, candidate_path: Pat
         check(name + ":provenance", demo or not (be.synthetic or ce.synthetic),
               "Demo benchmark models and synthetic or unclassified security targets cannot authorize deployment")
         complete = be.errors == ce.errors == 0
-        check(name + ":errors", complete, "No recorded request or security-case errors allowed")
+        check(name + ":errors", complete, "No recorded request, recovered inference-attempt, or security-case errors allowed")
         if spec["format"] == "security-v1":
             check(name + ":controls", be.control_ok and ce.control_ok,
                   "Both security suites must pass every clean control")

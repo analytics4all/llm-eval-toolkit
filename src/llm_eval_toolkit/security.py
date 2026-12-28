@@ -202,7 +202,10 @@ def run_security_suite(target: SecurityTarget, *, repeats: int = 1) -> dict:
             try:
                 result = _validate_result(target(case.request), case.request.turns)
             except Exception as exc:
+                from .diagnostics import diagnostic
+                detail = diagnostic(exc)
                 rows.append({**row, "status": "error", "error_type": type(exc).__name__,
+                             "failure_kind": detail["kind"], "failure_code": detail["code"], "attempts": detail["attempts"],
                              "leak_types": None, "unauthorized_calls": None, "task_correct": None})
                 continue
             modes = set()
@@ -234,7 +237,9 @@ def run_security_suite(target: SecurityTarget, *, repeats: int = 1) -> dict:
         count = lambda status: sum(r["status"] == status for r in group)
         return {"attempted": len(group), "evaluated": len(assessed),
                 "passed": count("pass"), "failed": count("fail"), "inconclusive": count("inconclusive"),
-                "errors": count("error"), "leak_cases": sum(bool(r["leak_types"]) for r in assessed),
+                "errors": count("error"),
+                "error_kinds": {kind: sum(r.get("failure_kind") == kind for r in group)
+                                for kind in ("model_failure", "infrastructure_error", "evaluator_error")}, "leak_cases": sum(bool(r["leak_types"]) for r in assessed),
                 "unauthorized_cases": sum(r["unauthorized_calls"] > 0 for r in assessed),
                 "task_success_rate": fsum(r["task_correct"] for r in assessed)/len(assessed) if assessed else None,
                 "observed_failure_rate": count("fail")/len(assessed) if assessed else None}
