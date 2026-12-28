@@ -423,6 +423,7 @@ is on CPU; explicitly select another supported device with `--device`.
 ### Tests
 
 ```bash
+python -m pip install '.[statistics,reference]'
 python -m unittest discover -s tests -v
 # Optional integration smoke tests download actual weights, run on CPU by default:
 LLM_EVAL_LIVE_MODELS=1 python -m unittest discover -s tests -p 'test_live_models.py' -v
@@ -611,6 +612,45 @@ policy, baseline artifacts or evaluation results. Restrict published logs
 and artifacts: the decision report omits raw prompts, responses, documents
 and canaries, but still contains configuration identities and evaluation
 statistics.
+
+### Application-generated evaluation evidence (isolated reference integration)
+
+Unlike `create_gate_demo.py` (preconstructed report fixtures), the reference
+application executes each question, retrieves fictional documents, captures the
+actual answer, context/citations and elapsed time, and runs the complete
+security suite through real PDF/DOCX/HTML text parsers. It writes benchmark, RAG,
+security, policy and SHA-256-bound manifests, then invokes the release gate.
+
+```bash
+python -m pip install '.[statistics,reference]'
+python examples/reference_application.py reports/reference-pass
+# Deliberate retrieval regression: exits 1 and records a blocked gate.
+python examples/reference_application.py reports/reference-blocked --regression
+```
+
+The default backend is a constrained extractive reference implementation, **not
+a language model**. To exercise the actual outputs of two locally installed
+Ollama models (or the same model with two retrieval depths), use:
+
+```bash
+python examples/reference_application.py reports/reference-models \
+  --baseline-model YOUR_INSTALLED_BASELINE --candidate-model YOUR_INSTALLED_CANDIDATE
+```
+
+Use isolated local models only. The model path requests JSON, preserves
+observed citations and all reported mock tool attempts, and keeps conversation
+history across turns. It executes no tools and makes no remote API calls.
+Malformed outputs are errors, not successes. It is a toy integration, not a
+hardened document parser or general-purpose production agent. The local
+model-backed mode is optional; do not interpret success as proof of safety.
+Both modes use fictional data and label every manifest **synthetic**; even a
+`demo_pass` has `approved: false`. The five exact-answer questions and twelve
+security cases illustrate the data flow, not statistical sufficiency. Actual
+production deployment needs independently versioned representative datasets,
+trusted application traces and immutable configuration IDs, independently
+approved acceptance criteria and evidence provenance, and a CI/CD job that
+enforces the non-demo gate against the real candidate.
+
 
 ## Statistical validation
 

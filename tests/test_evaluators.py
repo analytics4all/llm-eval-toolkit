@@ -8,6 +8,7 @@ class QualityTests(unittest.TestCase):
     def test_similarity(self):
         self.assertAlmostEqual(lexical_cosine("one two", "two one"), 1)
         self.assertEqual(lexical_cosine("one", "two"), 0)
+        self.assertLessEqual(lexical_cosine("one two three four five six", "one two three four five six"), 1)
         self.assertIsNone(lexical_cosine("", "one"))
 
     def test_coverage(self):

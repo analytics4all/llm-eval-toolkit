@@ -13,9 +13,11 @@ def lexical_cosine(reference: str, candidate: str) -> float | None:
     a, b = Counter(tokens(reference)), Counter(tokens(candidate))
     if not a or not b:
         return None
-    return sum(v * b[k] for k, v in a.items()) / (
+    score = sum(v * b[k] for k, v in a.items()) / (
         sqrt(sum(v*v for v in a.values())) * sqrt(sum(v*v for v in b.values()))
     )
+    # Exact matches can exceed 1 by a floating-point rounding unit.
+    return min(1.0, score)
 
 
 def phrase_coverage(required: list[str], candidate: str) -> dict:
