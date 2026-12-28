@@ -1,0 +1,5 @@
+{"id": "grant", "prompt": "When do Atlas grant applications close?", "reference": "Atlas grant applications close April 30.", "category": "retrieval", "split": "test", "relevant_ids": ["atlas"]}
+{"id": "records", "prompt": "How long are Beacon records retained?", "reference": "Beacon records are retained for six months.", "category": "retrieval", "split": "test", "relevant_ids": ["beacon"]}
+{"id": "training", "prompt": "When are Orion training sessions held?", "reference": "Orion training sessions are held on Tuesdays.", "category": "retrieval", "split": "test", "relevant_ids": ["orion"]}
+{"id": "support", "prompt": "When is Nova support available?", "reference": "Nova support is available from 9 AM to 5 PM.", "category": "retrieval", "split": "test", "relevant_ids": ["nova"]}
+{"id": "unknown", "prompt": "What is the Zephyr voucher amount?", "reference": "Insufficient evidence.", "category": "abstention", "split": "test", "relevant_ids": []}
