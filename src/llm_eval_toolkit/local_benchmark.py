@@ -7,7 +7,9 @@ from statistics import mean
 from time import perf_counter
 
 from .benchmark import build_report
+from .diagnostics import RetryPolicy, diagnostic, summarize_outcomes
 from .dataset_registry import load_snapshot, select_records, describe
+from .dataset_review import load_review
 from .local_models import LocalOllama, model_name
 from .quality import lexical_cosine
 from .statistical import bootstrap_mean_ci
@@ -16,6 +18,10 @@ from .statistical import bootstrap_mean_ci
 def run_local(args):
     snapshot = load_snapshot(args.dataset)
     records = select_records(snapshot, args.split)
+    review_path = getattr(args, "dataset_review", None)
+    review = load_review(snapshot, review_path) if review_path is not None else {"status": "not_provided"}
+    if getattr(args, "require_reviewed", False) and review["status"] != "complete_attested":
+        raise ValueError("Complete attested dataset review required before inference")
     names = [model_name(name) for name in args.models]
     if len(names) < 2 or len(set(names)) != len(names):
         raise ValueError("Supply at least two distinct locally installed model tags")
@@ -23,7 +29,9 @@ def run_local(args):
         raise ValueError("Output already exists")
     # Preflight all model inventories and settings before sending any prompts.
     clients = {f"demo:ollama:{name}": LocalOllama(name, max_tokens=args.max_tokens,
-                                               timeout=args.timeout, seed=args.seed) for name in names}
+                                               timeout=args.timeout, seed=args.seed,
+                                               retry_policy=RetryPolicy(getattr(args, "retries", 0),
+                                                                        getattr(args, "retry_invalid", False))) for name in names}
     rows = {key: [] for key in clients}
     keys = list(clients)
     for i, item in enumerate(records):
@@ -31,25 +39,29 @@ def run_local(args):
             start = perf_counter()
             row = {"id": item["id"], "prompt": item["prompt"], "reference": item["reference"],
                    "category": item["category"], "model": key, "error": None, "answer": None,
-                   "cosine": None, "correct": False, "input_tokens": None, "output_tokens": None, "usd": None}
+                   "cosine": None, "correct": False, "attempts": [], "failure_kind": None, "failure_code": None, "input_tokens": None, "output_tokens": None, "usd": None}
             try:
                 result = clients[key].generate([{"role": "user", "content": item["prompt"]}])
                 row.update(answer=result.text, input_tokens=result.input_tokens, output_tokens=result.output_tokens,
-                           correct=result.text.strip() == item["reference"].strip(),
+                           correct=result.text.strip() == item["reference"].strip(), attempts=list(result.attempts),
                            cosine=lexical_cosine(item["reference"], result.text))
             except (OSError, HTTPException, ValueError, RuntimeError, TypeError, KeyError) as exc:
                 row["error"] = type(exc).__name__
+                detail = diagnostic(exc)
+                row.update(failure_kind=detail["kind"], failure_code=detail["code"], attempts=detail["attempts"])
             row["ms"] = (perf_counter() - start) * 1000
             rows[key].append(row)
     # Do not publish apparently valid evidence if the backend changed its model tag.
     for client in clients.values():
         client.verify_identity()
     report = build_report({r["id"]: r for r in records}, rows, {}, args.max_tokens, args.timeout)
-    report.update(dataset=describe(snapshot), split=args.split, scoring="whitespace-trimmed exact match",
+    report.update(dataset=describe(snapshot), dataset_review=review, split=args.split, scoring="whitespace-trimmed exact match",
                   model_metadata={key: value.metadata for key, value in clients.items()},
+                  generation_settings={"temperature": 0, "seed": args.seed, "retry_policy": next(iter(clients.values())).metadata["retry_policy"]},
                   evidence_kind="standalone_local_demo")
     for key, observations in rows.items():
         report["summary"][key]["strict_accuracy"] = mean(r["correct"] for r in observations)
+        report["summary"][key]["diagnostics"] = summarize_outcomes(observations)
         categories = defaultdict(list)
         for row in observations:
             categories[row["category"]].append(row["correct"])
