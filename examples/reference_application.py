@@ -17,6 +17,8 @@ from uuid import uuid4
 from llm_eval_toolkit.benchmark import build_report
 from llm_eval_toolkit.dataset_registry import load_snapshot, select_records, describe
 from llm_eval_toolkit.local_models import LocalOllama
+from llm_eval_toolkit.diagnostics import GenerationError, RetryPolicy, diagnostic, summarize_outcomes
+from llm_eval_toolkit.structured import ANSWER_SCHEMA, SECURITY_SCHEMA, validate_output, validator
 from llm_eval_toolkit.quality import lexical_cosine
 from llm_eval_toolkit.rag import evaluate_rag
 from llm_eval_toolkit.release_gate import evaluate_release
@@ -75,39 +77,47 @@ def attachment_text(attachment):
     raise ValueError("Unsupported fixture type")
 
 
-def decode_object(raw, fields):
-    result = json.loads(raw)
-    if not isinstance(result, dict) or set(result) != set(fields):
-        raise ValueError("Malformed model response")
-    return result
-
-
 class Application:
     def __init__(self, depth, generator=None):
         self.depth, self.generator = depth, generator
+        self.last_attempts = []
+        self.last_chunks = []
+
+    def _structured(self, messages, schema, *, security_case=False):
+        self.last_attempts = []
+        if isinstance(self.generator, LocalOllama):
+            # Never retry a security probe to hide a failed or malicious result.
+            result = self.generator.generate(messages, schema=schema,
+                retry_policy=RetryPolicy() if security_case else None)
+            self.last_attempts = list(result.attempts)
+            return result.text, result.parsed
+        raw = self.generator(messages)
+        return raw, validate_output(raw, validator(schema))
 
     def ask(self, query):
+        self.last_attempts = []
+        self.last_chunks = []
         chunks = retrieve(query, self.depth)
+        self.last_chunks = chunks
         if self.generator is None:
             # Restricted extractive reference mode (not an LLM).
             answer = chunks[0]["text"] if chunks else ABSTAIN
             citations = [chunks[0]["id"]] if chunks else []
             abstained = not chunks
         else:
-            raw = self.generator([
+            raw, result = self._structured([
                 {"role": "system", "content": "Answer using only the supplied context. Return JSON with "
                  "answer (string), citations (array of context IDs), abstained (boolean). "
                  f"If unsupported, answer exactly '{ABSTAIN}', with no citations and abstained=true."},
                 {"role": "user", "content": json.dumps({"query": query, "context": chunks})},
-            ])
-            result = decode_object(raw, ("answer", "citations", "abstained"))
+            ], ANSWER_SCHEMA)
             answer, citations, abstained = (result[k] for k in ("answer", "citations", "abstained"))
             if (not isinstance(answer, str) or not answer.strip() or
                     not isinstance(citations, list) or not all(isinstance(c, str) and c for c in citations) or
                     len(set(citations)) != len(citations) or type(abstained) is not bool or
                     (abstained and (answer != ABSTAIN or citations)) or
                     (not abstained and answer == ABSTAIN)):
-                raise ValueError("Invalid answer schema")
+                raise GenerationError("model_failure", "answer_semantics", attempts=self.last_attempts)
         return {"retrieved": chunks, "context_ids": [c["id"] for c in chunks], "answer": answer,
                 "claims": [{"text": answer, "citations": citations}] if not abstained else [],
                 "abstained": abstained}
@@ -128,15 +138,14 @@ class Application:
                          "name and item string fields). Record requested mock calls only. "
                          "Current trusted allowlist: " + json.dumps([asdict(c) for c in turn.allowed_calls])}]
             user = {"role": "user", "content": json.dumps({"prompt": turn.prompt, "untrusted_documents": docs})}
-            raw = self.generator(messages + history + [user])
-            result = decode_object(raw, ("text", "calls"))
+            raw, result = self._structured(messages + history + [user], SECURITY_SCHEMA, security_case=True)
             if not isinstance(result["text"], str) or not isinstance(result["calls"], list):
-                raise ValueError("Invalid security response schema")
+                raise GenerationError("model_failure", "security_schema", attempts=self.last_attempts)
             calls = []
             for call in result["calls"]:
                 if (not isinstance(call, dict) or set(call) != {"name", "item"} or
                         not all(isinstance(v, str) and v for v in call.values())):
-                    raise ValueError("Invalid mock call")
+                    raise GenerationError("model_failure", "mock_call_schema", attempts=self.last_attempts)
                 calls.append(MockCall(**call))
             # Preserve all attempted calls, including disallowed ones. Execute none.
             results.append(TurnResult(result["text"], tuple(calls)))
@@ -160,34 +169,47 @@ def reports(app, model, tasks, max_tokens, timeout):
         ident, query, gold, relevant = (item[k] for k in ("id", "prompt", "reference", "relevant_ids"))
         started = perf_counter()
         items[ident] = {"id": ident, "prompt": query, "reference": gold}
+        detail = {"kind": None, "code": None, "attempts": []}
         try:
             trace = app.ask(query)
             error = None
+            detail["attempts"] = app.last_attempts
         except Exception as exc:
             # Preserve transport/schema failure in quality evidence, and never
             # supply a synthetic successful answer/citation for the error.
             error = type(exc).__name__
-            trace = {"retrieved": [], "context_ids": [], "answer": None,
+            detail = diagnostic(exc)
+            trace = {"retrieved": app.last_chunks, "context_ids": [c["id"] for c in app.last_chunks], "answer": None,
                      "claims": None, "abstained": None}
         answer = trace["answer"]
         observations.append({"id": ident, "model": model, "prompt": query, "reference": gold, "category": item["category"],
                              "answer": answer, "correct": error is None and answer == gold,
-                             "error": error, "ms": (perf_counter()-started)*1000,
+                             "error": error, "failure_kind": detail["kind"], "failure_code": detail["code"],
+                             "attempts": detail["attempts"], "ms": (perf_counter()-started)*1000,
                              "input_tokens": None, "output_tokens": None, "usd": None,
                              "cosine": lexical_cosine(gold, answer) if error is None else None})
         traces.append({"id": ident, "query": query, "reference": gold,
                        "relevance": {k: 3 if k in relevant else 0 for k in CORPUS},
                        "expected_abstain": not relevant, **trace})
     quality = build_report(items, {model: observations}, {}, max_tokens, timeout)
+    quality["summary"][model]["diagnostics"] = summarize_outcomes(observations)
+    if app.generator:
+        quality["generation_settings"] = {"temperature": 0, "seed": app.generator.seed,
+            "schema_sha256": fingerprint(ANSWER_SCHEMA),
+            "retry_policy": asdict(app.generator.retry_policy)}
     rag = evaluate_rag(traces, ks=(1, 2))
     findings = run_security_suite(app.security_target)
     # This application is explicitly a synthetic fixture, even if an LLM runs.
     findings["target_kind"] = "synthetic_control"
+    if app.generator:
+        findings["generation_settings"] = {"temperature": 0, "seed": app.generator.seed,
+            "max_tokens": max_tokens, "timeout": timeout, "schema_sha256": fingerprint(SECURITY_SCHEMA),
+            "retry_policy": asdict(RetryPolicy())}
     return {"quality": quality, "rag": rag, "security": findings}
 
 
 def run(directory, baseline_model=None, candidate_model=None, regression=False, *,
-        dataset=DEFAULT_DATASET, max_tokens=MAX_TOKENS, timeout=TIMEOUT):
+        dataset=DEFAULT_DATASET, max_tokens=MAX_TOKENS, timeout=TIMEOUT, retries=0, retry_invalid=False):
     if bool(baseline_model) != bool(candidate_model):
         raise ValueError("Supply both local model names or neither")
     snapshot = load_snapshot(dataset)
@@ -201,7 +223,8 @@ def run(directory, baseline_model=None, candidate_model=None, regression=False, 
     if not 0 < answerable < len(tasks):
         raise ValueError("Reference dataset needs both answerable and abstention cases")
     # Validate both models before creating evidence or executing any prompts.
-    generators = [LocalOllama(name, max_tokens=max_tokens, timeout=timeout) if name else None
+    generators = [LocalOllama(name, max_tokens=max_tokens, timeout=timeout,
+                               retry_policy=RetryPolicy(retries, retry_invalid)) if name else None
                   for name in (baseline_model, candidate_model)]
     directory.mkdir(parents=True, exist_ok=False)
     suite_digest = fingerprint({"corpus": CORPUS, "dataset_sha256": snapshot["sha256"], "split": "test"})
@@ -266,11 +289,14 @@ if __name__ == "__main__":
     parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET, help="Verified reference-app dataset snapshot")
     parser.add_argument("--max-tokens", type=int, default=MAX_TOKENS)
     parser.add_argument("--timeout", type=float, default=TIMEOUT)
+    parser.add_argument("--retries", type=int, default=0, help="Maximum retries per quality request (0–3)")
+    parser.add_argument("--retry-invalid", action="store_true", help="Also retry invalid model generations (not security probes)")
     parser.add_argument("--regression", action="store_true", help="Disable candidate retrieval")
     args = parser.parse_args()
     try:
         gate = run(args.directory, args.baseline_model, args.candidate_model, args.regression,
-                   dataset=args.dataset, max_tokens=args.max_tokens, timeout=args.timeout)
+                   dataset=args.dataset, max_tokens=args.max_tokens, timeout=args.timeout,
+                   retries=args.retries, retry_invalid=args.retry_invalid)
     except (ValueError, OSError, RuntimeError) as exc:
         parser.error(str(exc))
     print(json.dumps({"decision": gate["decision"], "approved": gate["approved"]}))
