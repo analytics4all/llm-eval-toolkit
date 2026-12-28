@@ -1,13 +1,13 @@
 """Run with PYTHONPATH=src python tests/browser/dashboard.py."""
 import json
-import shutil
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from llm_eval_toolkit.reliability import krippendorff_alpha
 from llm_eval_toolkit.statistical import bootstrap_mean_ci
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+    browser = pw.chromium.launch(executable_path=os.getenv("LLM_EVAL_CHROMIUM_PATH"))
     page = browser.new_page()
     page.set_default_timeout(4000)
     errors = []

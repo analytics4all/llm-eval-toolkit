@@ -808,6 +808,35 @@ credentials. See [the adapter template](examples/security_adapter.py).
   checks if `pypdf` and `python-docx` are installed. Test your real ingestion
   pipeline and review additional attack surfaces before using security gates.
 
+## Extended validation in CI
+
+The **Extended validation** workflow runs browser round trips for the offline
+dashboard/reviewer and optional actual local embedding and NLI smoke tests.
+It installs a Playwright-managed Chromium and CPU PyTorch on the GitHub-hosted
+runner. Model weights are downloaded on first use; no private evaluation
+data or paid provider API keys are needed. Run the workflow manually for
+a fresh check or use the automatically triggered checks on relevant changes.
+
+For local browser verification:
+
+```bash
+python -m pip install -e '.[statistics]' 'playwright>=1.49,<2'
+python -m playwright install chromium
+PYTHONPATH=src python tests/browser/dashboard.py
+PYTHONPATH=src python tests/browser/review.py
+```
+
+If using a separately installed Chromium, set `LLM_EVAL_CHROMIUM_PATH` to
+its actual executable. By default, tests use the browser Playwright installed.
+For actual local model smoke tests, install the semantic extra and set
+`LLM_EVAL_LIVE_MODELS=1` as described above. The semantic extra currently
+constrains PyTorch to the tested 2.9.x series; PyTorch 2.16 removed the
+`torch.jit.script` entry point used by the default DeBERTa NLI model.
+On Linux CPU-only runners the workflows install PyTorch 2.9.1 from the
+CPU wheel index before installing the semantic extra. Revisit this
+compatibility constraint when the upstream model implementation no longer
+requires TorchScript; do not treat a compatibility pin as a security audit.
+
 ## Roadmap
 
 | Area | Planned functionality |
