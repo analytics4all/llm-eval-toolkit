@@ -66,6 +66,88 @@ Keep model versions, token caps and system conditions consistent across runs.
   It is unavailable for fewer than two paired prompts. Small pilots are descriptive.
   Wording effects can reflect sampling noise. Inspect examples before drawing conclusions.
 
+## RAG evaluation
+
+Evaluate retrieval and generation **separately** using traces exported by your
+own retrieval-augmented generation (RAG) application. No provider calls or
+model downloads are needed for ranking, citation-ID checks or abstention
+scoring. The three fictional examples deliberately include a retrieval miss,
+an invalid citation and a correct abstention.
+
+```bash
+llm-eval rag-evaluate examples/rag-traces.jsonl --k 1 3 5 > rag-report.json
+# Optional actual local NLI and embedding inference:
+python -m pip install -e '.[semantic]'
+llm-eval rag-evaluate examples/rag-traces.jsonl --k 1 3 5 \
+  --groundedness --reference-similarity > rag-scored.json
+```
+
+Open either report in `dashboard.html`. Inspection displays actual retrieved
+chunks, context membership, relevance judgments, answers, citation status and
+optional claim-level groundedness. Reports contain input and answer text;
+keep them private when the traces are confidential. Use synthetic or
+de-identified data for a public demonstration.
+
+Each JSONL trace is a single query/run with the following fields:
+
+| Field | Meaning |
+|---|---|
+| `id`, `query` | Unique trace ID and original question |
+| `retrieved` | Ordered list of unique chunk IDs and their exact text: objects with `id` and `text` |
+| `context_ids` | Explicit ordered subset of retrieved IDs actually passed to generation (empty if no context) |
+| `relevance` | Optional independent gold judgment map of chunk IDs to integer grades 0–3 (0 irrelevant, 1 marginal, 2 relevant, 3 highly relevant); may include unretrieved chunks |
+| `answer`, `reference` | Optional generated text and independently written reference answer |
+| `claims` | Optional annotated list of objects with `text` and optional `citations` (chunk ID list); empty array means no annotated factual claims |
+| `expected_abstain`, `abstained` | Optional independent boolean judgments for whether the answer should abstain given the actual generation context, and whether it did |
+
+Use the exact chunk text supplied to generation, not a reconstructed document.
+This first version assumes supplied context consists of unchanged retrieved
+chunks; it does not align truncated, summarized or externally added context.
+Supply stable IDs and complete corpus-level judgments where feasible. Never
+use the model's own output as the reference or relevance gold. Export
+application errors separately rather than fabricating successful empty traces.
+
+- **Precision@k:** positive-grade retrieved chunks / k, so short rankings are
+  penalized. **Recall@k:** positive-grade retrieved chunks / all known
+  positive-grade chunks, including missed items. **MRR@k:** reciprocal first
+  relevant rank within k, or zero if missed. **Hit rate@k:** whether any
+  relevant chunk was retrieved within k. **NDCG@k:** discounted gain using
+  (2^grade - 1) / log2(rank + 1), normalized by ideal ranking of the judgments.
+  Missing or empty qrels leave ranking metrics unscored; a nonempty gold map
+  with no positives leaves recall, MRR, hit rate and NDCG undefined.
+- Unjudged chunks are treated as zero grade **for ranking only**. Judged
+  coverage reports the fraction of returned chunks within k with a judgment
+  (undefined when no chunks are returned). Incomplete qrels can bias results.
+  Context relevance divides positive-grade context chunks by judged context
+  chunks; inspect context judged coverage separately.
+- **Citation validity** is the fraction of annotated citation links referring
+  to IDs actually in the generation context, not merely retrieved documents.
+  Citation coverage is the fraction of citation-annotated claims with at least
+  one link. Omit `citations` to mark a claim unassessed or use `[]` to mark it
+  as reviewed and uncited. Missing annotations are not successes.
+- With `--groundedness`, the existing NLI model checks claims against the
+  actual context, and each annotated citation against its cited chunk.
+  Citation support divides supported links by all annotated links (invalid
+  IDs count as failures). Claims with supported citations counts annotated
+  claims with at least one supported link; it does not certify all their links
+  or resolve conflicting evidence. Without explicit claims, sentence splitting
+  is heuristic and no citations are inferred. Explicitly abstained answers
+  without claims are not scored for NLI. No-context claim status is
+  `no_evidence`; rates are unavailable, not perfect scores.
+- Optional reference cosine is a relatedness diagnostic, not answer accuracy.
+  Abstention correctness compares the two supplied booleans, with missed and
+  excess abstention counted separately. A correct abstention is not a
+  successful answer to the underlying question.
+- The report averages each metric over its *scored queries*, shows the
+  denominator `n`, and never mixes metrics into a composite score. Compare
+  matched query sets and cutoffs; review judgment coverage, errors, and
+  annotated claim coverage. NLI is single-passage and may miss multi-hop
+  support. Calibrate against independent human judgments before setting gates.
+
+The public Python API is `llm_eval_toolkit.rag.evaluate_rag`; supply custom NLI
+and embedding adapters through the existing protocols. Use `--local-files-only`
+with downloaded weights to avoid fetching models when evaluating sensitive traces.
+
 ## Core 100 v1
 
 [Download the 100-question JSONL](benchmarks/core-100-v1.jsonl). This original
@@ -250,6 +332,9 @@ exports may contain identifying information. Keep them private.
 - Groundedness: evidence-to-claim NLI with separate supported, contradicted,
   conflicting, unsupported, uncertain, and no-evidence outcomes. Optional local
   model adapter. Returns evidence excerpts and scores for review.
+- RAG trace evaluation: precision, recall, MRR, NDCG and hit rate at k,
+  judgment coverage, context relevance, annotated citations and abstention,
+  with optional local NLI and reference-similarity scoring.
 - Dataset evaluation: JSONL batch input, per-record details, macro and micro
   summary metrics, and explicit handling of missing references and evidence.
 - Statistical validation: percentile bootstrap confidence intervals, paired
@@ -478,6 +563,7 @@ the harness, not measurements of a real model's security.
 |---|---|
 | Similarity | BERTScore, ROUGE, optimal alignment and threshold calibration |
 | Quality | Claim extraction, multi-passage evidence reasoning, rubric judging |
+| RAG | Live trace adapters, paired comparisons and calibrated evaluation gates |
 | Statistics | Crossed-effects models, BCa bootstrap, power analysis, multiplicity corrections, repeated generations |
 | Code security | Multi-language scanning, SAST integration, secret and dependency checks, sandbox policy |
 | Red teaming | Document ingestion, permission boundaries, canary exfiltration, mock tool calls |
