@@ -1,8 +1,8 @@
 # LLM Eval Toolkit
 
 A model-agnostic Python toolkit for evaluating LLM applications: output quality,
-reliability, and cybersecurity. The core has no mandatory runtime dependencies;
-local transformer models are available through an optional extra.
+reliability, and cybersecurity. JSON Schema validation uses the jsonschema
+package; local transformer models are available through an optional extra.
 
 ## Quick start
 
@@ -690,6 +690,52 @@ intervals are exploratory, especially for small or degenerate samples. Model
 answer and reference text remain in local reports: keep sensitive data private.
 Reported API cost is unpriced, not a claim about hardware or electricity cost.
 Standalone reports are labeled demo evidence and cannot alone approve a release.
+
+### Structured output reliability and benchmark review
+
+The reference application requests explicit JSON Schemas from the local
+Ollama server and independently validates responses with Draft 2020-12 JSON
+Schema. Duplicate JSON keys, non-finite numbers, missing/extra properties,
+incorrect types, and truncated responses fail validation. Schema references
+are disallowed, so validation never resolves external schemas. This is a
+format guarantee, **not** answer correctness, sanitization, or authorization.
+The mock security schema permits arbitrary tool names so prohibited attempts
+can be observed; the application never executes real tools.
+
+Use up to three additional attempts for transient infrastructure errors.
+Malformed model responses are retried only with explicit `--retry-invalid`.
+Security probes always run once. Diagnostics distinguish incorrect answers,
+model failures, infrastructure failures and evaluator failures; attempts and
+recovered cases are visible separately. Token counts cover successful
+generations only, not failed attempts; measured latency includes retries.
+Recovered quality requests are marked as errors by the release gate (no clean
+first-attempt evidence). Baseline/candidate generation settings, when present,
+must match. Existing reports without attempt histories are still supported.
+
+The new `benchmarks/reliability-60-v1.json` contains 60 synthetic,
+exact-reference test cases: 15 each for arithmetic, reasoning, instructions
+and fictional-context lookup. Twelve groups capture related question patterns.
+It is public, generated and **not independently human-reviewed** or a private
+production holdout. Source JSONL and the deterministic generator are committed.
+An item-level review template ties decisions to the snapshot digest; distinct
+author/reviewer identifiers are self-attested, not authenticated. Any pending
+or revise decision keeps the review incomplete. A revised dataset needs a
+new version and new review.
+
+```bash
+llm-eval dataset-review-template benchmarks/reliability-60-v1.json review.json --author-id dataset-author
+# A real independent reviewer fills in reviewer_id and each decision/notes.
+llm-eval dataset-review-validate benchmarks/reliability-60-v1.json review.json
+llm-eval local-benchmark --models qwen2.5:0.5b llama3.2:1b \
+  --dataset benchmarks/reliability-60-v1.json --dataset-review review.json \
+  --require-reviewed --retries 1 --output comparison.json
+```
+
+The review validation command returns nonzero while incomplete;
+`--require-reviewed` blocks requests before inference. Exploratory runs may
+omit that flag, but must not be presented as independently assessed evidence.
+The public-runner demonstration uses the 60-case dataset and explicitly
+records its pending review rather than inventing sign-off.
 
 ### Application-generated evaluation evidence (isolated reference integration)
 
