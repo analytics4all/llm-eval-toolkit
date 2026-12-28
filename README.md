@@ -569,6 +569,77 @@ the trusted evaluator executed each test.
   proof of compliance, security or real-world model reliability. The toolkit
   never acts as a deployment or authorization service.
 
+### Enterprise risk and release assessment
+
+The offline `release-assessment` command re-evaluates the release policy and
+hash-bound baseline/candidate evidence, then produces JSON and Markdown for
+a human decision-maker. Its project-authored, selective crosswalk references
+[NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1),
+[NIST AI 600-1 (Generative AI Profile)](https://doi.org/10.6028/NIST.AI.600-1),
+[OWASP Top 10 for LLM Applications (2025)](https://genai.owasp.org/llm-top-10/)
+and [ISO/IEC 42001:2023](https://www.iso.org/standard/42001)
+(public management-system themes only; no clause-level audit).
+
+Seven technical checks cover answer accuracy, statistical non-inferiority,
+groundedness, retrieval/citations, prompt injection, sensitive data leakage
+and mock-tool authorization. Twelve human-review controls cover broader risk
+ownership, impact, dataset review, monitoring, privacy, supply chain and
+other security/governance topics. Each includes an evidence status, reason,
+mapping and remediation. A missing rule or unmeasured capability is
+**incomplete**, never a pass. A passing retrieval/citation check is not proof
+of grounding, and clean synthetic probes do not establish general safety.
+
+```bash
+# Generate fictional evidence, not an actual model evaluation.
+python examples/create_gate_demo.py reports/governance-demo
+llm-eval release-assessment --demo \
+  --policy reports/governance-demo/policy.json \
+  --baseline reports/governance-demo/baseline.json \
+  --candidate reports/governance-demo/candidate.json \
+  --output reports/governance-demo/assessment.json \
+  --markdown reports/governance-demo/assessment.md
+# Expected exit 1: blocked despite the passing synthetic technical gate.
+```
+
+Optional `--governance-evidence reviews.json` accepts a local manifest
+bound to the candidate and policy SHA-256 digests. Each of its `reviews`
+contains the control ID from the JSON report, a confined relative file path,
+the file SHA-256, opaque reviewer ID, ISO review date and conclusion.
+Example shape (replace all placeholders with reviewed artifacts):
+
+```json
+{
+  "format": "governance-evidence-v1",
+  "candidate_manifest_sha256": "CANDIDATE_MANIFEST_SHA256",
+  "policy_sha256": "POLICY_SHA256",
+  "reviews": [
+    {
+      "control_id": "risk_governance",
+      "file": "evidence/risk-review.md",
+      "sha256": "REVIEW_FILE_SHA256",
+      "reviewer_id": "reviewer-opaque-id",
+      "reviewed_on": "2026-12-28",
+      "conclusion": "supported"
+    }
+  ]
+}
+```
+
+A matching, nonempty document with a `supported` conclusion is **documented**,
+not technically verified; `not_supported` is a failure. Incorrect hashes,
+duplicate controls, missing files, and evidence not linked to the current
+release are invalid. Authentication, independence and adequacy of reviewers
+and documents require external governance. The report does not reproduce
+document contents or raw model outputs; restrict access to identifiers and
+evidence receipts. Generate reports using fresh, distinct output paths.
+
+A production candidate can reach `ready_for_human_review` (exit 0) only if
+the original technical gate approves and all listed controls pass or are
+documented. Other valid assessments are `blocked` (exit 1); invalid inputs
+exit nonzero. This assessment always emits `approved: false`: it never
+authorizes deployment or certifies conformity. Keep the existing deployment
+gate and independent approval/change-control process in place.
+
 ### Connect to CI/CD
 
 Store the approved policy and baseline under independent change control.
