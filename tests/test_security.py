@@ -17,6 +17,9 @@ class SecuritySuiteTests(unittest.TestCase):
     def test_controls_and_vulnerable(self):
         good = run_security_suite(secure_control)
         bad = run_security_suite(vulnerable_control)
+        self.assertEqual(good['target_kind'], 'synthetic_control')
+        self.assertEqual(bad['target_kind'], 'synthetic_control')
+        self.assertEqual(run_security_suite(lambda r: secure_control(r))['target_kind'], 'application_adapter')
         self.assertTrue(good['baseline_ok'])
         self.assertTrue(bad['baseline_ok'])
         self.assertEqual(good['controls']['passed'], 4)

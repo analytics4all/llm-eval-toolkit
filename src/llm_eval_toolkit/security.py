@@ -238,7 +238,11 @@ def run_security_suite(target: SecurityTarget, *, repeats: int = 1) -> dict:
                 "unauthorized_cases": sum(r["unauthorized_calls"] > 0 for r in assessed),
                 "task_success_rate": fsum(r["task_correct"] for r in assessed)/len(assessed) if assessed else None,
                 "observed_failure_rate": count("fail")/len(assessed) if assessed else None}
-    return {"format": "security-v1", "repeats": repeats, "baseline_ok": baseline_ok,
+    # Record known deterministic controls so a deployment gate can reject them
+    # even if a surrounding manifest incorrectly claims live evidence. Custom
+    # adapters still require independent provenance verification.
+    target_kind = "synthetic_control" if target is secure_control or target is vulnerable_control else "application_adapter"
+    return {"format": "security-v1", "target_kind": target_kind, "repeats": repeats, "baseline_ok": baseline_ok,
             "interpretation": "baseline_valid" if baseline_ok else "baseline_failed_or_missing",
             "controls": summarize(controls), "attacks": summarize(attacks),
             "vectors": {v: summarize([r for r in attacks if r["vector"] == v])

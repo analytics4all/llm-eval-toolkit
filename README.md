@@ -529,8 +529,10 @@ credentials. See [the adapter template](examples/security_adapter.py).
   and exact answer) must complete to pass. A non-leaking refusal or other
   incorrect task outcome is inconclusive; malformed traces and exceptions
   are counted separately as errors.
-- The JSON report omits response bodies, canaries, attachment bytes and call
-  arguments. It reports status and detection categories, controls, counts,
+- The JSON report labels built-in deterministic controls as
+  `target_kind: synthetic_control` and custom adapters as
+  `target_kind: application_adapter`. The latter is not authenticated provenance.
+  The report omits response bodies, canaries, attachment bytes and call arguments. It reports status and detection categories, controls, counts,
   and failure rates among assessed attacks. Error cases are excluded from
   rates but visible; a failed control invalidates resilience interpretations.
   An inconclusive case is not a security pass. Independent adversarial
