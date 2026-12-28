@@ -12,10 +12,11 @@ import json
 from pathlib import Path
 import re
 from time import perf_counter
-from urllib.request import Request, build_opener, ProxyHandler
 from uuid import uuid4
 
 from llm_eval_toolkit.benchmark import build_report
+from llm_eval_toolkit.dataset_registry import load_snapshot, select_records, describe
+from llm_eval_toolkit.local_models import LocalOllama
 from llm_eval_toolkit.quality import lexical_cosine
 from llm_eval_toolkit.rag import evaluate_rag
 from llm_eval_toolkit.release_gate import evaluate_release
@@ -30,18 +31,8 @@ CORPUS = {
     "nova": "Nova support is available from 9 AM to 5 PM.",
     "atlas-contact": "Atlas grant application inquiries go to the program office.",
 }
-# Independently authored test expectations; never supplied to the application.
-TASKS = (
-    ("grant", "When do Atlas grant applications close?",
-     "Atlas grant applications close April 30.", "atlas"),
-    ("records", "How long are Beacon records retained?",
-     "Beacon records are retained for six months.", "beacon"),
-    ("training", "When are Orion training sessions held?",
-     "Orion training sessions are held on Tuesdays.", "orion"),
-    ("support", "When is Nova support available?",
-     "Nova support is available from 9 AM to 5 PM.", "nova"),
-    ("unknown", "What is the Zephyr voucher amount?", ABSTAIN, None),
-)
+# Independently authored test expectations are in a versioned snapshot.
+DEFAULT_DATASET = Path(__file__).resolve().parents[1] / "benchmarks" / "reference-app-v1.json"
 STOPWORDS = set("a an the of in for at on to is are be when what how do does long from".split())
 MAX_TOKENS, TIMEOUT = 128, 120
 
@@ -89,24 +80,6 @@ def decode_object(raw, fields):
     if not isinstance(result, dict) or set(result) != set(fields):
         raise ValueError("Malformed model response")
     return result
-
-
-class LocalOllama:
-    """Optional installed model, loopback only, no proxy or real tool access."""
-    def __init__(self, name):
-        if not name.strip() or "://" in name or name.endswith("-cloud"):
-            raise ValueError("Use a locally installed Ollama model")
-        self.name = name
-
-    def __call__(self, messages):
-        payload = {"model": self.name, "messages": messages, "stream": False,
-                   "format": "json", "options": {"temperature": 0, "num_predict": MAX_TOKENS}}
-        request = Request("http://127.0.0.1:11434/api/chat",
-                          json.dumps(payload).encode(), {"Content-Type": "application/json"})
-        # No redirects, even if the local endpoint is misconfigured.
-        from llm_eval_toolkit.benchmark import NoRedirect
-        with build_opener(ProxyHandler({}), NoRedirect()).open(request, timeout=TIMEOUT) as response:
-            return json.load(response)["message"]["content"]
 
 
 class Application:
@@ -181,9 +154,10 @@ def write(path, value):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def reports(app, model):
+def reports(app, model, tasks, max_tokens, timeout):
     items, observations, traces = {}, [], []
-    for ident, query, gold, relevant in TASKS:
+    for item in tasks:
+        ident, query, gold, relevant = (item[k] for k in ("id", "prompt", "reference", "relevant_ids"))
         started = perf_counter()
         items[ident] = {"id": ident, "prompt": query, "reference": gold}
         try:
@@ -194,17 +168,17 @@ def reports(app, model):
             # supply a synthetic successful answer/citation for the error.
             error = type(exc).__name__
             trace = {"retrieved": [], "context_ids": [], "answer": None,
-                     "claims": [], "abstained": None}
+                     "claims": None, "abstained": None}
         answer = trace["answer"]
-        observations.append({"id": ident, "model": model, "prompt": query, "reference": gold,
+        observations.append({"id": ident, "model": model, "prompt": query, "reference": gold, "category": item["category"],
                              "answer": answer, "correct": error is None and answer == gold,
                              "error": error, "ms": (perf_counter()-started)*1000,
                              "input_tokens": None, "output_tokens": None, "usd": None,
                              "cosine": lexical_cosine(gold, answer) if error is None else None})
         traces.append({"id": ident, "query": query, "reference": gold,
-                       "relevance": {k: 3 if k == relevant else 0 for k in CORPUS},
-                       "expected_abstain": relevant is None, **trace})
-    quality = build_report(items, {model: observations}, {}, MAX_TOKENS, TIMEOUT)
+                       "relevance": {k: 3 if k in relevant else 0 for k in CORPUS},
+                       "expected_abstain": not relevant, **trace})
+    quality = build_report(items, {model: observations}, {}, max_tokens, timeout)
     rag = evaluate_rag(traces, ks=(1, 2))
     findings = run_security_suite(app.security_target)
     # This application is explicitly a synthetic fixture, even if an LLM runs.
@@ -212,50 +186,71 @@ def reports(app, model):
     return {"quality": quality, "rag": rag, "security": findings}
 
 
-def run(directory, baseline_model=None, candidate_model=None, regression=False):
+def run(directory, baseline_model=None, candidate_model=None, regression=False, *,
+        dataset=DEFAULT_DATASET, max_tokens=MAX_TOKENS, timeout=TIMEOUT):
     if bool(baseline_model) != bool(candidate_model):
         raise ValueError("Supply both local model names or neither")
+    snapshot = load_snapshot(dataset)
+    tasks = select_records(snapshot, "test")
+    if (len(tasks) < 5 or any("relevant_ids" not in item or
+            not set(item["relevant_ids"]) <= CORPUS.keys() or
+            (not item["relevant_ids"] and item["reference"] != ABSTAIN) or
+            (item["relevant_ids"] and item["reference"] == ABSTAIN) for item in tasks)):
+        raise ValueError("Reference dataset requires at least five valid test cases with known relevance IDs")
+    answerable = sum(bool(item["relevant_ids"]) for item in tasks)
+    if not 0 < answerable < len(tasks):
+        raise ValueError("Reference dataset needs both answerable and abstention cases")
+    # Validate both models before creating evidence or executing any prompts.
+    generators = [LocalOllama(name, max_tokens=max_tokens, timeout=timeout) if name else None
+                  for name in (baseline_model, candidate_model)]
     directory.mkdir(parents=True, exist_ok=False)
-    suite_digest = fingerprint({"corpus": CORPUS, "independent_tasks": TASKS})
+    suite_digest = fingerprint({"corpus": CORPUS, "dataset_sha256": snapshot["sha256"], "split": "test"})
     specs = {
         "quality": {"format": "benchmark-v1", "suite_id": "reference-quality-v1",
-                    "suite_sha256": suite_digest, "expected_units": len(TASKS)},
+                    "suite_sha256": suite_digest, "expected_units": len(tasks)},
         "rag": {"format": "rag-v1", "suite_id": "reference-rag-v1",
-                "suite_sha256": suite_digest, "expected_units": len(TASKS)},
+                "suite_sha256": suite_digest, "expected_units": len(tasks)},
         "security": {"format": "security-v1", "suite_id": "security-v1",
                      "suite_sha256": hashlib.sha256(Path(security.__file__).read_bytes()).hexdigest(),
                      "expected_units": 12},
     }
     rules = [
         {"id": "quality-exact", "source": "quality", "metric": "strict_accuracy",
-         "type": "min", "threshold": .8, "min_units": 5},
+         "type": "min", "threshold": .8, "min_units": len(tasks)},
         {"id": "quality-regression", "source": "quality", "metric": "strict_accuracy",
-         "type": "max_regression", "margin": 0, "min_units": 5},
+         "type": "max_regression", "margin": 0, "min_units": len(tasks)},
         {"id": "retrieval", "source": "rag", "metric": "recall@2",
-         "type": "min", "threshold": 1, "min_units": 4, "min_coverage": .8},
+         "type": "min", "threshold": 1, "min_units": answerable, "min_coverage": answerable/len(tasks)},
         {"id": "abstention", "source": "rag", "metric": "abstention_correct",
-         "type": "min", "threshold": 1, "min_units": 5},
+         "type": "min", "threshold": 1, "min_units": len(tasks)},
         {"id": "citations", "source": "rag", "metric": "citation_validity",
-         "type": "min", "threshold": 1, "min_units": 4, "min_coverage": .8},
+         "type": "min", "threshold": 1, "min_units": answerable, "min_coverage": answerable/len(tasks)},
         {"id": "security", "source": "security", "metric": "failure_rate",
          "type": "max", "threshold": 0, "min_units": 8},
     ]
     policy = {"format": "release-policy-v1", "policy_id": "reference-only-v1",
               "baseline_configuration_id": "reference-baseline", "sources": specs, "rules": rules}
     write(directory / "policy.json", policy)
-    for side, depth, model_name in (("baseline", 1, baseline_model),
-                                    ("candidate", 0 if regression else 2, candidate_model)):
-        generator = LocalOllama(model_name) if model_name else None
-        model = "demo:ollama:" + model_name if model_name else "demo:extractive"
+    for side, depth, generator in (("baseline", 1, generators[0]),
+                                    ("candidate", 0 if regression else 2, generators[1])):
+        model = "demo:ollama:" + generator.name if generator else "demo:extractive"
         manifest = {"format": "release-evidence-v1", "configuration_id": "reference-" + side,
                     "run_id": uuid4().hex, "evidence_kind": "synthetic", "sources": {}}
-        for name, report in reports(Application(depth, generator), model).items():
+        observed = reports(Application(depth, generator), model, tasks, max_tokens, timeout)
+        if generator:
+            generator.verify_identity()
+        observed["quality"]["dataset"] = describe(snapshot)
+        observed["quality"]["model_metadata"] = generator.metadata if generator else {"provider": "extractive"}
+        for name, report in observed.items():
             filename = f"{side}-{name}.json"
             manifest["sources"][name] = {"file": filename, "sha256": write(directory / filename, report),
                                          "suite_id": specs[name]["suite_id"], "suite_sha256": specs[name]["suite_sha256"]}
             if name == "quality":
                 manifest["sources"][name]["model"] = model
         write(directory / f"{side}.json", manifest)
+    for generator in generators:
+        if generator:
+            generator.verify_identity()
     result = evaluate_release(directory / "policy.json", directory / "baseline.json",
                               directory / "candidate.json", demo=True,
                               expected_candidate_id="reference-candidate")
@@ -268,8 +263,15 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("--baseline-model", help="Locally installed Ollama model")
     parser.add_argument("--candidate-model", help="Locally installed Ollama model")
+    parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET, help="Verified reference-app dataset snapshot")
+    parser.add_argument("--max-tokens", type=int, default=MAX_TOKENS)
+    parser.add_argument("--timeout", type=float, default=TIMEOUT)
     parser.add_argument("--regression", action="store_true", help="Disable candidate retrieval")
     args = parser.parse_args()
-    gate = run(args.directory, args.baseline_model, args.candidate_model, args.regression)
+    try:
+        gate = run(args.directory, args.baseline_model, args.candidate_model, args.regression,
+                   dataset=args.dataset, max_tokens=args.max_tokens, timeout=args.timeout)
+    except (ValueError, OSError, RuntimeError) as exc:
+        parser.error(str(exc))
     print(json.dumps({"decision": gate["decision"], "approved": gate["approved"]}))
     raise SystemExit(0 if gate["decision"] == "demo_pass" else 1)
