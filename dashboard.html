@@ -334,6 +334,59 @@ function benchmark(report,name){
   $('error').textContent='';
   mode(true);
 }
+function rag(report,name){
+  const {summary,records,settings}=report;
+  if(!Array.isArray(records)||!records.length||summary.queries!==records.length||!Array.isArray(settings.k))throw Error();
+  const panel=document.createElement('div');
+  const val=x=>x==null?'—':fmt(x);
+  const labels={precision:'Precision',recall:'Recall',mrr:'MRR',ndcg:'NDCG',hit_rate:'Hit rate',
+    judged_coverage:'Judged coverage',context_relevant_rate:'Context relevance (judged)',
+    context_judged_coverage:'Context judged coverage',citation_validity:'Citation ID validity',
+    citation_coverage:'Claims with citations',citation_support_rate:'Citation support',
+    claim_with_supported_citation_rate:'Claims with supported citations',groundedness_rate:'Groundedness',
+    contradiction_rate:'Contradiction',reference_cosine:'Reference cosine',abstention_correct:'Abstention accuracy'};
+  function table(title,cols){
+    const box=add(panel,'article');add(box,'h2',title);
+    const t=add(add(box,'div','','scroll'),'table');line(add(t,'thead'),cols,'th');return add(t,'tbody');
+  }
+  const ranking=table('Retrieval quality',['Metric',...settings.k.map(k=>'@'+k)]);
+  for(const key of Object.keys(summary.ranking[String(settings.k[0])])){
+    line(ranking,[labels[key]||key,...settings.k.map(k=>{
+      const m=summary.ranking[String(k)][key];return val(m.value)+' (n='+m.n+')';
+    })]);
+  }
+  add(ranking.closest('article'),'small','Macro query averages. Unjudged documents count as zero gain for ranking; inspect judged coverage. n is the number of scored queries.');
+  const answers=table('Generation and citations',['Metric','Macro score','Scored queries']);
+  for(const [key,m] of Object.entries(summary.answer))line(answers,[labels[key]||key,val(m.value),m.n]);
+  add(answers.closest('article'),'small','Dashes indicate unscored metrics. Citation ID validity is not evidence support. Optional NLI and embeddings are not proof of correctness.');
+  const a=summary.abstention;
+  add(answers.closest('article'),'p','Missed abstentions: '+a.missed_abstention+' · Excess abstentions: '+a.excess_abstention);
+  const detail=add(panel,'article');add(detail,'h2','Query inspection');
+  const select=add(detail,'select');select.setAttribute('aria-label','RAG query ID');
+  for(const r of records)select.add(new Option(r.id,r.id));
+  const body=add(detail,'div');
+  function inspect(){
+    const r=records.find(x=>x.id===select.value);
+    body.replaceChildren();add(body,'h2',r.query);add(body,'p','Answer: '+(r.answer??'Not provided'));
+    if(r.reference!=null)add(body,'p','Reference: '+r.reference);
+    const t=add(add(body,'div','','scroll'),'table');
+    line(add(t,'thead'),['Rank','Chunk ID','Relevance','In context','Text'],'th');
+    const tb=add(t,'tbody');
+    r.retrieved.forEach((c,i)=>line(tb,[i+1,c.id,r.relevance?.[c.id]??'Unjudged',r.context_ids.includes(c.id)?'Yes':'No',c.text]));
+    const c=add(add(body,'div','','scroll'),'table');
+    line(add(c,'thead'),['Claim','Citation ID','Status'],'th');
+    const cb=add(c,'tbody');
+    for(const row of r.citation_details){
+      if(!row.citations.length)line(cb,[row.claim,'—','No citation']);
+      for(const cite of row.citations)line(cb,[row.claim,cite.id,cite.status]);
+    }
+    if(r.grounding)for(const g of r.grounding.claims)add(body,'p',g.status+': '+g.claim);
+    add(body,'small','Claim source: '+r.claim_source+' · Keep trace and evidence content private.');
+  }
+  select.onchange=inspect;inspect();
+  $('bench').replaceChildren(panel);$('source').textContent=name;$('source').className='real';
+  $('size').textContent=records.length+' queries · RAG evaluation';$('error').textContent='';mode(true);
+}
 function mode(bench){
   $('bench').hidden=!bench;
   for(const id of ['human','flip','level'])$(id).hidden=bench;
@@ -355,11 +408,12 @@ $('file').onchange=async e=>{
   if(!file)return;
   try{
     const report=JSON.parse(await file.text());
-    if(report.format==='robustness-v1')robustness(report,file.name);
+    if(report.format==='rag-v1')rag(report,file.name);
+    else if(report.format==='robustness-v1')robustness(report,file.name);
     else if(report.format==='benchmark-v1')benchmark(report,file.name);
     else load(report.reviews,file.name);
   }
-  catch{$('error').textContent='Could not load this file. Choose a robustness, benchmark or review-report JSON. Previous results remain visible.';}
+  catch{$('error').textContent='Could not load this file. Choose a RAG, robustness, benchmark or review-report JSON. Previous results remain visible.';}
 };
 $('flip').onclick=()=>{data.models.reverse();render();};
 $('level').onchange=render;

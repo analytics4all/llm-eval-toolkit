@@ -69,5 +69,15 @@ with sync_playwright() as pw:
         page.get_by_label("Prompt ID", exact=True).select_option("fac-01")
         assert page.locator("#bench tbody").last.locator("tr:visible").count() == 4
         assert not errors
+        rag = Path(tmp) / "rag.json"
+        with rag.open("wb") as out:
+            subprocess.run([sys.executable, "-m", "llm_eval_toolkit.cli", "rag-evaluate",
+                            "examples/rag-traces.jsonl", "--k", "1", "3"], check=True, stdout=out)
+        page.set_input_files("#file", rag)
+        page.wait_for_selector("#bench select[aria-label='RAG query ID']")
+        assert "Retrieval quality" in page.inner_text("#bench")
+        page.get_by_label("RAG query ID", exact=True).select_option("policy-02")
+        assert "invalid_context_id" in page.inner_text("#bench")
+        assert not errors, errors
     browser.close()
     print("Dashboard checks passed")

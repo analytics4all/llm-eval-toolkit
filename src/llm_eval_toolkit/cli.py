@@ -98,6 +98,14 @@ def main(argv=None) -> int:
     _model_options(batch)
     _embedding_options(batch)
     _nli_options(batch)
+    rag = sub.add_parser("rag-evaluate", help="Score offline RAG retrieval and generation traces")
+    rag.add_argument("dataset", type=Path)
+    rag.add_argument("--k", nargs="+", type=int, default=[1, 3, 5])
+    rag.add_argument("--groundedness", action="store_true", help="Enable optional local NLI scoring")
+    rag.add_argument("--reference-similarity", action="store_true", help="Enable optional local embedding scoring")
+    _model_options(rag)
+    _embedding_options(rag)
+    _nli_options(rag)
     bootstrap = sub.add_parser("bootstrap-ci", help="Percentile bootstrap confidence interval of a score mean")
     _score_options(bootstrap)
     bootstrap.add_argument("--column", required=True, help="Numeric score column")
@@ -155,6 +163,19 @@ def main(argv=None) -> int:
                         help="Add an instruction preface or move the final clause onto a new line")
     robust.set_defaults(prices=None)
     args = parser.parse_args(argv)
+    if args.command == "rag-evaluate":
+        from .rag import evaluate_rag
+        try:
+            records = [json.loads(line) for line in _read(args.dataset).splitlines() if line.strip()]
+            result = evaluate_rag(records, ks=args.k,
+                                  scorer=_scorer(args) if args.groundedness else None,
+                                  embedder=_embedder(args) if args.reference_similarity else None,
+                                  nli_threshold=args.nli_threshold, similarity_threshold=args.similarity_threshold,
+                                  max_pairs=args.max_pairs)
+        except (OSError, ValueError, RuntimeError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(result, indent=2, allow_nan=False))
+        return 0
     if args.command == "robustness":
         from .robustness import run
         try:
