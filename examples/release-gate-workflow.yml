@@ -1,0 +1,67 @@
+# Example reusable workflow: copy to .github/workflows/release-gate.yml
+# of the deployment repository and adapt it to your trusted artifact pipeline.
+# This workflow does not deploy anything. The caller must require its job success.
+name: Evaluate release evidence
+on:
+  workflow_call:
+    inputs:
+      trusted_gate_ref:
+        description: Protected, reviewed commit containing toolkit and policy
+        required: true
+        type: string
+      evaluation_run_id:
+        description: Trusted evaluation workflow run producing both evidence artifacts
+        required: true
+        type: number
+      candidate_configuration_id:
+        description: Immutable identifier of the configuration actually being deployed
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.trusted_gate_ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install '.[statistics]'
+      # The evaluation run must be independently trusted, not a candidate PR's
+      # untrusted artifacts. Policy and approved baseline must not be writable
+      # by the candidate or its model. Both manifests reference confined files.
+      - uses: actions/download-artifact@v4
+        with:
+          name: baseline-evidence
+          path: release-evidence/baseline
+          run-id: ${{ inputs.evaluation_run_id }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-evidence
+          path: release-evidence/candidate
+          run-id: ${{ inputs.evaluation_run_id }}
+          github-token: ${{ github.token }}
+      - name: Require release approval
+        env:
+          RELEASE_CANDIDATE_ID: ${{ inputs.candidate_configuration_id }}
+        run: |
+          set -euo pipefail
+          llm-eval release-gate \
+            --policy release-policy.json \
+            --baseline release-evidence/baseline/manifest.json \
+            --candidate release-evidence/candidate/manifest.json \
+            --candidate-id "$RELEASE_CANDIDATE_ID" \
+            --output release-gate-report.json
+          python -c 'import json; r=json.load(open("release-gate-report.json")); assert r["approved"] is True and r["decision"] == "approved"'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-gate-report
+          path: release-gate-report.json
+          if-no-files-found: warn

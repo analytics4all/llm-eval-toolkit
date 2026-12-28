@@ -67,6 +67,13 @@ def _score_options(parser):
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="llm-eval")
     sub = parser.add_subparsers(dest="command", required=True)
+    gate = sub.add_parser("release-gate", help="Evaluate a versioned policy against matched reports")
+    gate.add_argument("--policy", type=Path, required=True)
+    gate.add_argument("--baseline", type=Path, required=True)
+    gate.add_argument("--candidate", type=Path, required=True)
+    gate.add_argument("--output", type=Path, required=True)
+    gate.add_argument("--candidate-id", help="Independently supplied configuration identity required for a live release")
+    gate.add_argument("--demo", action="store_true", help="Evaluate synthetic evidence without authorizing a release")
     code = sub.add_parser("scan-code", help="Statically scan Python without execution")
     code.add_argument("file", type=Path)
     generated = sub.add_parser("scan-output", help="Scan Python blocks in an LLM answer")
@@ -173,6 +180,19 @@ def main(argv=None) -> int:
             return run(args)
         except (OSError, ValueError) as exc:
             parser.error(str(exc))
+    if args.command == "release-gate":
+        from .release_gate import evaluate_release
+        try:
+            result = evaluate_release(args.policy, args.baseline, args.candidate, demo=args.demo,
+                                      expected_candidate_id=args.candidate_id)
+            with args.output.open("x", encoding="utf-8") as stream:
+                json.dump(result, stream, indent=2, allow_nan=False)
+        except (OSError, ValueError, TypeError, KeyError, ArithmeticError):
+            parser.error("Invalid policy, manifest, or output path; release blocked")
+        print(json.dumps({"decision": result["decision"], "approved": result["approved"],
+                          "blocked_checks": [r["id"] for r in result["preflight"] + result["rules"]
+                                             if r["status"] != "pass"]}))
+        return int(result["decision"] == "blocked")
     if args.command in ("review-create", "review-report"):
         try:
             if args.command == "review-create":

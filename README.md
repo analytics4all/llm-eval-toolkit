@@ -347,6 +347,186 @@ Default unit tests use deterministic fixture adapters to verify scoring and
 aggregation, not to estimate transformer model accuracy. To run the optional
 model smoke tests in GitHub, manually launch the **Live model smoke tests** workflow.
 
+## Release regression and deployment gates
+
+The `release-gate` command evaluates a prespecified policy against matched
+baseline and candidate reports. It does not call a model, generate missing
+scores, or deploy anything. It creates a redacted JSON decision report and
+returns a blocking exit code for a failed or unavailable requirement.
+RAG and advanced security evidence are accepted in their `rag-v1` and
+`security-v1` formats when those evaluator features are available.
+
+### Try it offline
+
+The example generator creates **fictional** metric observations, not results
+of model inference. It produces a policy, two evidence manifests and six
+reports. SciPy is needed for non-inferiority; without it such a gate is
+unavailable and blocks.
+
+```bash
+python -m pip install -e '.[statistics]'
+python examples/create_gate_demo.py gate-demo
+llm-eval release-gate --demo --policy gate-demo/policy.json \
+  --baseline gate-demo/baseline.json --candidate gate-demo/candidate.json \
+  --output gate-demo/decision.json
+# Expected: demo_pass (exit 0, approved: false)
+
+python examples/create_gate_demo.py gate-blocked --failing
+llm-eval release-gate --demo --policy gate-blocked/policy.json \
+  --baseline gate-blocked/baseline.json --candidate gate-blocked/candidate.json \
+  --output gate-blocked/decision.json
+# Expected: blocked (exit 1; deliberately degraded quality and failed security)
+```
+
+| Exit | Decision |
+|---:|---|
+| 0 | All gates passed; `approved` true only for application-mode evidence. `demo_pass` explicitly has `approved: false`. |
+| 1 | Blocked: at least one preflight check or acceptance rule failed or was unavailable. |
+| 2 | Invalid policy, manifest or output path; block release (a report may not exist). |
+
+### Policy, evidence and rules
+
+A policy (`format: release-policy-v1`) specifies a unique `policy_id`, the
+approved `baseline_configuration_id`, named required `sources`, and a list
+of `rules`. Each source declares the report `format`, approved `suite_id`,
+`suite_sha256` (SHA-256 of a trusted, versioned suite specification, including
+dataset/gold, scorer and controlled evaluation conditions), and exact
+`expected_units` (all reported rows, including control and error rows).
+
+Each manifest (`format: release-evidence-v1`) declares `configuration_id`,
+`run_id`, `evidence_kind` (`application` or `synthetic`) and exactly those
+named sources. Each manifest source declares a report `file` path relative
+to its manifest directory, the report's exact byte `sha256`, and the approved
+`suite_id` and `suite_sha256`. Benchmark sources also require the explicit
+`model` key to select observations; a single benchmark report may contain
+both models. Use different run and immutable configuration identities, and
+bind the requested release to the independently supplied `--candidate-id`.
+A configuration ID should identify the actual release artifact, model
+revision, prompts, runtime and relevant configuration, not just a model tag.
+
+The gate currently supports:
+
+| Source format | Gateable metrics (exact rule metric names) |
+|---|---|
+| `benchmark-v1` | `strict_accuracy`, `semantic_accuracy`, `factual_accuracy`, `instruction_compliance`, `request_error_rate`, `mean_latency_ms`, `mean_cost_usd`, `lexical_cosine` |
+| `rag-v1` | `precision@k`, `recall@k`, `mrr@k`, `ndcg@k`, `hit_rate@k`, `judged_coverage@k` (replace k with an evaluated cutoff, e.g. `recall@3`); `context_relevant_rate`, `context_judged_coverage`, `citation_validity`, `citation_coverage`, `citation_support_rate`, `claim_with_supported_citation_rate`, `groundedness_rate`, `contradiction_rate`, `reference_cosine`, `abstention_correct` |
+| `security-v1` | Attack-case `failure_rate`, `leak_rate`, `unauthorized_rate`, `task_success_rate` |
+
+Each rule contains `id`, `source`, `metric`, `type`, and prespecified
+`min_units`. Optional `min_coverage` defaults to 1 (all eligible units
+must have matched scores). Select one rule type:
+
+| Type | Additional fields | Decision |
+|---|---|---|
+| `min` | `threshold` | Candidate mean across scored eligible units >= floor |
+| `max` | `threshold` | Candidate mean across scored eligible units <= ceiling |
+| `max_regression` | `margin` | Oriented matched mean improvement >= -margin |
+| `noninferiority` | positive `margin`, one-sided `alpha` | Existing paired t method demonstrates non-inferiority; lower bound strictly above -margin |
+
+Higher is better for quality and retrieval metrics; lower is better for
+latency, cost, contradiction and error/failure/leak/unauthorized rates.
+Absolute rules evaluate all scored candidate units, but still require minimum
+paired coverage and sample size. Regression tests use only matched
+observations. Rates and accuracy use 0–1 units (e.g. .03 = three percentage
+points); mean latency is milliseconds and mean cost per request is USD.
+
+Every policy must include at least one quality source (benchmark or RAG),
+at least one security-v1 source, and at least one explicit rule per quality
+source. The gate **always blocks** missing/mismatched reports, incorrect
+byte digests, mismatched evaluation settings or task identities, wrong
+unit counts, request errors on either side, failed security controls,
+inconclusive security cases, or any observed candidate security failure.
+These safety checks cannot be overridden by permissive numeric rules.
+Security trials are not treated as independent samples for paired statistical
+inference. The versioned security case inventory and exact repeats must be
+complete. A known vulnerable baseline may be compared to a secure candidate
+if the baseline has determinate outcomes and all of its controls pass.
+
+Matching uses unique row IDs and available immutable task metadata (graded
+benchmark prompt/reference/category; RAG query/reference/relevance
+judgments; security repeat/case). The gate compares available evaluator
+settings and does not trust report summaries. RAG abstention annotations
+may legitimately depend on actual context. Reports lacking some task metadata
+(e.g. ungraded benchmarks) rely on external suite identity; the manifest
+digest is not a substitute for an independently verified evaluation dataset.
+The exact expected unit count catches missing rows but cannot prove that
+the trusted evaluator executed each test.
+
+### Statistical and governance limitations
+
+- Choose margins, alpha, sample sizes, coverage and primary endpoints before
+  evaluating the candidate. The demo thresholds and sample sizes are
+  illustrative, not recommended operational thresholds.
+- Non-inferiority uses the toolkit's paired t method, not a comparison of
+  p-values. Zero variance and missing statistical dependencies are
+  unavailable and block release. The current gate assumes one independent
+  observation per row ID, not repeated generations of the same question or
+  nested/crossed reviewers. Cluster-aware gate inference, multiplicity
+  adjustment, robustness and human-review report adapters are future work.
+  For a global all-must-pass decision each NI rule is required; avoid
+  post-hoc selection or interpreting individual endpoint tests as a
+  simultaneous confidence statement.
+- Missing numeric evidence is never converted to a passing score. Explicitly
+  allowing partial coverage can introduce selection bias; inspect eligibility,
+  scored and matched counts. There is no universal composite score.
+- Sources and policy are trusted. Hashes detect changes to supplied bytes,
+  but do not establish provenance, freshness, identity or truthful scoring.
+  Security reports must label `target_kind: application_adapter` to authorize
+  a release; built-in controls and legacy reports without this field are
+  blocked in release mode. Trace labels can still be wrong. Require a
+  protected evaluation pipeline to attest actual application evidence;
+  do not accept self-declared manifests or synthetic reports from candidate
+  code. Demo benchmark model IDs are additionally rejected for release mode. Use versioned evaluation cases,
+  a protected policy and immutable baseline, independently verified run
+  identities, artifact digests and release identity.
+- An approved report means this policy passed on the supplied evidence, not
+  proof of compliance, security or real-world model reliability. The toolkit
+  never acts as a deployment or authorization service.
+
+### Connect to CI/CD
+
+Store the approved policy and baseline under independent change control.
+Generate fresh candidate reports in an isolated authorized validation job
+and package each manifest with its report files. In the protected release
+job run:
+
+```bash
+llm-eval release-gate --policy release-policy.json \
+  --baseline baseline-evidence/manifest.json \
+  --candidate candidate-evidence/manifest.json \
+  --candidate-id "$RELEASE_CANDIDATE_ID" --output release-gate-report.json
+```
+
+Require successful process completion **and** `approved: true` for the
+deployment job. Do not use `--demo`, ignore exit codes, or use
+`continue-on-error` for this step. Archive the report securely even on
+failure. The [reusable GitHub Actions example](examples/release-gate-workflow.yml)
+downloads the two evidence artifacts, evaluates a policy from a protected,
+reviewed revision, and uploads its decision report. It is a template, not an
+active production deployment. Copy it into the deployment repository's
+`.github/workflows` and have the actual deployment job depend on its success:
+
+```yaml
+jobs:
+  gate:
+    uses: ./.github/workflows/release-gate.yml
+    with:
+      trusted_gate_ref: <protected-reviewed-commit>
+      evaluation_run_id: <trusted-evaluation-run-id>
+      candidate_configuration_id: <immutable-release-id>
+  deploy:
+    needs: gate
+    # Your production deployment steps go here; retain environment approvals.
+```
+
+Pin the actions and toolkit revision and validate the trusted evaluation
+run/source, artifact provenance and candidate identity in your production
+pipeline. Access controls must prevent candidate code from modifying gate
+policy, baseline artifacts or evaluation results. Restrict published logs
+and artifacts: the decision report omits raw prompts, responses, documents
+and canaries, but still contains configuration identities and evaluation
+statistics.
+
 ## Statistical validation
 
 Statistical evaluation operates on **matched numerical scores**, not text.
