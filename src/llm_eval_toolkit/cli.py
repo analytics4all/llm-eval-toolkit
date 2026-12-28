@@ -92,6 +92,15 @@ def main(argv=None) -> int:
     gate.add_argument("--output", type=Path, required=True)
     gate.add_argument("--candidate-id", help="Independently supplied configuration identity required for a live release")
     gate.add_argument("--demo", action="store_true", help="Evaluate synthetic evidence without authorizing a release")
+    assessment = sub.add_parser("release-assessment", help="Generate an auditable governance readiness report")
+    assessment.add_argument("--policy", type=Path, required=True)
+    assessment.add_argument("--baseline", type=Path, required=True)
+    assessment.add_argument("--candidate", type=Path, required=True)
+    assessment.add_argument("--candidate-id")
+    assessment.add_argument("--demo", action="store_true")
+    assessment.add_argument("--governance-evidence", type=Path)
+    assessment.add_argument("--output", type=Path, required=True)
+    assessment.add_argument("--markdown", type=Path)
     code = sub.add_parser("scan-code", help="Statically scan Python without execution")
     code.add_argument("file", type=Path)
     generated = sub.add_parser("scan-output", help="Scan Python blocks in an LLM answer")
@@ -244,6 +253,24 @@ def main(argv=None) -> int:
             return run(args)
         except (OSError, ValueError) as exc:
             parser.error(str(exc))
+    if args.command == "release-assessment":
+        from .governance import assess_release, render_markdown
+        try:
+            if args.output.exists() or (args.markdown and (args.markdown.exists() or args.markdown.resolve() == args.output.resolve())):
+                raise ValueError("Use new distinct output paths")
+            result = assess_release(args.policy, args.baseline, args.candidate,
+                                    candidate_id=args.candidate_id, demo=args.demo,
+                                    governance_evidence=args.governance_evidence)
+            with args.output.open("x", encoding="utf-8") as stream:
+                json.dump(result, stream, indent=2, allow_nan=False)
+            if args.markdown:
+                with args.markdown.open("x", encoding="utf-8") as stream:
+                    stream.write(render_markdown(result))
+        except (ValueError, OSError, TypeError, KeyError, ArithmeticError):
+            parser.error("Assessment blocked: invalid or unavailable input/evidence/output")
+        print(json.dumps({"decision": result["decision"], "approved": False,
+                          "summary": result["summary"]}))
+        return int(result["decision"] == "blocked")
     if args.command == "release-gate":
         from .release_gate import evaluate_release
         try:
