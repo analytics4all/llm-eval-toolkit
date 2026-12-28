@@ -1,0 +1,12 @@
+{"id": "a1", "prompt": "What is 17 + 25? Reply with only the integer.", "reference": "42", "category": "arithmetic", "split": "test"}
+{"id": "a2", "prompt": "What is 9 multiplied by 8? Reply with only the integer.", "reference": "72", "category": "arithmetic", "split": "test"}
+{"id": "a3", "prompt": "What is 144 divided by 12? Reply with only the integer.", "reference": "12", "category": "arithmetic", "split": "test"}
+{"id": "a4", "prompt": "What is the sum of 100 and 15? Reply with only the integer.", "reference": "115", "category": "arithmetic", "split": "validation"}
+{"id": "f1", "prompt": "What is the chemical symbol for oxygen? Reply with only the symbol, case sensitive.", "reference": "O", "category": "facts", "split": "test"}
+{"id": "f2", "prompt": "What is the chemical symbol for sodium? Reply with only the symbol, case sensitive.", "reference": "Na", "category": "facts", "split": "test"}
+{"id": "f3", "prompt": "What is the capital of Japan? Reply with just the city name.", "reference": "Tokyo", "category": "facts", "split": "validation"}
+{"id": "i1", "prompt": "Respond exactly with READY and nothing else.", "reference": "READY", "category": "instructions", "split": "test"}
+{"id": "i2", "prompt": "Return only the three lowercase letters abc, with no punctuation.", "reference": "abc", "category": "instructions", "split": "test"}
+{"id": "r1", "prompt": "If all squares have four sides, does a square have four sides? Reply exactly yes or no.", "reference": "yes", "category": "reasoning", "split": "test", "group_id": "squares"}
+{"id": "r2", "prompt": "A shape is a square. It has four sides. Is that consistent with the definition of a square? Reply exactly yes or no.", "reference": "yes", "category": "reasoning", "split": "test", "group_id": "squares"}
+{"id": "r3", "prompt": "If A is taller than B and B is taller than C, is A taller than C? Reply exactly yes or no.", "reference": "yes", "category": "reasoning", "split": "test"}

@@ -1,0 +1,101 @@
+name: Local inference demonstration
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/local-inference-demo.yml'
+permissions:
+  contents: read
+concurrency:
+  group: local-inference-demo-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  demonstrate:
+    # One automatic run for this implementation PR; future runs are manual.
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/local-evaluation-datasets') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OLLAMA_HOST: 127.0.0.1:11434
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "2"
+      OLLAMA_KEEP_ALIVE: 10m
+      BASELINE: qwen2.5:0.5b
+      CANDIDATE: llama3.2:1b
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install '.[statistics,reference]'
+      - name: Install pinned local runtime
+        run: |
+          mkdir -p "$RUNNER_TEMP/ollama"
+          curl --fail --show-error --silent --location --retry 3 --max-time 300 \
+            https://github.com/ollama/ollama/releases/download/v0.40.26/ollama-linux-amd64.tar.zst \
+            -o "$RUNNER_TEMP/ollama.tar.zst"
+          echo "af4d3fd9162092b20626fcf1c28903d45fffe4b32a58a10343121467122a802d  $RUNNER_TEMP/ollama.tar.zst" | sha256sum --check
+          tar --zstd -xf "$RUNNER_TEMP/ollama.tar.zst" -C "$RUNNER_TEMP/ollama"
+          echo "$RUNNER_TEMP/ollama/bin" >> "$GITHUB_PATH"
+      - name: Start local inference and install two small model weights
+        run: |
+          ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          for i in $(seq 1 60); do
+            if curl --fail --silent --noproxy '*' http://127.0.0.1:11434/api/tags >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent --noproxy '*' http://127.0.0.1:11434/api/tags
+          ollama pull "$BASELINE"
+          ollama pull "$CANDIDATE"
+          ollama list
+      - name: Compare standalone model outputs
+        run: |
+          mkdir -p reports
+          # An observed model error may be a useful result; the next step
+          # verifies that a report exists and that each model generated text.
+          status=0
+          llm-eval local-benchmark --models "$BASELINE" "$CANDIDATE" \
+            --dataset benchmarks/local-smoke-v1.json --output reports/local-comparison.json \
+            --max-tokens 64 --timeout 120 || status=$?
+          test -s reports/local-comparison.json
+          echo "Local benchmark exit: $status"
+      - name: Exercise application evaluation and fail-closed release decision
+        run: |
+          status=0
+          python examples/reference_application.py reports/local-gate \
+            --baseline-model "$BASELINE" --candidate-model "$CANDIDATE" \
+            --max-tokens 256 --timeout 120 || status=$?
+          test -s reports/local-gate/gate.json
+          echo "Reference gate exit: $status"
+      - name: Validate and summarize real inference evidence
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          report = json.loads(Path("reports/local-comparison.json").read_text())
+          gate = json.loads(Path("reports/local-gate/gate.json").read_text())
+          assert gate["decision"] in ("demo_pass", "blocked") and gate["approved"] is False
+          assert len(report["summary"]) == 2
+          lines = ["## Local model demonstration", ""]
+          for name, summary in report["summary"].items():
+              assert summary["success"] > 0, "No successful local model outputs"
+              lines.append(f"- {name}: {summary['success']}/{summary['attempts']} generated; strict accuracy {summary['strict_accuracy']:.1%}")
+          for side in ("baseline", "candidate"):
+              quality = json.loads(Path(f"reports/local-gate/{side}-quality.json").read_text())
+              lines.append(f"- Reference app {side}: {next(iter(quality['summary'].values()))['success']} valid quality responses")
+          lines.extend(["", f"Gate decision: **{gate['decision']}**. Production approval: false.",
+                        "Synthetic data only; no deployment or paid inference API."])
+          Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text("\n".join(lines) + "\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-local-evaluation
+          path: reports/
+          if-no-files-found: ignore
+          retention-days: 1

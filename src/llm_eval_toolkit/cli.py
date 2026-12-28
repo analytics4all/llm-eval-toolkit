@@ -67,6 +67,24 @@ def _score_options(parser):
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="llm-eval")
     sub = parser.add_subparsers(dest="command", required=True)
+    dataset_create = sub.add_parser("dataset-create", help="Create a versioned, hash-bound JSONL snapshot")
+    dataset_create.add_argument("source", type=Path)
+    dataset_create.add_argument("output", type=Path)
+    dataset_create.add_argument("--name", required=True)
+    dataset_create.add_argument("--version", required=True)
+    dataset_validate = sub.add_parser("dataset-validate", help="Verify a snapshot and summarize coverage")
+    dataset_validate.add_argument("dataset", type=Path)
+    dataset_diff = sub.add_parser("dataset-diff", help="Compare two snapshots of a dataset")
+    dataset_diff.add_argument("before", type=Path)
+    dataset_diff.add_argument("after", type=Path)
+    local = sub.add_parser("local-benchmark", help="Compare installed Ollama models on a verified dataset")
+    local.add_argument("--models", nargs="+", required=True, metavar="MODEL")
+    local.add_argument("--dataset", type=Path, required=True)
+    local.add_argument("--split", choices=["train", "validation", "test"], default="test")
+    local.add_argument("--output", type=Path, required=True)
+    local.add_argument("--max-tokens", type=int, default=128)
+    local.add_argument("--timeout", type=float, default=120)
+    local.add_argument("--seed", type=int, default=42)
     gate = sub.add_parser("release-gate", help="Evaluate a versioned policy against matched reports")
     gate.add_argument("--policy", type=Path, required=True)
     gate.add_argument("--baseline", type=Path, required=True)
@@ -174,6 +192,27 @@ def main(argv=None) -> int:
                         help="Add an instruction preface or move the final clause onto a new line")
     robust.set_defaults(prices=None)
     args = parser.parse_args(argv)
+    if args.command in ("dataset-create", "dataset-validate", "dataset-diff"):
+        from .dataset_registry import import_jsonl, save_snapshot, load_snapshot, describe, diff_snapshots
+        try:
+            if args.command == "dataset-create":
+                snapshot = import_jsonl(args.source, args.name, args.version)
+                save_snapshot(args.output, snapshot)
+                result = describe(snapshot)
+            elif args.command == "dataset-validate":
+                result = describe(load_snapshot(args.dataset))
+            else:
+                result = diff_snapshots(load_snapshot(args.before), load_snapshot(args.after))
+        except (OSError, ValueError, TypeError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(result, indent=2))
+        return int(result.get("version_reused", False))
+    if args.command == "local-benchmark":
+        from .local_benchmark import run_local
+        try:
+            return run_local(args)
+        except (OSError, ValueError, RuntimeError) as exc:
+            parser.error(str(exc))
     if args.command == "rag-evaluate":
         from .rag import evaluate_rag
         try:
