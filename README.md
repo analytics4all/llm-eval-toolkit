@@ -829,7 +829,13 @@ PYTHONPATH=src python tests/browser/review.py
 If using a separately installed Chromium, set `LLM_EVAL_CHROMIUM_PATH` to
 its actual executable. By default, tests use the browser Playwright installed.
 For actual local model smoke tests, install the semantic extra and set
-`LLM_EVAL_LIVE_MODELS=1` as described above.
+`LLM_EVAL_LIVE_MODELS=1` as described above. The semantic extra currently
+constrains PyTorch to the tested 2.9.x series; PyTorch 2.16 removed the
+`torch.jit.script` entry point used by the default DeBERTa NLI model.
+On Linux CPU-only runners the workflows install PyTorch 2.9.1 from the
+CPU wheel index before installing the semantic extra. Revisit this
+compatibility constraint when the upstream model implementation no longer
+requires TorchScript; do not treat a compatibility pin as a security audit.
 
 ## Roadmap
 
