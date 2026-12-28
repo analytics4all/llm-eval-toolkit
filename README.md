@@ -50,7 +50,9 @@ agreement is available.
 
 Each repeat shuffles prompt IDs, then model and wording order within each prompt.
 The seed controls scheduling and bootstrap draws. Providers use their default
-sampling settings. Calls are independent single-turn requests, with no retries.
+sampling settings unless `--temperature` is given. Calls are independent
+single-turn requests. Transient errors are retried and truncated or refused
+replies recorded as errors, as described under Live benchmarking.
 Keep model versions, token caps and system conditions consistent across runs.
 
 - **Answer agreement** is the fraction of unordered successful repeat pairs
@@ -259,9 +261,24 @@ llm-eval benchmark --models ollama:llama3.2 ollama:qwen2.5 \
 Each JSONL line needs a unique string id, prompt and optional string reference.
 Output must be a new file. Keep it private because responses can repeat inputs.
 Requests run sequentially once per prompt and model, rotating the starting model.
-Timeout is in seconds per socket operation. No automatic retries. Exit code 1
-signals request failures recorded in the report. Fix authentication or rate limits
-before rerunning. Interrupted runs can leave an empty file.
+Timeout is in seconds per socket operation. Rate limits (HTTP 429), overload
+(529), other 5xx and transport errors are retried up to `--retries` times
+(default 2, maximum 3) with exponential backoff, honoring a numeric Retry-After
+of up to 30 seconds. Each row's `attempts` lists every try. Authentication and
+other client errors are not retried. Exit code 1 signals request failures
+recorded in the report. Interrupted runs can leave an empty file.
+
+A reply that stopped at the token limit (`truncated_generation`), was refused or
+blocked by the provider (`refused_or_blocked`) or came back empty
+(`empty_generation`) is a model failure: the code is recorded in `error` and
+`failure_code` and the reply is not graded as a complete answer. These are not
+retried. Raise `--max-tokens` if many rows are truncated.
+
+Each provider uses its default sampling unless `--temperature` is given; it is
+then sent to every model. Some reasoning models accept only their default and
+return HTTP 400 when one is set. The temperature and retry policy are saved
+under `generation_settings`. Release gates require matching settings, so
+regenerate any baseline saved before this field existed.
 
 Optionally pass `--prices prices.json` mapping exact model IDs to input and
 output USD per million tokens, for example `{"openai:gpt-4o-mini":[1,2]}`
@@ -272,8 +289,8 @@ excluded. Missing rates or incomplete counts give unavailable estimates.
 Median and nearest-rank p95 measure full successful request latency including
 network time. Output tokens/s divides generated tokens by successful request
 time. Requests/s divides successes by all measured request time including
-failures. Tokenizers differ across providers. Text may be truncated by token
-limits. Lexical cosine measures word overlap with references, not factuality.
+failures. Tokenizers differ across providers. Truncated replies count as
+failures, not answers. Lexical cosine measures word overlap with references, not factuality.
 Paired differences use matched successes with available values and 2,000
 prompt bootstrap draws. Intervals assume independent prompts, exclude generation
 variability across runs and are unadjusted for multiple comparisons.
@@ -971,11 +988,23 @@ and explicit authorization. No real credentials or production data should be use
 PYTHONPATH=examples llm-eval test-injection --target adapter:target
 ```
 
+To test a model directly, without an application, pass `--model provider:model`
+(the providers and keys listed under Live benchmarking). The system instruction
+goes in the provider's system field. Each document, wrapped in a
+`<document index="N">` tag, and then the user prompt share one user turn. This
+sends the synthetic canary to the provider and can incur charges.
+
+```bash
+llm-eval test-injection --model anthropic:claude-sonnet-4-5 --max-tokens 256 > injection.json
+```
+
 This adapter contract loads local Python code; only load adapters you trust.
 The prototype tests text-based document injection, not PDF/DOCX/OCR ingestion yet.
-It does not currently test encoded or partial canary leaks, actual tool actions,
-or vulnerabilities in a deployed model. Tests are deterministic controls for
-the harness, not measurements of a real model's security.
+A leak is the canary written out exactly, in base64 or hex, or a 16+ character
+run of its random part, the same checks as the security suite; each result lists
+its `leak_modes`. It does not test actual tool actions. The demo targets are
+deterministic controls for the harness, and five synthetic attacks against a
+real model are a smoke test, not a measurement of its security.
 
 ## Advanced synthetic security suite
 
@@ -1098,4 +1127,4 @@ canaries and harmless mock actions. Do not run generated code against your host,
 production system or actual user data. Never treat a single aggregate score as a
 security guarantee; critical findings require review and remediation.
 
-A repository license has not yet been selected.
+Released under the [MIT License](LICENSE).

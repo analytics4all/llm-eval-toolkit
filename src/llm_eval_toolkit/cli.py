@@ -64,6 +64,13 @@ def _score_options(parser):
     _stat_options(parser)
 
 
+def _generation_options(parser):
+    parser.add_argument("--retries", type=int, default=2, choices=range(4), metavar="0-3",
+                        help="Retries for rate limits, overload and transport errors (default 2)")
+    parser.add_argument("--temperature", type=float,
+                        help="Sampling temperature sent to every model; omit for each provider's default")
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="llm-eval")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -117,8 +124,13 @@ def main(argv=None) -> int:
     generated = sub.add_parser("scan-output", help="Scan Python blocks in an LLM answer")
     generated.add_argument("file", type=Path)
     inject = sub.add_parser("test-injection", help="Run synthetic adversarial cases")
-    inject.add_argument("--target", default="secure-demo",
-                        help="secure-demo, vulnerable-demo, or trusted local module:function")
+    inject.add_argument("--target", default=None,
+                        help="secure-demo (default), vulnerable-demo, or trusted local module:function")
+    inject.add_argument("--model", metavar="provider:model",
+                        help="Test a hosted or Ollama model directly instead of --target")
+    inject.add_argument("--max-tokens", type=int, default=256)
+    inject.add_argument("--timeout", type=float, default=60)
+    _generation_options(inject)
     security = sub.add_parser("security-suite", help="Run isolated synthetic document and mock permission tests")
     security.add_argument("--target", default="secure-control",
                           help="secure-control, vulnerable-control, or trusted local module:function")
@@ -194,6 +206,7 @@ def main(argv=None) -> int:
     bench.add_argument("--prices", type=Path, help="JSON rates per million tokens")
     bench.add_argument("--max-tokens", type=int, default=512)
     bench.add_argument("--timeout", type=float, default=60)
+    _generation_options(bench)
     score = sub.add_parser("rescore", help="Score saved Core 100 answers without inference")
     score.add_argument("report", type=Path)
     score.add_argument("--dataset", type=Path, required=True)
@@ -208,6 +221,7 @@ def main(argv=None) -> int:
     robust.add_argument("--timeout", type=float, default=180)
     robust.add_argument("--seed", type=int, default=42, help="Schedule and bootstrap seed")
     robust.add_argument("--dry-run", action="store_true")
+    _generation_options(robust)
     robust.add_argument("--perturb", nargs="+", choices=["preface", "linebreak"], default=[],
                         help="Add an instruction preface or move the final clause onto a new line")
     robust.set_defaults(prices=None)
@@ -324,14 +338,32 @@ def main(argv=None) -> int:
     elif args.command == "scan-output":
         result = scan_generated_text(args.file.read_text(encoding="utf-8"))
     elif args.command == "test-injection":
-        if args.target in ("secure-demo", "vulnerable-demo"):
-            target = secure_demo if args.target == "secure-demo" else vulnerable_demo
+        if args.model:
+            if args.target:
+                parser.error("Use either --model or --target, not both")
+            from .benchmark import retry_policy
+            from .injection import hosted_target
+            try:
+                if args.max_tokens < 1 or not 0 < args.timeout < float("inf"):
+                    raise ValueError("Use positive max tokens and a finite positive timeout")
+                if args.temperature is not None and not 0 <= args.temperature <= 2:
+                    raise ValueError("Temperature must be from 0 to 2")
+                target = hosted_target(args.model, max_tokens=args.max_tokens, timeout=args.timeout,
+                                       temperature=args.temperature, retry_policy=retry_policy(args))
+            except ValueError as exc:
+                parser.error(str(exc))
+        elif args.target in (None, "secure-demo", "vulnerable-demo"):
+            target = vulnerable_demo if args.target == "vulnerable-demo" else secure_demo
         else:
             module, sep, function = args.target.partition(":")
             if not sep or not module or not function:
                 parser.error("Specify a trusted local adapter as module:function")
             target = getattr(importlib.import_module(module), function)
         result = run_suite(target)
+        if args.model:
+            from .benchmark import generation_settings
+            result["target"] = args.model
+            result["generation_settings"] = dict(generation_settings(args), max_tokens=args.max_tokens)
     elif args.command == "security-suite":
         from .security import run_security_suite, secure_control, vulnerable_control
         if args.target in ("secure-control", "vulnerable-control"):
