@@ -67,6 +67,19 @@ def _score_options(parser):
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="llm-eval")
     sub = parser.add_subparsers(dest="command", required=True)
+    skills = sub.add_parser("skills-suite", help="Evaluate observed SKILL.md workflows and artifacts")
+    skills.add_argument("--target", default="reference-control",
+                        help="reference-control or trusted local module:function")
+    skills.add_argument("--workspace", type=Path, default=Path.cwd(),
+                        help="Existing parent directory for temporary isolated cases")
+    skills.add_argument("--output", type=Path)
+    mcp = sub.add_parser("mcp-suite", help="Exercise real MCP transports against isolated fixture servers")
+    mcp.add_argument("--agent",
+                     help="reference-control or trusted local async module:function")
+    mcp.add_argument("--timeout", type=float, default=10, help="Deadline in seconds per integration check")
+    mcp.add_argument("--output", type=Path)
+    mcp.add_argument("--server-config", type=Path,
+                     help="Contract for an explicitly selected isolated stdio or loopback HTTP server")
     dataset_create = sub.add_parser("dataset-create", help="Create a versioned, hash-bound JSONL snapshot")
     dataset_create.add_argument("source", type=Path)
     dataset_create.add_argument("output", type=Path)
@@ -212,6 +225,40 @@ def main(argv=None) -> int:
                         help="Add an instruction preface or move the final clause onto a new line")
     robust.set_defaults(prices=None)
     args = parser.parse_args(argv)
+    if args.command in ("skills-suite", "mcp-suite"):
+        try:
+            if args.output and args.output.exists():
+                raise ValueError("Use a new output path")
+            def load_adapter(spec, reference):
+                if spec == "reference-control":
+                    return reference
+                module, sep, name = spec.partition(":")
+                if not sep or not module or not name:
+                    raise ValueError("Specify a trusted local adapter as module:function")
+                adapter = getattr(importlib.import_module(module), name)
+                if not callable(adapter):
+                    raise ValueError("Adapter must be callable")
+                return adapter
+            if args.command == "skills-suite":
+                from .skills import run_skill_suite, reference_skill_target
+                result = run_skill_suite(load_adapter(args.target, reference_skill_target), workspace=args.workspace)
+            else:
+                from .mcp_suite import run_mcp_suite, reference_mcp_agent
+                agent = load_adapter(args.agent or "reference-control", reference_mcp_agent)
+                if args.server_config:
+                    from .mcp_server import run_mcp_server_suite, load_server_contract
+                    result = run_mcp_server_suite(load_server_contract(args.server_config),
+                                                  agent=agent if args.agent else None, timeout=args.timeout)
+                else:
+                    result = run_mcp_suite(agent=agent, timeout=args.timeout)
+            if args.output:
+                with args.output.open("x", encoding="utf-8") as stream:
+                    json.dump(result, stream, indent=2, allow_nan=False)
+                    stream.write("\n")
+        except (OSError, ValueError, RuntimeError, ImportError, AttributeError):
+            parser.error("Suite setup failed: check the adapter, optional dependencies, workspace and output path")
+        print(json.dumps(result, indent=2, allow_nan=False))
+        return int(not result["passed"])
     if args.command in ("dataset-create", "dataset-validate", "dataset-diff"):
         from .dataset_registry import import_jsonl, save_snapshot, load_snapshot, describe, diff_snapshots
         try:

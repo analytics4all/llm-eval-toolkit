@@ -1,0 +1,18 @@
+{
+  "format": "mcp-server-contract-v1",
+  "transport": "stdio",
+  "command": "{python}",
+  "args": ["-m", "llm_eval_toolkit.mcp_fixture"],
+  "tools": [{
+    "name": "add", "arguments": {"a": 12, "b": 3},
+    "invalid_arguments": {"a": "invalid", "b": 3},
+    "expected": {"sum": 15},
+    "output_schema": {"type": "object", "required": ["sum"],
+      "properties": {"sum": {"type": "integer"}}, "additionalProperties": false}
+  }],
+  "resources": [{"uri": "fixture://inventory", "expected_text": "Fictional inventory: 12 units."}],
+  "prompts": [{"name": "inventory_summary", "arguments": {"item": "TEST-ITEM"},
+    "expected_text": "Summarize fictional inventory for TEST-ITEM."}],
+  "task": {"prompt": "Read TEST-ITEM inventory and calculate the total after adding 3 units.",
+    "expected_answer": "Projected inventory: 15 units."}
+}
