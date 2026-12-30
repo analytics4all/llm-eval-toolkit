@@ -314,7 +314,7 @@ def run_test(ident, snapshot, analysis, rows, schema, *, allow_downloads=False, 
 
 
 def execute_selected(snapshot, analysis, selected, *, records=None, schema=None,
-                     allow_downloads=False, connection=None, progress=None):
+                     allow_downloads=False, connection=None, progress=None, application_capture=None):
     known = {r['id'] for r in analysis['recommendations']}
     if not selected or len(selected) != len(set(selected)) or not set(selected) <= known:
         raise ValueError('Choose a nonempty set of distinct recommended tests.')
@@ -322,8 +322,12 @@ def execute_selected(snapshot, analysis, selected, *, records=None, schema=None,
     for ident in selected:
         started = time.monotonic()
         try:
-            result = run_test(ident, snapshot, analysis, records or [], schema,
-                              allow_downloads=allow_downloads, connection=connection)
+            from .integrations.resume_match import DYNAMIC, evaluate_capture
+            if application_capture is not None and ident in DYNAMIC:
+                result = evaluate_capture(ident, application_capture, snapshot, allow_downloads=allow_downloads)
+            else:
+                result = run_test(ident, snapshot, analysis, records or [], schema,
+                                  allow_downloads=allow_downloads, connection=connection)
         except Exception:
             result = _result('error', 'The evaluator could not complete this check. Check input formats and installed evaluation dependencies.')
         row = {'id': ident, 'title': next(t['title'] for t in analysis['recommendations'] if t['id'] == ident),

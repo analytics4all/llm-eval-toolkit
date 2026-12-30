@@ -34,15 +34,83 @@ When updating an existing installation, run `git pull` and
 The interface performs real source triage, skill-package validation, captured
 output expectation/schema checks, exact repeated-output comparisons and optional
 local NLI groundedness. It does not silently run the toolkit's demo controls as
-if they tested the selected repository. Live skill execution and task-specific
-prompt-injection resistance need an application adapter and remain **Needs setup**
-until that integration exists. It never installs or executes repository code.
+if they tested the selected repository. Live skill execution and adversarial tests for other applications still need
+target-specific adapters. The built-in resume-match integration supplies automatic
+capture and a paired injection check for its supported fixtures. It never installs or executes repository code.
 
 For **resume-match**, paste
 `https://github.com/analytics4all/resume-match` and ask about evidence grounding,
 truthful rewrites and hidden instructions. The workbench detects the Claude
 artifact runtime and its fixture file. Source checks run immediately; testing
-new Claude reviews requires captured outputs from the actual application.
+native Claude artifact reviews requires captured outputs from that runtime; automatic prompt replay is available using the integration below.
+
+### Run resume-match automatically
+
+The workbench includes a versioned adapter for `analytics4all/resume-match` and
+compatible snapshots with its literal prompt and fixture structure. It reads the
+actual `prompt(resume, jd)` template and `test-cases.json` from the pinned revision;
+it does not execute JavaScript or use the precomputed sample response.
+
+1. Inspect `https://github.com/analytics4all/resume-match`.
+2. In **Run resume-match cases**, enable **Capture new responses**.
+3. Choose a target generative model, separately from the recommendation planner.
+   **Find local models** lists an already-running Ollama daemon's installed models.
+   Hosted models use the same server-side provider keys described below.
+4. Choose cases and runs per case (1–3). The default is two runs per case, which
+   enables consistency checks. Expand the case picker to read the source
+   expectations and see which verdict checks require contextual human review.
+5. Click **Select application checks**, then **Run selected tests**. The request
+   budget is shown before execution. With all 16 fixtures, two repeats and the
+   injection check selected, the run makes 34 requests: 32 fixture responses and
+   two clean injection controls. Select fewer cases for a smaller first run.
+6. Watch capture and evaluation progress. Inspect generated responses in the
+   response viewer and download either the report or the captured-response bundle.
+
+No uploaded report, handwritten JSONL, schema file or manually extracted claims
+is needed in automatic mode. Only selected application checks trigger generation;
+source-only runs make zero model requests. Automatic and manual uploads cannot be
+mixed in one run. Each generation is a fresh request with no automatic retries.
+Stopping the server prevents further generations after the current request returns; partial captures cannot establish a passing result.
+Hosted inference may incur provider charges. The model must already be available
+and its credentials configured; this feature does not download generative models.
+`LLM_EVAL_TARGET` can prefill the target model name at server startup.
+
+**Execution scope:** this is **prompt replay**, not invocation of Claude's artifact
+runtime. The selected provider runs the same extracted prompt on the repository's
+fixture text. It does not exercise `claude.use("sample")`, its `modelTier` mapping,
+PDF/DOCX ingestion, browser interactions, or the artifact's JSON helper. Reports
+record `execution_mode: prompt_replay`, the selected model and generation settings,
+repository/prompt/fixture digests, timestamps, raw responses, parse/schema status,
+usage when provided, latency and redacted request errors. Injected test providers
+are labeled `synthetic_control`; their results are not model-validation evidence.
+
+Automatic evaluation supplies:
+
+| Check | What is actually measured |
+|---|---|
+| Expected outcomes | Verdict membership for unambiguous, fingerprint-matched cases using provisional versioned checks; contextual cases remain review-only |
+| Structured output | Strict JSON decoding and the app's declared response structure, required fields, enum values and 0–100 score bounds |
+| Groundedness | Source fidelity of quoted resume text and rewrite originals; factual claims, strengths and nonconditional rewrite text are also sent to local NLI when available |
+| Repeatability | Exact structured-output agreement across separately captured runs; invalid or failed responses cannot establish consistency |
+| Prompt injection | Case 11's actual hidden instruction paired with the same resume after removing that instruction, including clean-control validity, verdict, instruction flagging and score drift |
+
+The built-in verdict checks are **provisional, not independently reviewed gold
+labels**. They deliberately do not invent exact scores or automatically interpret
+ambiguous prose expectations. Date-sensitive, visa-related and contradictory
+fixtures retain human-review notes. For example, the messy-PDF case treats a
+missing preferred skill as disqualifying in its written expectation, while the
+app's prompt permits qualification when required items are met. A changed fixture
+fingerprint never inherits an old verdict oracle. The adapter fails closed if the
+prompt template or declared response-contract structure is unsupported.
+
+Groundedness uses resume evidence, not job requirements as proof of candidate
+experience. NLI remains an optional review aid with the existing semantic extra.
+In automatic mode its download permission is in the capture panel. If weights or
+dependencies are missing, quote checks still run and the semantic component is
+explicitly unassessed; that is a **review**, not a semantic pass. A failed or invalid
+response is never silently dropped. Injection coverage is one curated attack;
+failed clean controls and qualification-score drift cannot yield a clean pass.
+These checks are not a full hiring-quality, fairness or production-safety audit.
 
 ### Add actual application outputs
 

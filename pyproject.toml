@@ -25,3 +25,4 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "llm_eval_toolkit.workbench" = ["static/*.html", "static/*.css", "static/*.js"]
+"llm_eval_toolkit.workbench.integrations" = ["*.json"]

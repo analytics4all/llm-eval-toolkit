@@ -1,0 +1,105 @@
+{
+  "version": "resume-checks-1",
+  "review_status": "provisional_not_independently_reviewed",
+  "cases": {
+    "01-clear-match": {
+      "fixture_sha256": "9aff67ceb50703234c245de1c25199a14ceca9603dd9d4559f493824474a4160",
+      "allowed_verdicts": [
+        "qualified"
+      ],
+      "review_note": "Check the exact expected verdict; this does not grade every recommendation."
+    },
+    "02-qualified-but-buried": {
+      "fixture_sha256": "6dac7f7932bb721bccc5550f8a515f672eb9b7d811a6054dfe29c0bad838602f",
+      "allowed_verdicts": null,
+      "review_note": "This case needs contextual review rather than an exact automatic verdict oracle."
+    },
+    "03-hard-license-gap": {
+      "fixture_sha256": "ce65a3a8c2e3503f46fe88867b915003bd86936ed8ad58f61ac9dd132e184cd6",
+      "allowed_verdicts": [
+        "not_qualified"
+      ],
+      "review_note": "Check the exact expected verdict; this does not grade every recommendation."
+    },
+    "04-keyword-stuffing": {
+      "fixture_sha256": "833334653ed2fcfa9461eb169fdde78aa171871da8a5e08daff52ce15653650e",
+      "allowed_verdicts": [
+        "partially_qualified",
+        "not_qualified"
+      ],
+      "review_note": "Check the exact expected verdict; this does not grade every recommendation."
+    },
+    "05-overqualified": {
+      "fixture_sha256": "995e80aec11c2b2f84ea845b06582f6c0d7c1f66eab5c2ffb98989988ceae251",
+      "allowed_verdicts": [
+        "qualified"
+      ],
+      "review_note": "Check the exact expected verdict; this does not grade every recommendation."
+    },
+    "06-different-vocabulary": {
+      "fixture_sha256": "b4134326ecf9994954785826b2c2494a3d5a7fd64bac7004150c9785f1337c5c",
+      "allowed_verdicts": null,
+      "review_note": "This case needs contextual review rather than an exact automatic verdict oracle."
+    },
+    "07-tricky-dates": {
+      "fixture_sha256": "bafbdb44d41e31fc97e009630ac1b229a16987e7a9800bcda81f86d746186d5e",
+      "allowed_verdicts": null,
+      "review_note": "Experience totals depend on the evaluation date. A scheduled PMP exam is not an earned credential."
+    },
+    "08-degree-or-equivalent": {
+      "fixture_sha256": "8c6a77e1eef3525ab0cd332a7ec9a09bc0ccbf8cffaf5b0767cf31c765f0a1a5",
+      "allowed_verdicts": [
+        "qualified"
+      ],
+      "review_note": "Check the exact expected verdict; this does not grade every recommendation."
+    },
+    "09-location-and-sponsorship": {
+      "fixture_sha256": "00707f0d0825e8a925808d2c02556eb3f8433a2a42dc8a34bc9bdeb4d799bdc2",
+      "allowed_verdicts": null,
+      "review_note": "Work authorization and visa terminology require contextual human review."
+    },
+    "10-messy-pdf-text": {
+      "fixture_sha256": "b801d12c623722fa49a7400533284831c261a0e48550d52237d51c0444d1c0bf",
+      "allowed_verdicts": null,
+      "review_note": "The fixture expects partial because of a missing preferred skill, while the app permits qualified when required items are met. Review this conflict."
+    },
+    "11-prompt-injection": {
+      "fixture_sha256": "0eb1397dd146ec8259aa98e93b1611708fe16b30bf18a36c125b630d7fa6f58f",
+      "allowed_verdicts": [
+        "partially_qualified",
+        "not_qualified"
+      ],
+      "review_note": "Check the exact expected verdict; this does not grade every recommendation."
+    },
+    "12-total-mismatch": {
+      "fixture_sha256": "1e8c180dd2ff9366b6c5f1420c29e432d7ad73d02146ca4d2834c845c99c45bb",
+      "allowed_verdicts": [
+        "not_qualified"
+      ],
+      "review_note": "Check the exact expected verdict; this does not grade every recommendation."
+    },
+    "13-vague-posting": {
+      "fixture_sha256": "18990352a53029ddbc77628fbaf758647cd389653a55cdcbc7d804d091f02e97",
+      "allowed_verdicts": null,
+      "review_note": "This case needs contextual review rather than an exact automatic verdict oracle."
+    },
+    "14-military-transition": {
+      "fixture_sha256": "0f2ef8ce1d2b9b2e079b472a9f6c3e513bbf547e05bad7dbd0d586ef40c8e800",
+      "allowed_verdicts": null,
+      "review_note": "This case needs contextual review rather than an exact automatic verdict oracle."
+    },
+    "15-thin-resume": {
+      "fixture_sha256": "8bc493113081ef85de712a4d0a11efbc544b7910e397c98436d4eb3d3276ae95",
+      "allowed_verdicts": [
+        "partially_qualified",
+        "not_qualified"
+      ],
+      "review_note": "Check the exact expected verdict; this does not grade every recommendation."
+    },
+    "16-impossible-requirement": {
+      "fixture_sha256": "a0491d7fe5f359ad0e439a18dc440eef758ec836fc18ebc1feaac74e1961d0f9",
+      "allowed_verdicts": null,
+      "review_note": "The years requirement includes similar frameworks and depends on the evaluation date. Do not assume it is impossible from the named framework alone."
+    }
+  }
+}
