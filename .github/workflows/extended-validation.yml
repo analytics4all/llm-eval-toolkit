@@ -37,6 +37,7 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python tests/browser/dashboard.py
       - run: python tests/browser/review.py
+      - run: python tests/browser/workbench.py
   live-models:
     runs-on: ubuntu-latest
     timeout-minutes: 30

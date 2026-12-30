@@ -74,6 +74,12 @@ def _generation_options(parser):
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="llm-eval")
     sub = parser.add_subparsers(dest="command", required=True)
+    web = sub.add_parser("web", help="Open the repository evaluation workbench in a web browser")
+    web.add_argument("--host", default="127.0.0.1")
+    web.add_argument("--port", type=int, default=8765)
+    web.add_argument("--data-dir", type=Path, default=Path("reports/workbench"))
+    web.add_argument("--allowed-host", action="append", default=[], help="Additional exact preview hostname")
+    web.add_argument("--connections", type=Path, help="Trusted repository-to-MCP-contract mapping")
     skills = sub.add_parser("skills-suite", help="Evaluate observed SKILL.md workflows and artifacts")
     skills.add_argument("--target", default="reference-control",
                         help="reference-control or trusted local module:function")
@@ -239,6 +245,16 @@ def main(argv=None) -> int:
                         help="Add an instruction preface or move the final clause onto a new line")
     robust.set_defaults(prices=None)
     args = parser.parse_args(argv)
+    if args.command == "web":
+        from .workbench.server import serve
+        if not 1 <= args.port <= 65535:
+            parser.error("Use a port from 1 to 65535")
+        try:
+            serve(args.host, args.port, data_dir=args.data_dir, allowed_hosts=args.allowed_host,
+                  connections=args.connections)
+        except (OSError, ValueError):
+            parser.error("Could not start the workbench. Check the port, output folder and connections file.")
+        return 0
     if args.command in ("skills-suite", "mcp-suite"):
         try:
             if args.output and args.output.exists():
