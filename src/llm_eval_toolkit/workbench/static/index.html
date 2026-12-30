@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>LLM Eval · Repository workbench</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to workspace</a>
+<aside class="sidebar">
+  <a class="brand" href="/" aria-label="LLM Eval home"><span class="brand-mark">e<span>✓</span></span><span>LLM Eval<small>EVALUATION WORKBENCH</small></span></a>
+  <div class="nav-caption">WORKSPACE</div>
+  <nav aria-label="Main navigation">
+    <button class="nav-item active" id="nav-workbench"><span>▦</span> Repository workbench</button>
+    <button class="nav-item" id="nav-history"><span>◷</span> Evaluation history <b id="history-count">0</b></button>
+  </nav>
+  <div class="sidebar-guide"><span class="guide-symbol">↗</span><strong>From source to a test plan.</strong><p>Inspect the project. Understand the evidence. Run the checks that matter.</p><button id="guide-open">How it works <span>→</span></button></div>
+  <div class="sidebar-bottom"><span class="online-dot"></span> Local workspace <span class="version">v0.3</span></div>
+</aside>
+<div class="shell">
+  <header class="topbar"><div><span class="breadcrumb">Workspace</span><span class="slash">/</span><span id="page-label">Repository workbench</span></div><div class="topbar-actions"><span class="private-pill"><span>●</span> Your local session</span><button id="guide-quick" class="guide-quick">Guide <span>?</span></button></div></header>
+  <main id="main">
+    <section id="workspace-view">
+      <div class="page-heading"><div><div class="eyebrow">REPOSITORY WORKBENCH</div><h1>A clear path to better evaluations.</h1><p>Bring a repository. Find the right tests. Choose what runs.</p></div><div class="heading-decoration" aria-hidden="true"><span>⌘</span><i>→</i><span>✓</span></div></div>
+      <ol class="stepper" aria-label="Evaluation progress"><li class="current" id="step-1"><b>1</b><span>Inspect repository</span></li><li id="step-2"><b>2</b><span>Choose tests</span></li><li id="step-3"><b>3</b><span>Review results</span></li></ol>
+      <section class="panel input-panel" aria-labelledby="inspect-heading">
+        <div class="panel-heading"><div><h2 id="inspect-heading">What would you like to evaluate?</h2><p>We’ll read the project and recommend a focused test plan.</p></div><span class="section-number">01 / DISCOVER</span></div>
+        <div class="input-tabs" role="tablist" aria-label="Project input"><button id="tab-repo" class="selected" role="tab" aria-selected="true">Repository URL</button><button id="tab-description" role="tab" aria-selected="false">Describe a project</button></div>
+        <form id="inspect-form">
+          <div id="repo-field"><label for="repo-url">GitHub repository</label><div class="url-input"><span aria-hidden="true">⌘</span><input id="repo-url" name="repo" type="text" autocomplete="url" placeholder="https://github.com/your-team/your-project"><span class="input-label">PUBLIC REPO</span></div></div>
+          <div class="focus-field"><label for="focus">What should we look for? <span id="focus-optional">Optional</span></label><textarea id="focus" name="focus" rows="2" placeholder="For example: check whether resume recommendations stay grounded in the original resume, and whether embedded instructions can change the score."></textarea></div>
+          <details class="planner-options"><summary>Recommendation settings <span>Evidence scan or LLM-assisted planning</span></summary><div class="planner-body"><label class="check-row"><input id="use-llm" type="checkbox"><span>Use an LLM to refine the test plan</span></label><label for="planner-model">Provider and model</label><input id="planner-model" type="text" placeholder="ollama:qwen2.5:7b" disabled><p class="field-note">Supports Ollama, OpenAI, Anthropic and Gemini. Hosted providers use credentials configured on the server. Enabling this sends sampled repository excerpts and your instructions to the selected provider; it does not run tests.</p><p class="field-note" id="provider-note"></p></div></details>
+          <div class="form-footer"><button id="try-resume" type="button" class="text-button">Try your resume-match repository <span>↗</span></button><button class="primary" id="inspect-button" type="submit" disabled>Inspect project <span>→</span></button></div>
+        </form>
+      </section>
+      <div class="notice error-notice" id="error" role="alert" hidden></div>
+      <div class="loading-state" id="inspect-loading" role="status" hidden><span class="spinner"></span><div><strong>Reading the project</strong><p>Pinning the revision, inspecting files and preparing your recommendations…</p></div></div>
+      <section id="analysis-section" hidden>
+        <div class="analysis-heading"><div><span class="eyebrow">PROJECT DISCOVERED</span><h2 id="repo-name"></h2></div><div id="type-pills" class="type-pills"></div></div>
+        <div class="discovery-grid"><div class="discovery-stat"><span>Files inspected</span><strong id="files-stat">—</strong><small id="files-note"></small></div><div class="discovery-stat"><span>Skill packages</span><strong id="skills-stat">—</strong><small>SKILL.md instruction files</small></div><div class="discovery-stat"><span>Fixture files</span><strong id="fixtures-stat">—</strong><small>JSON / JSONL test data</small></div><div class="discovery-stat"><span>Source revision</span><strong id="revision-stat" class="mono">—</strong><small>Checks stay tied to this revision</small></div></div>
+        <div class="insight"><span class="insight-icon">✧</span><div><strong id="planner-title">Why these tests?</strong><p id="planner-summary"></p><ul id="runtime-notes"></ul></div></div>
+        <section class="panel artifacts-panel"><details><summary><span><strong>Add captured outputs</strong><small>Unlock outcome, JSON schema and evidence checks using actual application results.</small></span><span class="optional-tag">OPTIONAL</span></summary><div class="artifact-body"><p>Use a JSON array or JSONL records with <code>id</code> and <code>candidate</code>. Add <code>expected</code> or <code>reference</code> for outcomes, <code>source</code> for groundedness, or <code>group_id</code> for repeated runs.</p><div class="upload-grid"><label class="upload-box" for="records-file"><span class="upload-icon">↑</span><strong>Captured application outputs</strong><span id="records-label">Choose a .json or .jsonl file</span><input id="records-file" type="file" accept=".json,.jsonl,application/json"></label><label class="upload-box" for="schema-file"><span class="upload-icon">{ }</span><strong>Expected JSON Schema</strong><span id="schema-label">Choose a schema .json file</span><input id="schema-file" type="file" accept=".json,application/json"></label></div><div class="artifact-actions"><label class="check-row"><input type="checkbox" id="allow-downloads"><span>Allow local evaluation-model downloads for groundedness</span></label><button class="text-button" id="clear-uploads">Clear files</button></div><p class="field-note">Use factual claims as text for groundedness. Recommendations and hypothetical rewrites need a separate review rubric.</p><button class="text-button" id="download-template">Download an output-record template ↓</button></div></details></section>
+        <div class="test-heading"><div><div class="eyebrow">YOUR TEST PLAN</div><h2>Recommended evaluations <span id="test-count"></span></h2><p>Each recommendation is tied to what the project contains.</p></div><button class="secondary" id="select-ready">Select ready tests</button></div>
+        <div class="filters" role="group" aria-label="Filter tests"><button class="active" data-filter="all">All tests</button><button data-filter="ready">Ready to run</button><button data-filter="setup">Needs setup</button></div>
+        <div id="test-list" class="test-list"></div>
+        <div class="selection-bar"><div><strong id="selection-title">No tests selected</strong><p id="selection-note">Choose the evaluations you want to perform.</p></div><button class="primary" id="run-button" disabled>Run selected tests <span>→</span></button></div>
+      </section>
+      <section id="run-section" hidden><div class="result-heading"><div><div class="eyebrow">EVALUATION RESULTS</div><h2 id="run-title">Running your selected tests</h2><p id="run-subtitle"></p></div><div class="result-actions"><button class="secondary" id="back-plan">Back to test plan</button><button class="primary" id="download-report" disabled>Download report ↓</button></div></div><progress id="run-progress" value="0" max="1" aria-label="Test completion"></progress><div id="result-metrics" class="result-metrics"></div><div id="run-results"></div><div class="notice" id="run-note">Source checks are scoped to inspected files. Tests requiring application evidence remain visible as needing setup.</div></section>
+      <section id="empty-state" class="empty-state"><div class="empty-icon">⌘<span>✓</span></div><h3>Your next evaluation starts here.</h3><p>Apps, agent skills, MCP servers—or a combination.<br>We’ll help you choose tests based on the evidence.</p><div class="empty-tags"><span>Applications</span><span>Agent skills</span><span>MCP servers</span></div></section>
+    </section>
+    <section id="history-view" hidden><div class="page-heading"><div><div class="eyebrow">EVALUATION HISTORY</div><h1>Your previous evaluations.</h1><p>Revisit the checks, evidence and results from this local workspace.</p></div><button class="secondary" id="history-refresh">Refresh</button></div><div id="history-list"></div></section>
+    <footer class="workspace-footer"><span>LLM Eval Toolkit</span><span>Evidence first. Every result has a scope.</span></footer>
+  </main>
+</div>
+<dialog id="guide"><div class="dialog-top"><span class="eyebrow">QUICK GUIDE</span><button id="guide-close" aria-label="Close guide">×</button></div><h2>One workspace. Three steps.</h2><ol><li><strong>Inspect.</strong> Paste a public GitHub URL or describe a project. File inspection identifies apps, skill packages and MCP integrations. LLM planning is optional.</li><li><strong>Choose.</strong> Review why each test matters. Select the checks to run. Add captured outputs for outcome or evidence checks.</li><li><strong>Review.</strong> Inspect individual results and download JSON. “Needs setup” means no behavioral result was measured.</li></ol><p>Repository reading does not install dependencies or execute downloaded code. MCP execution requires a trusted, repository-specific connection configured by the workspace owner.</p></dialog>
+</body>
+</html>

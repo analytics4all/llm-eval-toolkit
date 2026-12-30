@@ -4,6 +4,126 @@ A model-agnostic Python toolkit for evaluating LLM applications: output quality,
 reliability, and cybersecurity. JSON Schema validation uses the jsonschema
 package; local transformer models are available through an optional extra.
 
+## Web workbench
+
+Start the browser interface from your installed checkout:
+
+```bash
+llm-eval web
+```
+
+Open **http://localhost:8765** in your browser and leave the terminal running.
+On Windows with WSL, open that address in your Windows browser. No web-framework
+extra, ML model download or provider key is needed to open the interface.
+When updating an existing installation, run `git pull` and
+`python -m pip install -e .` first. Use your activated virtual environment.
+
+1. **Inspect a project.** Paste a public GitHub repository root URL, optionally
+   describe the behavior to focus on, or switch to **Describe a project**. The
+   workbench reads the default branch at a pinned commit and can identify apps,
+   real `SKILL.md` packages and MCP integrations together. Description-only plans
+   are provisional and cannot establish source findings.
+2. **Review recommendations.** Cards explain why each test matters and link to
+   observed files and line numbers. Focus instructions prioritize relevant tests.
+   Ready checks are distinct from checks that need outputs, an evaluator model,
+   or a connection to the real target. Only the checks you select execute.
+3. **Run and inspect.** View progress and per-check results, download a JSON
+   report, and reopen previous evaluations in **Evaluation history**. The server
+   saves reports under `reports/workbench`; keep confidential reports private.
+
+The interface performs real source triage, skill-package validation, captured
+output expectation/schema checks, exact repeated-output comparisons and optional
+local NLI groundedness. It does not silently run the toolkit's demo controls as
+if they tested the selected repository. Live skill execution and task-specific
+prompt-injection resistance need an application adapter and remain **Needs setup**
+until that integration exists. It never installs or executes repository code.
+
+For **resume-match**, paste
+`https://github.com/analytics4all/resume-match` and ask about evidence grounding,
+truthful rewrites and hidden instructions. The workbench detects the Claude
+artifact runtime and its fixture file. Source checks run immediately; testing
+new Claude reviews requires captured outputs from the actual application.
+
+### Add actual application outputs
+
+Expand **Add captured outputs** and choose a JSON array or JSONL file. Each record
+requires a unique `id` and a `candidate` containing generated text or JSON. Add:
+
+- `expected`: a nonempty object of structured expected fields, compared recursively as a subset of a
+  JSON candidate; or `reference`: an exact expected value. These must be reviewed
+  outcomes, not vague prose instructions interpreted as an automatic answer key.
+- `source`: authoritative evidence as text or a list of passages. For groundedness,
+  `candidate` must contain factual claims as text or a list of text claims, rather
+  than the whole response object, recommendations or conditional rewrites.
+- `group_id`: the same case identifier on at least two independently captured runs
+  to measure exact repeated-output consistency. Consistency is not correctness.
+
+Upload an optional **Expected JSON Schema** file for response validation. External
+schema references are disabled. The UI can download an output-record template;
+replace its placeholders with real observations and reviewed expectations.
+
+Groundedness requires the `semantic` extra and compatible Python/model versions
+as described below. By default only cached model weights are used. Selecting
+**Allow local evaluation-model downloads** permits downloads for that run. A
+missing dependency or model is reported as setup needed, not as a passing score.
+
+### LLM-assisted recommendations
+
+Expand **Recommendation settings**, enable **Use an LLM**, and enter an existing
+`provider:model`, such as `ollama:YOUR_INSTALLED_MODEL`. Ollama runs at the local
+endpoint already used by the toolkit. Hosted options are `openai:MODEL`,
+`anthropic:MODEL` and `gemini:MODEL`; set `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` or
+`GEMINI_API_KEY` in the server's environment before starting it. Keys are never
+sent to the browser. `LLM_EVAL_PLANNER` can prefill the model field.
+
+Enabling this sends your focus instructions and bounded, sampled repository
+excerpts to that provider and may incur provider charges. File discovery works
+without an LLM. Model responses can rank known tests and explain them, but cannot
+create executable commands or alter the file evidence and execution requirements.
+If the model request or its response validation fails, the UI explicitly reports
+that it is showing evidence-based recommendations instead. No LLM success is
+claimed for that fallback.
+
+### Connect an isolated MCP server
+
+A workspace owner can register reviewed local MCP contracts at startup. Example
+`connections.json` (use an actual matching repository and trusted local contract):
+
+```json
+{
+  "your-team/your-server": {"mcp_contract": "your-server-contract.json"}
+}
+```
+
+```bash
+llm-eval web --connections connections.json
+```
+
+Paths are relative to the connections file. Only the matching repository receives
+a ready protocol-test card. The contract format is described in the MCP section
+below. This is an explicit trusted connection: downloaded repository manifests
+and LLM suggestions are never used as executable server commands. Selected-server
+fault checks still remain unassessed unless their server-specific fixture exists.
+
+### Local hosting and scope
+
+`llm-eval web --port 8766 --data-dir reports/my-workbench` changes the port and
+report folder. The server binds to `127.0.0.1` by default. `--host 0.0.0.0` and
+repeatable `--allowed-host EXACT_HOSTNAME` support an authenticated development
+preview. The web service is a single-user local tool, not a public multi-user
+hosting service; put authentication in front of any remote preview.
+
+Public GitHub repositories only are supported in this initial reader. It downloads
+one commit-pinned archive, reads supported text in memory, and never extracts or
+launches it. Inspection is bounded to 160 text files, 256 KiB per file and 2 MiB
+of text, with a 25 MiB compressed archive limit. Skipped files and sampling are
+reported. Browser assets are bundled and do not require external fonts or CDNs.
+
+`workbench-v1` reports distinguish **pass**, **fail**, **review**, **needs_setup**
+and **error**. A static scan without findings is scoped to that scan, not evidence
+of application safety. These reports always have `approved: false` and are not
+accepted by the existing `release-gate` evidence schema.
+
 ## Quick start
 
 Python 3.10+ is required.

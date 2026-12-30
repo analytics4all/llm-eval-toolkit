@@ -20,3 +20,6 @@ llm-eval = "llm_eval_toolkit.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"llm_eval_toolkit.workbench" = ["static/*.html", "static/*.css", "static/*.js"]
