@@ -4,7 +4,7 @@ import random
 from collections import Counter
 from statistics import mean
 
-from .benchmark import measure, validate
+from .benchmark import generation_settings, measure, validate
 from .grading import grade
 from .statistical import bootstrap_mean_ci
 
@@ -71,6 +71,7 @@ def run(args):
     names = conditions(items)
     plan = dict(models=args.models, prompts=len(items), conditions=names, repeats=args.repeats,
                 seed=args.seed, max_tokens=args.max_tokens, timeout=args.timeout,
+                generation_settings=generation_settings(args),
                 requests=len(items)*len(args.models)*len(names)*args.repeats)
     if args.dry_run:
         print(json.dumps(plan, indent=2))

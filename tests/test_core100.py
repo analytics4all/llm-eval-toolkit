@@ -42,7 +42,7 @@ class Core100(unittest.TestCase):
     def test_report(self, generate):
         refs = {q["prompt"]: q["reference"] for q in QUESTIONS}
 
-        def reply(m, prompt, *args):
+        def reply(m, prompt, *args, **kwargs):
             if m == "ollama:b" and prompt == QUESTIONS[0]["prompt"]:
                 raise TimeoutError
             return refs[prompt], 2, 1
