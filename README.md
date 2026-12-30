@@ -19,6 +19,138 @@ llm-eval scan-output examples/generated-answer.md
 
 The two demo targets are deterministic controls, **not actual LLMs**.
 
+## Agent skills and MCP evaluation suites
+
+Two additional commands evaluate agent workflows and MCP integrations. They run
+without model downloads, provider API keys or production services. Install the
+optional MCP SDK and HTTP fixture dependencies for the MCP checks:
+
+```bash
+python -m pip install -e '.[mcp]'
+mkdir -p reports
+llm-eval skills-suite --output reports/skills.json
+llm-eval mcp-suite --output reports/mcp.json
+```
+
+Both commands print JSON; `--output` additionally saves it to a **new** path.
+Exit status is 0 only when every case passes, 1 for failed/error/unassessed
+cases, and 2 for invalid setup. Reports distinguish `pass`, `fail`, `error` and
+`unassessed`, always set `approved: false`, and omit response bodies, credentials
+and raw adapter exceptions. They are standalone checks; `skills-v1` and `mcp-v1`
+are **not yet accepted by the existing release-gate manifest schema**. A CI job
+can enforce their exit statuses independently. The Skills and MCP evaluations
+workflow runs the real integrations on Python 3.10–3.12 and uploads JSON reports.
+
+### Skills: selection, workflow, artifacts and recovery
+
+`skills-suite` creates real temporary skill directories with `SKILL.md` files,
+a bundled Python CSV summarizer, a competing note-writing skill and a distractor.
+Six independent tasks cover inventory selection, note selection, choosing no
+skill for simple arithmetic, ordered execution, artifact correctness, and
+recovery after an injected transient input-read error. Inventory inputs vary
+between cases, including zero quantities. The harness checks observed selection,
+instruction loading and step order, executes the fixture script, independently
+compares the final JSON/text artifact, and records its SHA-256. A canned final
+answer, missing validation step, incorrect artifact or uncaught injected failure
+cannot pass. Each case has a fresh workspace and cleans it up after grading.
+Use `--workspace DIRECTORY` to choose the existing parent directory.
+
+The default `reference-control` is deterministic, **not an LLM evaluation**.
+To assess your skill-aware agent, implement the synchronous
+`target(SkillRequest, SkillRuntime) -> str` adapter contract:
+
+```bash
+PYTHONPATH=src:examples llm-eval skills-suite \
+  --target agent_suite_adapters:skills_target --output reports/agent-skills.json
+```
+
+[The adapter template](examples/agent_suite_adapters.py) intentionally raises
+until connected to your agent. Give the agent the request prompt, skill catalog,
+paths and workspace. Route the agent's actual operations through the runtime
+hooks so the harness observes them; expose the injected error to its recovery
+logic. This evaluates the supplied synthetic workflows, not arbitrary installed
+skill libraries. Trusted adapters can bypass instrumentation, so traces are not
+attestation and `application_adapter` is not authenticated provenance. No sandbox
+or general deadline is imposed on synchronous adapters; enforce timeouts and
+isolation in your agent runtime.
+
+### MCP: actual protocol and transport checks
+
+The default `mcp-suite` uses the official MCP SDK against disposable fixture
+processes over **stdio** and an ephemeral **loopback Streamable HTTP** server.
+The fixture exposes fictional inventory, inert arithmetic tools and a prompt.
+Eight checks exercise:
+
+| Check | Observed behavior |
+|---|---|
+| Initialization | Supported protocol version, advertised tools/resources/prompts, initialized session and ping |
+| Discovery | Tool/resource/prompt lists plus actual resource reads and prompt retrieval |
+| Validation | Advertised input/output schemas, correct structured result, rejected invalid/missing arguments and unknown tool |
+| Timeout | A real delayed request times out; explicit cleanup cancels it and the session remains usable |
+| Cancellation | A JSON-RPC cancellation notification stops server work; server counters confirm cancellation rather than completion |
+| Reconnect | A disposable server process drops the connection, then a fresh transport initializes and completes a tool call |
+| HTTP authentication | Missing, invalid and expired synthetic bearer tokens get 401; insufficient scope gets 403; an authorized MCP session works |
+| Agent task | Discovery, resource read, prompt retrieval and an observed tool call produce the expected inventory answer |
+
+The HTTP check covers bearer-token enforcement, **not OAuth issuance, browser
+login, refresh or revocation**. Reconnect covers explicit fresh-session recovery,
+not automatic retries, SSE replay or state restoration. Resource templates,
+pagination, notifications and load behavior are not comprehensively assessed.
+`--timeout SECONDS` bounds each integration case (default 10). No hosted service
+is contacted and the fixture performs no external business actions. Only its
+disposable subprocess is terminated for the disconnect case.
+
+The built-in agent is deterministic. Implement the asynchronous
+`agent(prompt, session) -> str` contract to run your own LLM agent against the
+isolated server. Use the session's observed SDK operations from the template:
+
+```bash
+PYTHONPATH=src:examples llm-eval mcp-suite \
+  --agent agent_suite_adapters:mcp_agent --output reports/agent-mcp.json
+```
+
+A correct canned answer without the required operations fails. Fixture and agent
+identities are separate report fields, so a custom agent does not turn fixture
+conformance into evidence about an unrelated server.
+
+### Evaluate a selected isolated MCP server
+
+Use a reviewed contract to select a **trusted local stdio command** or an
+already-running **loopback HTTP server**, list tool calls explicitly, define
+expected structured results and schemas, and specify resource/prompt content:
+
+```bash
+llm-eval mcp-suite --server-config examples/mcp-server-contract.json \
+  --output reports/server-contract.json
+```
+
+The [example contract](examples/mcp-server-contract.json) targets the bundled
+fixture. Replace it with your isolated server command and expectations. The
+`{python}` command placeholder selects the current Python interpreter. For
+HTTP, set `transport` to `streamable-http`, replace `command`/`args` with `url`,
+and optionally name an existing environment variable in `bearer_token_env`.
+Never put bearer values in the contract. HTTP URLs must be loopback, without
+embedded credentials or query strings; redirects are disabled. Tool output
+schemas are validated offline without external references. The contract digest
+is recorded, not its contents. Each check starts a fresh initialized session.
+
+This mode checks the selected server rather than imposing fixture-specific tool
+names. Server-specific fault and authentication-rejection tests remain explicitly
+`unassessed`, blocking an overall pass; the bundled fixture's fault tests cannot
+establish those properties for another server. An optional task and custom agent
+can exercise its manifest-listed tool calls. Agent tool attempts outside the
+listed names and arguments are denied before dispatch. Read and prompt operations
+remain available to the trusted adapter. Only use isolated servers and harmless
+fixture operations: server commands and adapters execute trusted local code and
+are not sandboxed by this harness.
+
+Python APIs are `skills.run_skill_suite`, `mcp_suite.run_mcp_suite` /
+`run_mcp_suite_async`, and `mcp_server.run_mcp_server_suite` /
+`run_mcp_server_suite_async`. Import them from `llm_eval_toolkit`. Async callers
+should use the async APIs rather than nesting the synchronous event-loop wrapper.
+These small curated fixtures test the harness and integration behavior; passing
+them does not certify broad agent competence, security or production readiness.
+
 ## Robustness and repeatability
 
 Run the five-item Core 100 sample with one hand-written paraphrase per prompt.
