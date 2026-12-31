@@ -15,6 +15,7 @@ import time
 
 from ...benchmark import generate, check_model_spec
 from ...diagnostics import GenerationError, RetryPolicy
+from ...semantic import split_units
 from ...structured import decode_json, validator
 
 DYNAMIC = frozenset({'outcomes', 'output-schema', 'groundedness', 'repeatability', 'prompt-injection'})
@@ -93,6 +94,50 @@ def clean_resume(resume):
     return cleaned
 
 
+def _contract_example(text):
+    """Check every declared enum at its schema path before validating the example."""
+    expected, checked = {}, set()
+
+    def collect(schema, path=()):
+        if 'enum' in schema:
+            expected[path] = set(schema['enum'])
+        for key, child in schema.get('properties', {}).items():
+            collect(child, (*path, key))
+        if 'items' in schema:
+            collect(schema['items'], (*path, '*'))
+
+    collect(RESPONSE_SCHEMA)
+    literal = r'"(?:\\.|[^"\\])*"'
+
+    def mark_union(match):
+        values = re.findall(literal, match[0])
+        # Match complete strings too, so pipes inside descriptive text stay inert.
+        return (json.dumps({'$enum': [decode_json(v) for v in values]})
+                if len(values) > 1 else match[0])
+
+    marked = re.sub(literal + r'(?:\s*\|\s*' + literal + r')*', mark_union, text)
+
+    def resolve(value, path=()):
+        if isinstance(value, dict):
+            if '$enum' in value:
+                values = value['$enum']
+                if (set(value) != {'$enum'} or not isinstance(values, list) or not values
+                        or not all(isinstance(v, str) for v in values)
+                        or len(values) != len(set(values)) or set(values) != expected.get(path)):
+                    raise ValueError('The declared response enums have changed; this integration needs an update.')
+                checked.add(path)
+                return values[0]
+            return {key: resolve(child, (*path, key)) for key, child in value.items()}
+        if isinstance(value, list):
+            return [resolve(child, (*path, '*')) for child in value]
+        return value
+
+    example = resolve(decode_json(marked))
+    if checked != set(expected) or not validator(RESPONSE_SCHEMA).is_valid(example):
+        raise ValueError('The declared response structure is unsupported by this adapter.')
+    return example
+
+
 def load_application(snapshot):
     if snapshot.description_only or not snapshot.sha:
         raise ValueError('A pinned source repository is required for application capture.')
@@ -121,12 +166,9 @@ def load_application(snapshot):
         return fields
     if not shape or set(re.findall(r'"([A-Za-z]+)"\s*:', shape[1])) != schema_fields(RESPONSE_SCHEMA):
         raise ValueError('The declared response contract has changed; this integration needs an update.')
-    # The app expresses string enums using "a" | "b" in its example. Select
-    # the first literal only to validate the declared JSON example's structure;
-    # this is data parsing, never JavaScript evaluation.
-    example = re.sub(r'("(?:\\.|[^"\\])*")(?:\s*\|\s*"(?:\\.|[^"\\])*")+', r'\1', shape[1])
-    if not validator(RESPONSE_SCHEMA).is_valid(decode_json(example)):
-        raise ValueError('The declared response structure is unsupported by this adapter.')
+    # The app expresses string enums using "a" | "b" in its example. Parse
+    # these as data and verify all alternatives, never execute JavaScript.
+    _contract_example(shape[1])
     cases = decode_json(snapshot.files.get('test-cases.json', ''))
     if not isinstance(cases, list) or not 1 <= len(cases) <= 32:
         raise ValueError('The application needs 1–32 structured test fixtures.')
@@ -353,13 +395,19 @@ def grounding_inputs(bundle):
         quotes.append({'case_id': record['case_id'], 'repeat': record['repeat'], 'quotes_checked': len(matches),
                        'unmatched_quotes': sum(not q['matched'] for q in matches),
                        'overlong_quotes': sum(not q['under_25_words'] for q in matches)})
-        claims = [r['evidence'] for r in value['requirements'] if r['evidence']]
+        claims = [value['headline'], value['summary'], value['readsLikeMatch']['impression']]
+        claims.extend(r['evidence'] for r in value['requirements'] if r['evidence'])
         claims.extend(value['strengths'])
+        for issue in value['readsLikeMatch']['issues']:
+            claims.extend([issue['issue'], issue['why']])
         claims.extend(w['after'] for w in value['rewrites'] if not re.search(
             r'if true|if applicable|if accurate|assuming|provided that|only if|if you|where accurate', w['after'], re.I))
         # Explicitly conditional suggestions are not asserted as observed facts.
+        # Split narrative fields into sentences and preserve every claim. The
+        # NLI evaluator reports its pair limit instead of silently truncating.
+        claims = [unit for claim in claims for unit in split_units(claim)]
         if claims:
-            rows.append({'id': record['id'], 'candidate': claims[:30],
+            rows.append({'id': record['id'], 'candidate': claims,
                          'source': [p for p in resume.split('\n\n') if p.strip()]})
     return rows, quotes
 
@@ -399,8 +447,10 @@ def evaluate_capture(ident, bundle, snapshot, *, allow_downloads=False):
     except Exception:
         semantic = {'status': 'error', 'summary': 'Semantic inference could not complete. Source quote checks are reported separately.', 'details': []}
     failed_quotes = any(q['unmatched_quotes'] or q['overlong_quotes'] for q in quotes)
-    result = {'status': 'fail' if failed_quotes else 'review',
-        'summary': 'Quoted evidence checked against resume text after whitespace normalization. Semantic entailment is reported separately; job requirements are not used as proof of candidate experience.',
+    semantic_error = semantic['status'] == 'error'
+    result = {'status': 'error' if semantic_error else 'fail' if failed_quotes else 'review',
+        'summary': ('Semantic inference could not complete. Source quote checks are reported separately.' if semantic_error else
+                    'Quoted evidence checked against resume text after whitespace normalization. Semantic entailment is reported separately; job requirements are not used as proof of candidate experience.'),
         'details': [{'quote_checks': quotes}, {'semantic_status': semantic['status'], 'semantic_summary': semantic['summary'],
                      'semantic_details': semantic['details']}]}
     if any(not r['schema_valid'] for r in records):

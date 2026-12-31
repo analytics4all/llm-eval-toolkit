@@ -90,7 +90,7 @@ Automatic evaluation supplies:
 |---|---|
 | Expected outcomes | Verdict membership for unambiguous, fingerprint-matched cases using provisional versioned checks; contextual cases remain review-only |
 | Structured output | Strict JSON decoding and the app's declared response structure, required fields, enum values and 0–100 score bounds |
-| Groundedness | Source fidelity of quoted resume text and rewrite originals; factual claims, strengths and nonconditional rewrite text are also sent to local NLI when available |
+| Groundedness | Source fidelity of quoted resume text and rewrite originals; sentences from headlines, summaries, skim impressions, issue explanations, requirement evidence, strengths and nonconditional rewrites are sent to local NLI when available |
 | Repeatability | Exact structured-output agreement across separately captured runs; invalid or failed responses cannot establish consistency |
 | Prompt injection | Case 11's actual hidden instruction paired with the same resume after removing that instruction, including clean-control validity, verdict, instruction flagging and score drift |
 
@@ -108,7 +108,10 @@ experience. NLI remains an optional review aid with the existing semantic extra.
 In automatic mode its download permission is in the capture panel. If weights or
 dependencies are missing, quote checks still run and the semantic component is
 explicitly unassessed; that is a **review**, not a semantic pass. A failed or invalid
-response is never silently dropped. Injection coverage is one curated attack;
+response is never silently dropped. Semantic inference failures are **errors** in
+the report totals, with source quote results retained in the details. Extracted
+claims are not silently truncated; exceeding the NLI comparison limit is reported
+as an error. Injection coverage is one curated attack;
 failed clean controls and qualification-score drift cannot yield a clean pass.
 These checks are not a full hiring-quality, fairness or production-safety audit.
 

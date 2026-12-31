@@ -100,6 +100,40 @@ class ResumeAdapterTests(unittest.TestCase):
         relabeled = {**self.app.cases[0], 'expected': 'A different expected result.'}
         self.assertFalse(oracle(relabeled)['fixture_verified'])
 
+    def test_changed_enum_contracts_are_rejected_before_capture(self):
+        changes = [
+            ('"qualified" | "partially_qualified" | "not_qualified"',
+             '"qualified" | "borderline" | "not_qualified"'),
+            ('"qualified" | "partially_qualified" | "not_qualified"',
+             '"qualified" | "not_qualified"'),
+            ('"qualified" | "partially_qualified" | "not_qualified"', '"qualified"'),
+            ('"required" | "preferred"', '"required" | "optional"'),
+            ('"met" | "partial" | "missing"', '"met" | "partial" | "missing" | "unknown"'),
+            ('"high" | "medium" | "low"', '"high" | "moderate" | "low"'),
+        ]
+        for before, after in changes:
+            with self.subTest(contract=after):
+                source = fixture_snapshot()
+                self.assertIn(before, source.files['index.html'])
+                source.files['index.html'] = source.files['index.html'].replace(before, after)
+                self.assertIsNone(discover_application(source))
+                with self.assertRaises(ValueError):
+                    validate_capture(source, self.options, self.selected)
+
+    def test_enum_order_does_not_change_contract_compatibility(self):
+        source = fixture_snapshot()
+        source.files['index.html'] = source.files['index.html'].replace(
+            '"qualified" | "partially_qualified" | "not_qualified"',
+            '"not_qualified" | "qualified" | "partially_qualified"')
+        self.assertIsNotNone(discover_application(source))
+
+    def test_pipe_inside_descriptions_remains_literal(self):
+        source = fixture_snapshot()
+        source.files['index.html'] = source.files['index.html'].replace(
+            '"headline": "one sentence, under 18 words, giving the bottom line on both judgments"',
+            '"headline": ' + json.dumps('A sentence containing a | b.'))
+        self.assertIsNotNone(discover_application(source))
+
     def test_captures_repeats_controls_and_provenance(self):
         progress = []
         bundle = capture_application(self.snapshot, self.config, generator=model_reply, progress=progress.append)
@@ -240,6 +274,45 @@ class ResumeAdapterTests(unittest.TestCase):
                 'status':'needs_setup','summary':'Local model missing','details':[]}):
             result = evaluate_capture('groundedness', bundle, self.snapshot)
         self.assertEqual(result['status'], 'fail')
+
+    def test_narrative_claims_reach_semantic_evaluation_without_truncation(self):
+        bundle = self.capture()
+        value = bundle['records'][0]['candidate']
+        value['headline'] = 'The candidate holds an MIT doctorate.'
+        value['summary'] = 'The candidate managed 500 engineers. They earned a physics PhD.'
+        value['readsLikeMatch']['impression'] = 'The candidate has 20 years of experience.'
+        value['strengths'] = [f'Invented achievement {i}.' for i in range(35)]
+        with patch('llm_eval_toolkit.workbench.runner._groundedness', return_value={
+                'status':'review','summary':'Controlled NLI result','details':[]}) as semantic:
+            evaluate_capture('groundedness', bundle, self.snapshot)
+        rows = semantic.call_args.args[0]
+        claims = rows[0]['candidate']
+        for claim in [value['headline'], 'The candidate managed 500 engineers.',
+                      'They earned a physics PhD.', value['readsLikeMatch']['impression'],
+                      value['strengths'][-1]]:
+            self.assertIn(claim, claims)
+            self.assertNotIn(claim, rows[0]['source'])
+
+    def test_semantic_inference_errors_are_counted_in_report(self):
+        for bad_quote in (False, True):
+            with self.subTest(bad_quote=bad_quote):
+                bundle = self.capture()
+                bundle['records'][0]['candidate']['strengths'] = ['CPP certified.']
+                if bad_quote:
+                    bundle['records'][0]['candidate']['rewrites'] = [
+                        {'before':'Invented source text', 'after':'CPP certified.'}]
+                with patch('llm_eval_toolkit.workbench.runner._groundedness',
+                           side_effect=RuntimeError('PRIVATE_INFERENCE_ERROR')):
+                    report = execute_selected(self.snapshot, inspect_snapshot(self.snapshot),
+                                              ['groundedness'], application_capture=bundle)
+                self.assertEqual(report['summary']['error'], 1)
+                self.assertEqual(report['summary']['review'], 0)
+                result = report['results'][0]
+                self.assertEqual(result['status'], 'error')
+                self.assertEqual(result['details'][1]['semantic_status'], 'error')
+                if bad_quote:
+                    self.assertEqual(result['details'][0]['quote_checks'][0]['unmatched_quotes'], 1)
+                self.assertNotIn('PRIVATE_INFERENCE_ERROR', json.dumps(report))
 
     def test_missing_injection_note_fails_before_paired_capture(self):
         source = fixture_snapshot()
