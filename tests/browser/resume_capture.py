@@ -10,7 +10,7 @@ from unittest.mock import patch
 from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tests'))
-from test_resume_integration import fixture_snapshot, model_reply
+from test_resume_integration import fixture_snapshot, model_reply, wait_for
 from llm_eval_toolkit.workbench.server import make_server
 
 calls = []
@@ -80,6 +80,55 @@ with tempfile.TemporaryDirectory() as temporary, patch('llm_eval_toolkit.workben
             page.click('#back-plan')
             page.set_viewport_size({'width':390,'height':844})
             assert page.evaluate('() => document.documentElement.scrollWidth <= innerWidth')
+
+            # A shutdown can cancel a queued run before it captures any response.
+            normal_id = list(server.app.runs)[-1]
+            analysis_id = server.app.get_run(normal_id)['analysis_id']
+            with patch.object(server.app, 'closed', True):
+                cancelled = server.app.run(analysis_id, ['output-schema'], capture_options={
+                    'enabled':True, 'model':'ollama:test', 'case_ids':['01-clear-match'], 'repeats':1})
+                stopped = wait_for(lambda:server.app.get_run(cancelled['id']))
+            assert stopped['application_execution']['cancelled']
+            assert stopped['application_execution']['records'] == []
+            assert len(calls) == 9
+
+            def open_history_run(ident):
+                page.click('#nav-history')
+                index = next(i for i, run in enumerate(server.app.history()) if run['id'] == ident)
+                page.locator('.history-card button').nth(index).click()
+                page.wait_for_selector('#run-section:visible')
+
+            def check_cancelled_view():
+                page.wait_for_selector('.result-row .status-error')
+                assert page.locator('.result-metric').count() == 5
+                assert page.locator('#captured-response-select').is_disabled()
+                assert page.locator('#captured-response-select option').count() == 0
+                assert 'No responses were captured' in page.inner_text('#captured-response-text')
+                assert page.locator('#error').is_hidden()
+                assert page.locator('#download-report').is_enabled()
+
+            open_history_run(cancelled['id'])
+            check_cancelled_view()
+            # Switching back to a populated capture must restore its controls.
+            open_history_run(normal_id)
+            page.wait_for_selector('#captured-response-select option', state='attached')
+            assert page.locator('#captured-response-select').is_enabled()
+            assert 'Reviewed the supplied source' in page.inner_text('#captured-response-text')
+
+            # Restore the saved cancelled report through a fresh server instance.
+            server.shutdown(); server.server_close(); server.app.close(); thread.join()
+            server = make_server(port=0, data_dir=temporary)
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            page.goto('http://127.0.0.1:' + str(server.server_address[1]))
+            page.wait_for_function('() => !document.getElementById("inspect-button").disabled')
+            open_history_run(cancelled['id'])
+            check_cancelled_view()
+            with page.expect_download() as event:
+                page.click('#download-report')
+            saved_report = Path(temporary) / 'cancelled-report-test.json'
+            event.value.save_as(saved_report)
+            assert json.loads(saved_report.read_text())['summary']['error'] == 1
             assert not errors, errors
             browser.close()
             print('Resume capture browser flow passed')

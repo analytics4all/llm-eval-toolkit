@@ -79,7 +79,9 @@ function renderCaptures(bundle){
  if(bundle===state.captures)return;state.captures=bundle;if(!bundle)return;
  $('capture-provenance').textContent=bundle.model+' · '+bundle.execution_mode+' · '+bundle.records.length+' fixture responses · '+bundle.controls.length+' controls · '+bundle.target_kind;
  const rows=[...bundle.records,...bundle.controls];
+ $('captured-response-select').disabled=!rows.length;
  $('captured-response-select').replaceChildren(...rows.map((r,index)=>{const option=node('option','',r.case_id+' · run '+r.repeat+' · '+r.variant+(r.error?' · ERROR':''));option.value=String(index);return option;}));
+ if(!rows.length){$('captured-response-select').onchange=null;$('captured-response-text').textContent='No responses were captured before this run stopped.';return;}
  const display=()=>{const item=rows[Number($('captured-response-select').value)];$('captured-response-text').textContent=item.error?JSON.stringify(item.error,null,2):item.response_text;};
  $('captured-response-select').onchange=display;display();
 }
