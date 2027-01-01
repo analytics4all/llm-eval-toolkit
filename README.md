@@ -18,10 +18,13 @@ extra, ML model download or provider key is needed to open the interface.
 When updating an existing installation, run `git pull` and
 `python -m pip install -e .` first. Use your activated virtual environment.
 
-1. **Inspect a project.** Paste a public GitHub repository root URL, optionally
+1. **Find and inspect a project.** Paste a public GitHub repository root URL, use
+   **Search GitHub** to find one, optionally
    describe the behavior to focus on, or switch to **Describe a project**. The
    workbench reads the default branch at a pinned commit and can identify apps,
-   real `SKILL.md` packages and MCP integrations together. Description-only plans
+   real `SKILL.md` packages, MCP integrations and agent orchestration together.
+   The overview includes a source-linked README excerpt; optional AI planning
+   explains the project's purpose and recommends relevant tests. Description-only plans
    are provisional and cannot establish source findings.
 2. **Review recommendations.** Cards explain why each test matters and link to
    observed files and line numbers. Focus instructions prioritize relevant tests.
@@ -30,6 +33,63 @@ When updating an existing installation, run `git pull` and
 3. **Run and inspect.** View progress and per-check results, download a JSON
    report, and reopen previous evaluations in **Evaluation history**. The server
    saves reports under `reports/workbench`; keep confidential reports private.
+
+### Use your Codex or Claude Code subscription
+
+Run this interface on the computer where **you** are signed in to the official
+Codex and/or Claude Code CLI. A GitHub checkout does not include or grant access
+to anyone's subscription. Each person supplies their own local sign-in.
+
+1. Install a current official [Codex CLI](https://github.com/openai/codex) and run
+   `codex login`, choosing ChatGPT, or install
+   [Claude Code](https://github.com/anthropics/claude-code) and run
+   `claude auth login`, choosing your Claude subscription.
+2. Start the local owner session:
+
+   ```bash
+   llm-eval web --enable-subscription-cli
+   ```
+
+3. Open the **private session URL printed in that terminal**. The session key is
+   in the URL fragment, removed from the address bar after opening, and retained
+   only in that tab's session storage. Keep the launch link private.
+4. Choose **Recommendation settings → Codex subscription** or **Claude Code
+   subscription**, then inspect your repository. Use **Ask about this repository**
+   for follow-up questions about its behavior and test plan. In the resume-match
+   capture panel, `codex:default` or `claude-code:default` also captures fresh
+   responses. Replace `default` with a model name if your CLI supports it.
+
+No API key is required for these adapters. They remove inherited API keys and
+endpoint overrides, require subscription authentication, and never fall back to
+API billing. CLI output length is provider-managed; the API output-token setting
+does not apply. Requests count against your subscription's limits, including
+each repeat or clean control during capture. Authentication failures and usage
+limits produce errors; they are not interpreted as passing evaluations.
+
+**Privacy boundary:** subscription access is off by default. Enabling it requires
+a loopback-only server and an owner session key, including for `/api/config`.
+It refuses shared preview hosts and `0.0.0.0`. Do not publish, proxy or tunnel the
+owner instance for other people; share the repository so they run their own copy.
+The UI exposes installed/enabled status, not account identities or credential
+contents. Login stores remain in the official CLI's normal private location;
+the application never reads or copies them into this repo, reports or browser.
+Local `.codex`, `.claude`, and credential files are gitignored. Question answers
+are held in memory and are not added to saved evaluation reports.
+
+CLI calls use fixed argument lists, prompts on stdin, a private temporary working
+directory, and no downloaded repository execution. Codex runs ephemeral, with
+user config/rules, shell, connectors, browser tools, plugins and hooks disabled,
+in a read-only sandbox. A version supporting `--ignore-user-config`,
+`--ignore-rules`, `--strict-config` and `--ephemeral` is required; older versions
+are rejected. Claude Code uses tool-free print mode, disabled hooks/slash commands,
+empty MCP configuration, isolated settings, and no session persistence. It
+deliberately does **not** use `--bare`: the official CLI's bare mode disables
+subscription authentication. Managed device policies still apply to both CLIs.
+
+These controls separate repository access from your running local session. They
+cannot protect against someone who controls your OS account, obtains your private
+launch link, or changes code that you choose to run. No credentials belong in
+GitHub Actions, repository secrets, source files, example output or commits.
 
 The interface performs real source triage, skill-package validation, captured
 output expectation/schema checks, exact repeated-output comparisons and optional

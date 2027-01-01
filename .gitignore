@@ -8,3 +8,7 @@ dist/
 build/
 reports/
 *.log
+/.codex/
+/.claude/
+auth.json
+.credentials.json

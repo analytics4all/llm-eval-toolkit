@@ -80,6 +80,8 @@ def main(argv=None) -> int:
     web.add_argument("--data-dir", type=Path, default=Path("reports/workbench"))
     web.add_argument("--allowed-host", action="append", default=[], help="Additional exact preview hostname")
     web.add_argument("--connections", type=Path, help="Trusted repository-to-MCP-contract mapping")
+    web.add_argument("--enable-subscription-cli", action="store_true",
+                     help="Enable owner-only local Codex/Claude Code sessions; requires a private launch link")
     skills = sub.add_parser("skills-suite", help="Evaluate observed SKILL.md workflows and artifacts")
     skills.add_argument("--target", default="reference-control",
                         help="reference-control or trusted local module:function")
@@ -251,7 +253,7 @@ def main(argv=None) -> int:
             parser.error("Use a port from 1 to 65535")
         try:
             serve(args.host, args.port, data_dir=args.data_dir, allowed_hosts=args.allowed_host,
-                  connections=args.connections)
+                  connections=args.connections, enable_subscription_cli=args.enable_subscription_cli)
         except (OSError, ValueError):
             parser.error("Could not start the workbench. Check the port, output folder and connections file.")
         return 0

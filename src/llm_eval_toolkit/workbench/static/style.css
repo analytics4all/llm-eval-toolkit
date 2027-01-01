@@ -1539,6 +1539,18 @@ dialog p {
   border-color: #c5e1d6;
   background: #fcfffd;
 }
+.repo-search-row {display:flex;gap:12px;align-items:center;}
+.repo-search-row input {flex:1;min-width:0;}
+.repo-search-card {padding:18px 0;border-bottom:1px solid #e5ece8;}
+.repo-search-card h3 {font-size:14px;overflow-wrap:anywhere;}
+.repo-search-card p,.repo-overview p {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;margin:10px 0;}
+.repo-search-card small {display:block;margin:10px 0;color:#7c9587;}
+.repo-overview,.repository-questions {padding:22px;margin:20px 0;}
+.repo-overview small {color:#7c9587;}
+.repository-questions select,.planner-body select {width:100%;padding:10px;margin-bottom:12px;font:inherit;font-size:12px;border:1px solid #d5e4dd;border-radius:6px;background:white;}
+.repository-questions button {margin-top:12px;}
+.repository-questions pre {white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.8;background:#f5f8fb;padding:16px;border-radius:6px;}
+@media(max-width:760px){.repo-search-row{flex-direction:column;align-items:stretch;}.input-tabs{flex-wrap:wrap;}}
 .capture-heading {
   display: flex;
   justify-content: space-between;

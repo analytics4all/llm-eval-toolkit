@@ -139,3 +139,26 @@ def fetch_repository(value):
         raise RepositoryError('Could not pin the repository to a commit.')
     archive = _read('https://codeload.github.com/' + name + '/zip/' + sha, MAX_ARCHIVE)
     return read_archive(archive, name, sha)
+
+
+def search_repositories(query, page=1):
+    """Search public GitHub metadata; never turn a query into a command or URL."""
+    if (not isinstance(query, str) or not 2 <= len(query.strip()) <= 200
+            or any(ord(c) < 32 for c in query) or type(page) is not int or not 1 <= page <= 10):
+        raise ValueError('Enter 2–200 characters to search GitHub (pages 1–10).')
+    params = parse.urlencode({'q': query.strip(), 'page': page, 'per_page': 8})
+    try:
+        data = json.loads(_read('https://api.github.com/search/repositories?' + params, 1024 * 1024))
+        results = []
+        for item in data['items'][:8]:
+            if item.get('private'):
+                continue
+            name = github_name(item['full_name'])
+            results.append({'name': name, 'url': 'https://github.com/' + name,
+                'description': str(item.get('description') or '')[:1000],
+                'language': str(item.get('language') or ''),
+                'stars': item.get('stargazers_count', 0), 'archived': bool(item.get('archived'))})
+        return {'repositories': results, 'page': page, 'total_count': data['total_count'],
+                'incomplete': bool(data.get('incomplete_results'))}
+    except (KeyError, TypeError, json.JSONDecodeError):
+        raise RepositoryError('GitHub returned unreadable search results.') from None

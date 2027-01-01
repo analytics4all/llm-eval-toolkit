@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import ipaddress
 import os
 from pathlib import Path
 import secrets
@@ -11,8 +12,9 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 from urllib import request
 
-from .planner import inspect_snapshot, add_llm_recommendations
-from .repository import Snapshot, fetch_repository, github_name
+from .planner import inspect_snapshot, add_llm_recommendations, answer_question
+from .repository import Snapshot, fetch_repository, github_name, search_repositories
+from .subscriptions import SubscriptionClients, subscription_spec
 from .runner import execute_selected, prepare_inputs
 from ..structured import decode_json
 
@@ -40,13 +42,18 @@ def read_connections(path):
 
 
 class Workbench:
-    def __init__(self, data_dir, *, loader=fetch_repository, connections=None, generator=None, target_generator=None):
+    def __init__(self, data_dir, *, loader=fetch_repository, connections=None, generator=None, target_generator=None,
+                 searcher=search_repositories, enable_subscription_cli=False):
         self.data_dir = Path(data_dir)
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.loader = loader
         self.connections = connections or {}
         self.generator = generator
         self.target_generator = target_generator
+        self.searcher = searcher
+        self.search_slots = threading.BoundedSemaphore(2)
+        self.subscriptions = SubscriptionClients(self.data_dir / '.subscription-runtime', enabled=enable_subscription_cli)
+        self.questions = {}
         self.token = secrets.token_urlsafe(32)
         self.lock = threading.RLock()
         self.pool = ThreadPoolExecutor(max_workers=3)
@@ -74,12 +81,15 @@ class Workbench:
         if model:
             from .planner import model_spec
             model_spec(model)
+            if subscription_spec(model):
+                self.subscriptions.validate(model)
         with self.lock:
             if sum(v['status'] == 'running' for v in self.analyses.values()) >= 3:
                 raise ValueError('Three analyses are already running. Wait for one to finish.')
             # Keep memory bounded without evicting snapshots used by active runs.
             if len(self.analyses) >= 30:
                 active = {v.get('analysis_id') for v in self.runs.values() if v.get('status') == 'running'}
+                active.update(v.get('analysis_id') for v in self.questions.values() if v.get('status') == 'running')
                 old = next((key for key, val in self.analyses.items() if val['status'] != 'running' and key not in active), None)
                 if old:
                     del self.analyses[old]
@@ -97,12 +107,12 @@ class Workbench:
                 mcp_connected=snapshot.name.lower() in self.connections)
             if model:
                 try:
-                    kwargs = {'generator': self.generator} if self.generator else {}
+                    kwargs = {'generator': self.generator or self._generate}
                     analysis = add_llm_recommendations(analysis, snapshot, model, **kwargs)
                 except Exception:
                     analysis['planner'] = {'mode': 'evidence', 'requested_model': model,
                         'summary': 'The LLM planner could not complete its response. File-based recommendations are shown.',
-                        'warning': 'Check that the model is available and its provider credentials are configured. No LLM recommendation was accepted.'}
+                        'warning': 'Check that the selected model is available. For subscription mode, sign in with the official CLI on this computer. No LLM recommendation was accepted.'}
             with self.lock:
                 self.analyses[ident].update(status='completed', analysis=analysis, snapshot=snapshot)
         except ValueError as exc:
@@ -122,6 +132,54 @@ class Workbench:
                 raise KeyError(ident)
             return {k: v for k, v in item.items() if k != 'snapshot'}
 
+    def _generate(self, spec, *args):
+        if subscription_spec(spec):
+            return self.subscriptions.generate(spec, *args)
+        from ..benchmark import generate
+        return generate(spec, *args)
+
+    def search(self, query, page=1):
+        if not self.search_slots.acquire(blocking=False):
+            raise ValueError('Two GitHub searches are already running. Wait for one to finish.')
+        try:
+            return self.searcher(query, page)
+        finally:
+            self.search_slots.release()
+
+    def ask(self, analysis_id, question, model):
+        if not isinstance(question, str) or not 3 <= len(question.strip()) <= 2000:
+            raise ValueError('Ask a question using 3–2,000 characters.')
+        if not isinstance(model, str) or not subscription_spec(model):
+            raise ValueError('Choose Codex or Claude Code for repository questions.')
+        self.subscriptions.validate(model)
+        with self.lock:
+            entry = self.analyses.get(analysis_id)
+            if entry is None or entry['status'] != 'completed':
+                raise ValueError('Inspect a repository before asking questions.')
+            if any(q['status'] == 'running' for q in self.questions.values()):
+                raise ValueError('A repository question is already running. Wait for it to finish.')
+            while len(self.questions) >= 20:
+                del self.questions[next(iter(self.questions))]
+            ident = uuid4().hex
+            self.questions[ident] = {'id': ident, 'analysis_id': analysis_id, 'status': 'running'}
+            snapshot, analysis = entry['snapshot'], entry['analysis']
+        self.pool.submit(self._answer, ident, snapshot, analysis, question, model)
+        return {'id': ident, 'status': 'running'}
+
+    def _answer(self, ident, snapshot, analysis, question, model):
+        try:
+            result = answer_question(analysis, snapshot, question, model,
+                                     generator=self.generator or self._generate)
+            with self.lock:
+                self.questions[ident].update(result, status='completed')
+        except Exception:
+            with self.lock:
+                self.questions[ident].update(status='error', error='Could not answer this question. Check your local CLI sign-in and subscription limits, then try again.')
+
+    def get_question(self, ident):
+        with self.lock:
+            return dict(self.questions[ident])
+
     def run(self, analysis_id, selected, records_text='', schema_text='', allow_downloads=False, capture_options=None):
         if (not isinstance(selected, list) or not selected or len(selected) > 20
                 or not all(isinstance(s, str) for s in selected) or len(selected) != len(set(selected))
@@ -139,6 +197,8 @@ class Workbench:
                 raise ValueError('Select only tests recommended for this project.')
             from .integrations.resume_match import validate_capture
             capture_config = validate_capture(snapshot, capture_options, selected)
+            if capture_config and subscription_spec(capture_config['model']):
+                self.subscriptions.validate(capture_config['model'])
             if capture_config and (rows or schema is not None):
                 raise ValueError('Choose automatic capture or uploaded output files, not both.')
             if sum(r.get('status') == 'running' for r in self.runs.values()) >= 2:
@@ -163,8 +223,13 @@ class Workbench:
                 def capture_progress(value):
                     with self.lock:
                         self.runs[ident]['capture_progress'] = value
-                captures = capture_application(snapshot, capture_config, generator=self.target_generator,
+                capture_generator = self.target_generator
+                if capture_generator is None and subscription_spec(capture_config['model']):
+                    capture_generator = self.subscriptions.generate
+                captures = capture_application(snapshot, capture_config, generator=capture_generator,
                                                progress=capture_progress, should_stop=lambda: self.closed)
+                if subscription_spec(capture_config['model']) and self.target_generator is None:
+                    captures['target_kind'] = 'subscription_cli'
                 with self.lock:
                     self.runs[ident]['capture_progress']['phase'] = 'evaluation'
             result = execute_selected(snapshot, analysis, selected, records=rows, schema=schema,
@@ -208,6 +273,15 @@ class Workbench:
 
 
 def make_server(host='127.0.0.1', port=8765, *, data_dir='reports/workbench', allowed_hosts=(), **kwargs):
+    def loopback(value):
+        if value == 'localhost':
+            return True
+        try:
+            return ipaddress.ip_address(value).is_loopback
+        except ValueError:
+            return False
+    if kwargs.get('enable_subscription_cli') and (not loopback(host) or any(not loopback(h) for h in allowed_hosts)):
+        raise ValueError('Subscription access requires a loopback host and cannot be exposed through shared previews.')
     app = Workbench(data_dir, **kwargs)
     accepted = {'127.0.0.1', 'localhost', '::1', *allowed_hosts}
     if host not in ('0.0.0.0', '::'):
@@ -261,12 +335,15 @@ def make_server(host='127.0.0.1', port=8765, *, data_dir='reports/workbench', al
                 filename, kind = static[path]
                 return self._reply(200, (STATIC / filename).read_bytes(), kind)
             if path == '/api/config':
+                if app.subscriptions.enabled and not self._authorized():
+                    return self._reply(403, {'error': 'Open the private session link printed by your local server.'})
                 return self._reply(200, {'token': app.token, 'version': 'workbench-v1',
                     'default_model': os.environ.get('LLM_EVAL_PLANNER', ''),
                     'default_target_model': os.environ.get('LLM_EVAL_TARGET', ''),
                     'configured_providers': [name for name, key in
                         [('openai', 'OPENAI_API_KEY'), ('anthropic', 'ANTHROPIC_API_KEY'), ('gemini', 'GEMINI_API_KEY')]
-                        if os.environ.get(key)], 'connections': list(app.connections)})
+                        if os.environ.get(key)], 'connections': list(app.connections),
+                    'subscriptions': app.subscriptions.status()})
             if not self._authorized():
                 return self._reply(403, {'error': 'Refresh the page to renew your local session.'})
             parts = path.strip('/').split('/')
@@ -289,6 +366,8 @@ def make_server(host='127.0.0.1', port=8765, *, data_dir='reports/workbench', al
                     return self._reply(200, {'runs': app.history()})
                 if len(parts) == 3 and parts[:2] == ['api', 'analyses']:
                     return self._reply(200, app.get_analysis(parts[2]))
+                if len(parts) == 3 and parts[:2] == ['api', 'questions']:
+                    return self._reply(200, app.get_question(parts[2]))
                 if len(parts) in (3, 4) and parts[:2] == ['api', 'runs']:
                     result = app.get_run(parts[2])
                     if len(parts) == 4:
@@ -318,6 +397,10 @@ def make_server(host='127.0.0.1', port=8765, *, data_dir='reports/workbench', al
                 path = urlsplit(self.path).path
                 if path == '/api/analyze':
                     result = app.analyze(data.get('repo', ''), data.get('focus', ''), data.get('model', ''))
+                elif path == '/api/search':
+                    return self._reply(200, app.search(data.get('query', ''), data.get('page', 1)))
+                elif path == '/api/questions':
+                    result = app.ask(data.get('analysis_id'), data.get('question'), data.get('model'))
                 elif path == '/api/runs':
                     result = app.run(data.get('analysis_id'), data.get('selected'),
                         data.get('records_text', ''), data.get('schema_text', ''), data.get('allow_downloads', False),
@@ -337,11 +420,13 @@ def make_server(host='127.0.0.1', port=8765, *, data_dir='reports/workbench', al
     return server
 
 
-def serve(host='127.0.0.1', port=8765, *, data_dir='reports/workbench', allowed_hosts=(), connections=None):
+def serve(host='127.0.0.1', port=8765, *, data_dir='reports/workbench', allowed_hosts=(), connections=None,
+          enable_subscription_cli=False):
     server = make_server(host, port, data_dir=data_dir, allowed_hosts=allowed_hosts,
-                         connections=read_connections(connections))
+                         connections=read_connections(connections), enable_subscription_cli=enable_subscription_cli)
     address = 'localhost' if host in ('0.0.0.0', '::') else host
-    print(f'LLM Eval Workbench: http://{address}:{server.server_address[1]}', flush=True)
+    session = '#session=' + server.app.token if enable_subscription_cli else ''
+    print(f'LLM Eval Workbench: http://{address}:{server.server_address[1]}{session}', flush=True)
     print('Open this address in your browser. Press Ctrl+C to stop.', flush=True)
     try:
         server.serve_forever()

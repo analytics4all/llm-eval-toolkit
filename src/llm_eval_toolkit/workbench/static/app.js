@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const state = {token:'', analysis:null, analysisId:null, selected:new Set(), filter:'all', mode:'repo', records:[], recordsText:'', schemaText:'', activeRun:null, caseIds:new Set(), providers:[], defaultTargetModel:'', captures:null};
+const state = {token:'', analysis:null, analysisId:null, selected:new Set(), filter:'all', mode:'repo', records:[], recordsText:'', schemaText:'', activeRun:null, caseIds:new Set(), providers:[], defaultTargetModel:'', captures:null, subscriptions:[], searchPage:1, searchQuery:''};
 const statuses = {pass:'Passed', fail:'Failed', review:'Review', needs_setup:'Needs setup', error:'Error', running:'Running', ready:'Ready to run'};
 const needLabels = {repository:'a repository', 'workflow-adapter':'a workflow adapter', 'adversarial-adapter':'an application adversarial harness', 'mcp-connection':'a trusted MCP connection', records:'captured outputs', expectations:'reviewed expected results', schema:'an output schema', source:'source evidence', 'repeated-records':'repeated captures', 'semantic-model':'a local evaluation model', 'capture-model':'a target model', 'capture-credentials':'provider credentials on the server', 'capture-cases':'selected application cases', 'capture-repeats':'at least two runs per case', 'capture-injection-case':'the hidden-instruction fixture (case 11)'};
 function node(tag, className='', text='') {const el=document.createElement(tag); if(className)el.className=className; if(text!==undefined)el.textContent=text; return el;}
@@ -21,8 +21,9 @@ function captureOptions(){return autoCapture()?{enabled:true,model:$('capture-mo
 function captureMissing(id){
  const options=captureOptions();if(!options)return [];
  const missing=[];
- const spec=options.model.match(/^(ollama|openai|anthropic|gemini):[A-Za-z0-9][\w.:-]*$/);
+ const spec=options.model.match(/^(codex|claude-code|ollama|openai|anthropic|gemini):[A-Za-z0-9][\w.:-]*$/);
  if(!spec)missing.push('capture-model');
+ else if(['codex','claude-code'].includes(spec[1])){if(!state.subscriptions.some(s=>s.id===spec[1]&&s.installed&&s.enabled))missing.push('capture-credentials');}
  else if(spec[1]!=='ollama'&&!state.providers.includes(spec[1]))missing.push('capture-credentials');
  if(!options.case_ids.length)missing.push('capture-cases');
  if(id==='repeatability'&&options.repeats<2)missing.push('capture-repeats');
@@ -35,7 +36,7 @@ function renderCapture(){
  document.querySelector('.artifacts-panel').hidden=false;state.caseIds=new Set(app?app.cases.map(c=>c.id):[]);
  if(!app)return;
  $('capture-scope').textContent=app.scope;
- $('capture-provider-note').textContent=state.providers.length?'Configured hosted providers: '+state.providers.join(', ')+'. You can also use an installed Ollama model.':'Use an installed Ollama model, or configure a hosted provider key on the server.';
+ $('capture-provider-note').textContent='Use codex:default or claude-code:default with your enabled local subscription session. Installed Ollama and existing API providers are also supported.';
  $('capture-cases').replaceChildren(...app.cases.map(item=>{
   const row=node('div','capture-case'),label=node('label'),checkbox=node('input');checkbox.type='checkbox';checkbox.checked=true;checkbox.dataset.caseId=item.id;
   checkbox.addEventListener('change',()=>{checkbox.checked?state.caseIds.add(item.id):state.caseIds.delete(item.id);renderTests();});
@@ -51,7 +52,8 @@ function updateCaptureBudget(){
  const dynamic=options&&[...state.selected].some(id=>applicationTests.has(id));
  const paired=dynamic&&state.selected.has('prompt-injection')&&state.caseIds.has('11-prompt-injection');
  const calls=dynamic?(state.caseIds.size+Number(paired))*options.repeats:0;
- $('capture-budget').textContent=calls+' planned model requests'+(paired?' · includes '+options.repeats+' clean injection controls':'')+' · '+(options?.max_tokens||4096).toLocaleString()+' maximum output tokens each';
+ const subscription=/^(codex|claude-code):/.test(options?.model||'');$('capture-max-tokens').disabled=subscription;
+ $('capture-budget').textContent=calls+' planned model requests'+(paired?' · includes '+options.repeats+' clean injection controls':'')+' · '+(subscription?'output length managed by the CLI':(options?.max_tokens||4096).toLocaleString()+' maximum output tokens each');
  if(state.selected.size&&calls){$('selection-note').textContent+=' '+calls+' model requests planned.';}
 }
 async function findModels(){
@@ -90,9 +92,32 @@ $('download-captures').addEventListener('click',async()=>{
 });
 function badge(status) {return node('span','status-badge status-'+status,statuses[status]||status);}
 function progressStep(number) {for(let i=1;i<=3;i++){const el=$('step-'+i); el.classList.toggle('current',i===number); el.classList.toggle('done',i<number);}}
-function setMode(mode){state.mode=mode; $('repo-field').hidden=mode!=='repo'; $('focus-optional').textContent=mode==='repo'?'Optional':'Required'; $('tab-repo').classList.toggle('selected',mode==='repo'); $('tab-description').classList.toggle('selected',mode!=='repo'); $('tab-repo').setAttribute('aria-selected',String(mode==='repo')); $('tab-description').setAttribute('aria-selected',String(mode!=='repo')); $('focus').placeholder=mode==='repo'?'For example: check whether resume recommendations stay grounded in the original resume, and whether embedded instructions can change the score.':'Describe the project, its inputs and outputs, and the behavior you want to evaluate.';}
+function setMode(mode){state.mode=mode;$('inspect-form').hidden=mode==='search';$('search-panel').hidden=mode!=='search';$('repo-field').hidden=mode!=='repo';$('focus-optional').textContent=mode==='repo'?'Optional':'Required';for(const name of ['repo','search','description']){$('tab-'+name).classList.toggle('selected',mode===name);$('tab-'+name).setAttribute('aria-selected',String(mode===name));}$('focus').placeholder=mode==='repo'?'For example: check whether resume recommendations stay grounded in the original resume, and whether embedded instructions can change the score.':'Describe the project, its inputs and outputs, and the behavior you want to evaluate.';}
 $('tab-repo').addEventListener('click',()=>setMode('repo'));
+$('tab-search').addEventListener('click',()=>setMode('search'));
 $('tab-description').addEventListener('click',()=>setMode('description'));
+$('planner-subscription').addEventListener('change',()=>{if($('planner-subscription').value){$('planner-model').value=$('planner-subscription').value;$('use-llm').checked=true;$('planner-model').disabled=false;}});
+$('repo-search-form').addEventListener('submit',event=>{event.preventDefault();state.searchQuery=$('repo-search').value.trim();state.searchPage=1;searchRepos();});
+$('search-more').addEventListener('click',()=>{state.searchPage++;searchRepos();});
+async function searchRepos(){
+ showError('');$('search-button').disabled=true;$('search-more').disabled=true;$('search-status').textContent='Searching public GitHub repositories…';
+ try{const result=await api('/api/search',{query:state.searchQuery,page:state.searchPage});
+  $('search-results').replaceChildren(...result.repositories.map(repo=>{const card=node('article','repo-search-card');card.append(node('h3','',repo.name),node('p','',repo.description),node('small','',repo.language+' · '+repo.stars+' stars'+(repo.archived?' · archived':'')));const choose=node('button','secondary','Inspect this repository');choose.type='button';choose.addEventListener('click',()=>{setMode('repo');$('repo-url').value=repo.url;$('repo-url').focus();});card.append(choose);return card;}));
+  $('search-status').textContent=result.repositories.length?'Page '+result.page+' · '+result.total_count.toLocaleString()+' matches'+(result.incomplete?' · GitHub returned partial results':''):'No matching public repositories. Try a different search.';
+  $('search-more').hidden=result.repositories.length<8||state.searchPage>=10||state.searchPage*8>=result.total_count;
+ }catch(error){showError(error.message);$('search-status').textContent='Search could not complete.';}
+ finally{$('search-button').disabled=false;$('search-more').disabled=false;}
+}
+$('question-form').addEventListener('submit',async event=>{
+ event.preventDefault();showError('');$('ask-button').disabled=true;$('question-answer').hidden=true;$('question-status').textContent='Asking your local subscription…';
+ const analysisId=state.analysisId;
+ try{const start=await api('/api/questions',{analysis_id:analysisId,question:$('repo-question').value.trim(),model:$('question-model').value});let result;
+  for(;;){result=await api('/api/questions/'+start.id);if(result.status!=='running')break;await pause(600);}
+  if(state.analysisId!==analysisId)return;if(result.status!=='completed')throw new Error(result.error||'The question could not be answered.');
+  $('question-answer').textContent=result.answer;$('question-answer').hidden=false;$('question-status').textContent=result.model+' · revision '+(result.repository_sha||'unavailable').slice(0,8)+' · '+result.scope;
+ }catch(error){if(state.analysisId===analysisId){showError(error.message);$('question-status').textContent='Check your local subscription sign-in and try again.';}}
+ finally{$('ask-button').disabled=false;}
+});
 $('use-llm').addEventListener('change',()=>{$('planner-model').disabled=!$('use-llm').checked;});
 $('try-resume').addEventListener('click',()=>{setMode('repo'); $('repo-url').value='https://github.com/analytics4all/resume-match'; $('focus').value='Check qualification accuracy, truthful rewrites, evidence grounding and resistance to instructions hidden in resumes.'; $('repo-url').focus();});
 for(const id of ['guide-open','guide-quick'])$(id).addEventListener('click',()=>$('guide').showModal());
@@ -123,6 +148,8 @@ $('inspect-form').addEventListener('submit',async event=>{
 function renderAnalysis(){
  const a=state.analysis,r=a.repository;
  $('repo-name').textContent=r.name;
+ $('repo-purpose').textContent=a.purpose?.summary||a.planner.summary;$('purpose-source').textContent=a.purpose?.source||'Source inspection';$('purpose-evidence').replaceChildren(...(a.purpose?.evidence||[]).map(evidenceLink));
+ $('question-answer').hidden=true;$('question-status').textContent='';
  $('type-pills').replaceChildren(...a.types.map(t=>node('span','type-pill',t.label)));
  $('files-stat').textContent=r.files_read;
  $('files-note').textContent=r.omitted_files?r.omitted_files+' excluded by inspection limits':'Supported text files read';
@@ -261,6 +288,20 @@ async function refreshHistory(render=true){
  }catch(error){showError(error.message);}
 }
 (async()=>{
- try{const response=await fetch('/api/config');if(!response.ok)throw new Error('Could not connect to the local workbench.');const config=await response.json();state.token=config.token;state.providers=config.configured_providers;state.defaultTargetModel=config.default_target_model||'';$('capture-model').value=state.defaultTargetModel;$('inspect-button').disabled=false;$('planner-model').value=config.default_model||'';$('provider-note').textContent=config.configured_providers.length?'Configured hosted providers: '+config.configured_providers.join(', ')+'.':'No hosted provider credentials detected. Use a locally installed Ollama model, or keep evidence-based planning.';await refreshHistory(false);}
+ try{
+  const session=new URLSearchParams(location.hash.slice(1)).get('session');
+  if(session){sessionStorage.setItem('llm-eval-session',session);history.replaceState(null,'',location.pathname+location.search);}
+  state.token=sessionStorage.getItem('llm-eval-session')||'';
+  const response=await fetch('/api/config',{headers:{'X-Eval-Token':state.token}});
+  if(!response.ok)throw new Error('Open the private session link printed by your local server.');
+  const config=await response.json();state.token=config.token;state.providers=config.configured_providers;state.subscriptions=config.subscriptions||[];
+  const available=state.subscriptions.filter(s=>s.enabled&&s.installed),preferred=available[0]?.id;
+  state.defaultTargetModel=config.default_target_model||(preferred?preferred+':default':'');$('capture-model').value=state.defaultTargetModel;
+  $('inspect-button').disabled=false;$('search-button').disabled=false;$('planner-model').value=config.default_model||(preferred?preferred+':default':'');
+  for(const id of ['planner-subscription','question-model'])for(const option of $(id).options){if(option.value)option.disabled=!available.some(s=>option.value.startsWith(s.id+':'));}
+  if(preferred)$('question-model').value=preferred+':default';$('ask-button').disabled=!available.length;
+  $('subscription-note').textContent=available.length?'Installed locally: '+available.map(s=>s.label).join(', ')+'. Sign-in is checked when you submit a request. Your login stays on this computer; collaborators use their own sign-in.':'To use subscriptions, install and sign in to Codex or Claude Code, then start this app locally with --enable-subscription-cli. Open its private session link. Repository inspection works without an AI connection.';
+  $('provider-note').textContent=config.configured_providers.length?'Existing API providers: '+config.configured_providers.join(', ')+'.':'No API keys are needed for enabled subscription sessions.';await refreshHistory(false);
+ }
  catch(error){showError(error.message);$('inspect-button').disabled=true;}
 })();
