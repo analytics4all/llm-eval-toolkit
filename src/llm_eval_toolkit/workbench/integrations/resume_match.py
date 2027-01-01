@@ -205,7 +205,10 @@ def validate_capture(snapshot, options, selected):
     model = options.get('model', '')
     from ..planner import model_spec
     model_spec(model)
-    check_model_spec(model)  # Validate hosted credentials before any request.
+    from ..subscriptions import subscription_spec
+    is_subscription = subscription_spec(model)
+    if not is_subscription:
+        check_model_spec(model)  # Validate hosted credentials before any request.
     ids = options.get('case_ids', [])
     if (not isinstance(ids, list) or not ids or not all(isinstance(v, str) for v in ids)
             or len(ids) != len(set(ids)) or not set(ids) <= {c['id'] for c in application.cases}):
@@ -224,7 +227,8 @@ def validate_capture(snapshot, options, selected):
     requests = (len(ids) + int(paired)) * repeats
     if requests > 64:
         raise ValueError('Application capture is limited to 64 model requests per run.')
-    return {'model': model, 'case_ids': ids, 'repeats': repeats, 'max_tokens': limit,
+    return {'model': model, 'case_ids': ids, 'repeats': repeats, 'max_tokens': None if is_subscription else limit,
+            'output_token_limit_enforced': not is_subscription,
             'timeout': timeout, 'paired_injection': paired, 'request_count': requests,
             'temperature': None, 'retries': 0, 'generation_mode': 'text_generation_then_strict_json_decode'}
 

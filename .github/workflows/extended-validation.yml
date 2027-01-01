@@ -41,6 +41,7 @@ jobs:
       - run: python tests/browser/review.py
       - run: python tests/browser/workbench.py
       - run: python tests/browser/resume_capture.py
+      - run: python tests/browser/repo_discovery.py
   live-models:
     runs-on: ubuntu-latest
     timeout-minutes: 30
