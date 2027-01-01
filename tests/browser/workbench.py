@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as temporary:
    page.fill('#focus','Test evidence grounding and injection resistance.')
    page.click('#inspect-button')
    page.wait_for_selector('#analysis-section:visible')
-   assert page.locator('.type-pill').count()==3
+   assert page.locator('#type-pills .type-pill').count()==3
    assert 'Claude artifact runtime' in page.inner_text('#runtime-notes')
    page.click('.artifacts-panel summary')
    rows=[{'id':'capture-01','candidate':{'verdict':'qualified','score':91},'expected':{'verdict':'qualified'}}]

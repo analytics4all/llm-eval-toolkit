@@ -9,6 +9,7 @@ import secrets
 import threading
 from urllib.parse import urlsplit
 from uuid import uuid4
+from urllib import request
 
 from .planner import inspect_snapshot, add_llm_recommendations
 from .repository import Snapshot, fetch_repository, github_name
@@ -39,12 +40,13 @@ def read_connections(path):
 
 
 class Workbench:
-    def __init__(self, data_dir, *, loader=fetch_repository, connections=None, generator=None):
+    def __init__(self, data_dir, *, loader=fetch_repository, connections=None, generator=None, target_generator=None):
         self.data_dir = Path(data_dir)
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.loader = loader
         self.connections = connections or {}
         self.generator = generator
+        self.target_generator = target_generator
         self.token = secrets.token_urlsafe(32)
         self.lock = threading.RLock()
         self.pool = ThreadPoolExecutor(max_workers=3)
@@ -120,7 +122,7 @@ class Workbench:
                 raise KeyError(ident)
             return {k: v for k, v in item.items() if k != 'snapshot'}
 
-    def run(self, analysis_id, selected, records_text='', schema_text='', allow_downloads=False):
+    def run(self, analysis_id, selected, records_text='', schema_text='', allow_downloads=False, capture_options=None):
         if (not isinstance(selected, list) or not selected or len(selected) > 20
                 or not all(isinstance(s, str) for s in selected) or len(selected) != len(set(selected))
                 or not isinstance(records_text, str) or not isinstance(schema_text, str)
@@ -135,22 +137,41 @@ class Workbench:
             known = {t['id'] for t in analysis['recommendations']}
             if not set(selected) <= known:
                 raise ValueError('Select only tests recommended for this project.')
+            from .integrations.resume_match import validate_capture
+            capture_config = validate_capture(snapshot, capture_options, selected)
+            if capture_config and (rows or schema is not None):
+                raise ValueError('Choose automatic capture or uploaded output files, not both.')
             if sum(r.get('status') == 'running' for r in self.runs.values()) >= 2:
                 raise ValueError('Two evaluations are already running. Wait for one to finish.')
             ident = uuid4().hex
             self.runs[ident] = {'id': ident, 'status': 'running', 'analysis_id': analysis_id,
                 'created_at': datetime.now(timezone.utc).isoformat(), 'repository': analysis['repository'],
-                'selected': list(selected), 'results': []}
-        self.pool.submit(self._run, ident, snapshot, analysis, selected, rows, schema, allow_downloads)
+                'selected': list(selected), 'results': [],
+                'capture_progress': {'phase': 'capture', 'completed': 0, 'total': capture_config['request_count']}
+                                    if capture_config else None}
+        self.pool.submit(self._run, ident, snapshot, analysis, selected, rows, schema, allow_downloads, capture_config)
         return {'id': ident, 'status': 'running'}
 
-    def _run(self, ident, snapshot, analysis, selected, rows, schema, allow_downloads):
+    def _run(self, ident, snapshot, analysis, selected, rows, schema, allow_downloads, capture_config=None):
         def progress(results):
             with self.lock:
                 self.runs[ident]['results'] = results
         try:
+            captures = None
+            if capture_config:
+                from .integrations.resume_match import capture_application
+                def capture_progress(value):
+                    with self.lock:
+                        self.runs[ident]['capture_progress'] = value
+                captures = capture_application(snapshot, capture_config, generator=self.target_generator,
+                                               progress=capture_progress, should_stop=lambda: self.closed)
+                with self.lock:
+                    self.runs[ident]['capture_progress']['phase'] = 'evaluation'
             result = execute_selected(snapshot, analysis, selected, records=rows, schema=schema,
-                allow_downloads=allow_downloads, connection=self.connections.get(snapshot.name.lower()), progress=progress)
+                allow_downloads=allow_downloads, connection=self.connections.get(snapshot.name.lower()), progress=progress,
+                application_capture=captures)
+            if captures is not None:
+                result['application_execution'] = captures
             with self.lock:
                 item = self.runs[ident]
                 item.update(result, status='completed')
@@ -242,6 +263,7 @@ def make_server(host='127.0.0.1', port=8765, *, data_dir='reports/workbench', al
             if path == '/api/config':
                 return self._reply(200, {'token': app.token, 'version': 'workbench-v1',
                     'default_model': os.environ.get('LLM_EVAL_PLANNER', ''),
+                    'default_target_model': os.environ.get('LLM_EVAL_TARGET', ''),
                     'configured_providers': [name for name, key in
                         [('openai', 'OPENAI_API_KEY'), ('anthropic', 'ANTHROPIC_API_KEY'), ('gemini', 'GEMINI_API_KEY')]
                         if os.environ.get(key)], 'connections': list(app.connections)})
@@ -249,14 +271,33 @@ def make_server(host='127.0.0.1', port=8765, *, data_dir='reports/workbench', al
                 return self._reply(403, {'error': 'Refresh the page to renew your local session.'})
             parts = path.strip('/').split('/')
             try:
+                if path == '/api/models':
+                    models = []
+                    try:
+                        opener = request.build_opener(request.ProxyHandler({}))
+                        with opener.open('http://127.0.0.1:11434/api/tags', timeout=1.5) as stream:
+                            raw = stream.read(256 * 1024 + 1)
+                        data = decode_json(raw.decode()) if len(raw) <= 256 * 1024 else {}
+                        for model in data.get('models', [])[:100]:
+                            name = model.get('name') if isinstance(model, dict) else None
+                            if isinstance(name, str) and not model.get('remote_host') and not model.get('remote_model'):
+                                models.append('ollama:' + name)
+                    except Exception:
+                        pass
+                    return self._reply(200, {'models': models})
                 if path == '/api/runs':
                     return self._reply(200, {'runs': app.history()})
                 if len(parts) == 3 and parts[:2] == ['api', 'analyses']:
                     return self._reply(200, app.get_analysis(parts[2]))
                 if len(parts) in (3, 4) and parts[:2] == ['api', 'runs']:
                     result = app.get_run(parts[2])
-                    if len(parts) == 4 and parts[3] != 'download':
-                        raise KeyError(path)
+                    if len(parts) == 4:
+                        if parts[3] == 'captures':
+                            if 'application_execution' not in result:
+                                raise KeyError(path)
+                            return self._reply(200, result['application_execution'], download=True)
+                        if parts[3] != 'download':
+                            raise KeyError(path)
                     return self._reply(200, result, download=len(parts) == 4)
             except KeyError:
                 return self._reply(404, {'error': 'This analysis or evaluation could not be found.'})
@@ -279,7 +320,8 @@ def make_server(host='127.0.0.1', port=8765, *, data_dir='reports/workbench', al
                     result = app.analyze(data.get('repo', ''), data.get('focus', ''), data.get('model', ''))
                 elif path == '/api/runs':
                     result = app.run(data.get('analysis_id'), data.get('selected'),
-                        data.get('records_text', ''), data.get('schema_text', ''), data.get('allow_downloads', False))
+                        data.get('records_text', ''), data.get('schema_text', ''), data.get('allow_downloads', False),
+                        data.get('application_capture'))
                 else:
                     return self._reply(404, {'error': 'Endpoint not found.'})
                 self._reply(202, result)

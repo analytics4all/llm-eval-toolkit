@@ -115,7 +115,10 @@ def inspect_snapshot(snapshot, focus='', *, mcp_connected=False):
         notes.append(f'{snapshot.omitted} files were excluded by file type, size or sampling limits. Findings cover only inspected files.')
     if snapshot.description_only:
         notes.append('No repository was supplied. This is a provisional plan based on your description, not verified source findings.')
-    return {'repository': {'name': snapshot.name, 'url': snapshot.url, 'sha': snapshot.sha,
+    from .integrations.resume_match import discover_application
+    application = discover_application(snapshot)
+    return {'application': application,
+            'repository': {'name': snapshot.name, 'url': snapshot.url, 'sha': snapshot.sha,
                            'files_read': len(paths), 'total_files': snapshot.total_files, 'omitted_files': snapshot.omitted},
             'focus': focus, 'types': types, 'languages': dict(counts),
             'skill_count': len(skill_paths), 'fixture_files': len(fixtures), 'llm_signals': bool(llm),

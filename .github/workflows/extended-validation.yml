@@ -6,6 +6,7 @@ on:
       - '.github/workflows/extended-validation.yml'
       - 'src/llm_eval_toolkit/**'
       - 'tests/browser/**'
+      - 'tests/fixtures/**'
       - 'tests/test_live_models.py'
       - 'dashboard.html'
       - 'reviewer.html'
@@ -17,6 +18,7 @@ on:
       - '.github/workflows/extended-validation.yml'
       - 'src/llm_eval_toolkit/**'
       - 'tests/browser/**'
+      - 'tests/fixtures/**'
       - 'tests/test_live_models.py'
       - 'dashboard.html'
       - 'reviewer.html'
@@ -38,6 +40,7 @@ jobs:
       - run: python tests/browser/dashboard.py
       - run: python tests/browser/review.py
       - run: python tests/browser/workbench.py
+      - run: python tests/browser/resume_capture.py
   live-models:
     runs-on: ubuntu-latest
     timeout-minutes: 30

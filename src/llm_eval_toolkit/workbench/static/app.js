@@ -1,8 +1,8 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const state = {token:'', analysis:null, analysisId:null, selected:new Set(), filter:'all', mode:'repo', records:[], recordsText:'', schemaText:'', activeRun:null};
+const state = {token:'', analysis:null, analysisId:null, selected:new Set(), filter:'all', mode:'repo', records:[], recordsText:'', schemaText:'', activeRun:null, caseIds:new Set(), providers:[], defaultTargetModel:'', captures:null};
 const statuses = {pass:'Passed', fail:'Failed', review:'Review', needs_setup:'Needs setup', error:'Error', running:'Running', ready:'Ready to run'};
-const needLabels = {repository:'a repository', 'workflow-adapter':'a workflow adapter', 'adversarial-adapter':'an application adversarial harness', 'mcp-connection':'a trusted MCP connection', records:'captured outputs', expectations:'reviewed expected results', schema:'an output schema', source:'source evidence', 'repeated-records':'repeated captures', 'semantic-model':'a local evaluation model'};
+const needLabels = {repository:'a repository', 'workflow-adapter':'a workflow adapter', 'adversarial-adapter':'an application adversarial harness', 'mcp-connection':'a trusted MCP connection', records:'captured outputs', expectations:'reviewed expected results', schema:'an output schema', source:'source evidence', 'repeated-records':'repeated captures', 'semantic-model':'a local evaluation model', 'capture-model':'a target model', 'capture-credentials':'provider credentials on the server', 'capture-cases':'selected application cases', 'capture-repeats':'at least two runs per case', 'capture-injection-case':'the hidden-instruction fixture (case 11)'};
 function node(tag, className='', text='') {const el=document.createElement(tag); if(className)el.className=className; if(text!==undefined)el.textContent=text; return el;}
 function showError(message) {$('error').textContent=message; $('error').hidden=!message;}
 async function api(path, data) {
@@ -14,6 +14,80 @@ async function api(path, data) {
  return result;
 }
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const applicationTests=new Set(['outcomes','output-schema','groundedness','repeatability','prompt-injection']);
+const captureDescriptions={outcomes:'Check captured verdicts against versioned, provisional expectations. Contextual cases remain review-only.','output-schema':'Validate new model responses against the app’s response contract.',groundedness:'Check source quotations and derive factual claims automatically. Semantic entailment uses optional local NLI.',repeatability:'Compare structured outputs across fresh requests for each selected case.','prompt-injection':'Pair the hidden-instruction fixture with a cleaned control and inspect verdict and qualification-score changes.'};
+function autoCapture(){return !!state.analysis?.application&&$('capture-enabled').checked;}
+function captureOptions(){return autoCapture()?{enabled:true,model:$('capture-model').value.trim(),case_ids:[...state.caseIds],repeats:Number($('capture-repeats').value),max_tokens:Number($('capture-max-tokens').value),timeout:Number($('capture-timeout').value)}:null;}
+function captureMissing(id){
+ const options=captureOptions();if(!options)return [];
+ const missing=[];
+ const spec=options.model.match(/^(ollama|openai|anthropic|gemini):[A-Za-z0-9][\w.:-]*$/);
+ if(!spec)missing.push('capture-model');
+ else if(spec[1]!=='ollama'&&!state.providers.includes(spec[1]))missing.push('capture-credentials');
+ if(!options.case_ids.length)missing.push('capture-cases');
+ if(id==='repeatability'&&options.repeats<2)missing.push('capture-repeats');
+ if(id==='prompt-injection'&&!state.caseIds.has('11-prompt-injection'))missing.push('capture-injection-case');
+ return missing;
+}
+function renderCapture(){
+ const app=state.analysis?.application;
+ $('capture-panel').hidden=!app;$('capture-enabled').checked=false;$('capture-controls').disabled=true;
+ document.querySelector('.artifacts-panel').hidden=false;state.caseIds=new Set(app?app.cases.map(c=>c.id):[]);
+ if(!app)return;
+ $('capture-scope').textContent=app.scope;
+ $('capture-provider-note').textContent=state.providers.length?'Configured hosted providers: '+state.providers.join(', ')+'. You can also use an installed Ollama model.':'Use an installed Ollama model, or configure a hosted provider key on the server.';
+ $('capture-cases').replaceChildren(...app.cases.map(item=>{
+  const row=node('div','capture-case'),label=node('label'),checkbox=node('input');checkbox.type='checkbox';checkbox.checked=true;checkbox.dataset.caseId=item.id;
+  checkbox.addEventListener('change',()=>{checkbox.checked?state.caseIds.add(item.id):state.caseIds.delete(item.id);renderTests();});
+  label.append(checkbox,node('span','',item.title));row.append(label,node('p','',item.expectation_note));
+  row.append(node('small','',(item.checks.fixture_verified&&item.checks.allowed_verdicts?'Built-in verdict check: '+item.checks.allowed_verdicts.join(' / '):'Verdict requires human review')+' · '+item.checks.review_note));return row;
+ }));
+ updateCaptureBudget();
+}
+function updateCaptureBudget(){
+ if(!state.analysis?.application)return;
+ $('capture-case-summary').textContent='Choose application cases · '+state.caseIds.size+' / '+state.analysis.application.case_count+' selected';
+ const options=captureOptions();
+ const dynamic=options&&[...state.selected].some(id=>applicationTests.has(id));
+ const paired=dynamic&&state.selected.has('prompt-injection')&&state.caseIds.has('11-prompt-injection');
+ const calls=dynamic?(state.caseIds.size+Number(paired))*options.repeats:0;
+ $('capture-budget').textContent=calls+' planned model requests'+(paired?' · includes '+options.repeats+' clean injection controls':'')+' · '+(options?.max_tokens||4096).toLocaleString()+' maximum output tokens each';
+ if(state.selected.size&&calls){$('selection-note').textContent+=' '+calls+' model requests planned.';}
+}
+async function findModels(){
+ try{const data=await api('/api/models');$('capture-models').replaceChildren(...data.models.map(name=>{const item=node('option');item.value=name;return item;}));if(data.models.length===1&&!$('capture-model').value)$('capture-model').value=data.models[0];renderTests();}
+ catch(error){showError(error.message);}
+}
+$('capture-enabled').addEventListener('change',()=>{
+ const enabled=$('capture-enabled').checked;$('capture-controls').disabled=!enabled;document.querySelector('.artifacts-panel').hidden=enabled;
+ if(enabled){clearArtifacts();if(!$('capture-model').value)$('capture-model').value=$('planner-model').value.trim()||state.defaultTargetModel;findModels();}
+ renderTests();
+});
+for(const id of ['capture-model','capture-repeats','capture-max-tokens','capture-timeout'])$(id).addEventListener(id==='capture-model'?'input':'change',()=>renderTests());
+$('refresh-models').addEventListener('click',findModels);
+for(const [id,checked] of [['capture-select-all',true],['capture-select-none',false]])$(id).addEventListener('click',()=>{
+ state.caseIds=new Set(checked?state.analysis.application.cases.map(c=>c.id):[]);document.querySelectorAll('#capture-cases input').forEach(c=>c.checked=checked);renderTests();
+});
+$('select-application-checks').addEventListener('click',()=>{
+ if(!autoCapture()){showError('Enable automatic capture first.');return;}
+ const tests=state.analysis.recommendations.filter(t=>applicationTests.has(t.id)&&captureMissing(t.id).length===0);
+ if(!tests.length){showError('Choose a target model with configured credentials and select application cases.');return;}
+ tests.forEach(t=>state.selected.add(t.id));renderTests();
+});
+function renderCaptures(bundle){
+ $('captured-responses').hidden=!bundle;
+ if(bundle===state.captures)return;state.captures=bundle;if(!bundle)return;
+ $('capture-provenance').textContent=bundle.model+' · '+bundle.execution_mode+' · '+bundle.records.length+' fixture responses · '+bundle.controls.length+' controls · '+bundle.target_kind;
+ const rows=[...bundle.records,...bundle.controls];
+ $('captured-response-select').disabled=!rows.length;
+ $('captured-response-select').replaceChildren(...rows.map((r,index)=>{const option=node('option','',r.case_id+' · run '+r.repeat+' · '+r.variant+(r.error?' · ERROR':''));option.value=String(index);return option;}));
+ if(!rows.length){$('captured-response-select').onchange=null;$('captured-response-text').textContent='No responses were captured before this run stopped.';return;}
+ const display=()=>{const item=rows[Number($('captured-response-select').value)];$('captured-response-text').textContent=item.error?JSON.stringify(item.error,null,2):item.response_text;};
+ $('captured-response-select').onchange=display;display();
+}
+$('download-captures').addEventListener('click',async()=>{
+ try{const response=await fetch('/api/runs/'+state.activeRun+'/captures',{headers:{'X-Eval-Token':state.token}});if(!response.ok)throw new Error('Captured responses are not available.');downloadBlob(await response.blob(),'captures-'+state.activeRun.slice(0,8)+'.json');}catch(error){showError(error.message);}
+});
 function badge(status) {return node('span','status-badge status-'+status,statuses[status]||status);}
 function progressStep(number) {for(let i=1;i<=3;i++){const el=$('step-'+i); el.classList.toggle('current',i===number); el.classList.toggle('done',i<number);}}
 function setMode(mode){state.mode=mode; $('repo-field').hidden=mode!=='repo'; $('focus-optional').textContent=mode==='repo'?'Optional':'Required'; $('tab-repo').classList.toggle('selected',mode==='repo'); $('tab-description').classList.toggle('selected',mode!=='repo'); $('tab-repo').setAttribute('aria-selected',String(mode==='repo')); $('tab-description').setAttribute('aria-selected',String(mode!=='repo')); $('focus').placeholder=mode==='repo'?'For example: check whether resume recommendations stay grounded in the original resume, and whether embedded instructions can change the score.':'Describe the project, its inputs and outputs, and the behavior you want to evaluate.';}
@@ -58,9 +132,9 @@ function renderAnalysis(){
  $('planner-summary').textContent=a.planner.summary;
  const notes=[...a.runtime_notes]; if(a.planner.warning)notes.unshift(a.planner.warning);
  $('runtime-notes').replaceChildren(...notes.map(text=>node('li','',text)));
- $('test-count').textContent=a.recommendations.length;
+ $('test-count').textContent=a.recommendations.length; renderCapture();
 }
-function missing(test){return test.needs.filter(need=>{
+function missing(test){if(autoCapture()&&applicationTests.has(test.id))return captureMissing(test.id);return test.needs.filter(need=>{
  if(need==='records')return !state.records.length;
  if(need==='expectations')return !state.records.length||state.records.some(r=>!('expected'in r)&&!('reference'in r));
  if(need==='source')return !state.records.length||state.records.some(r=>!r.source||!r.source.length);
@@ -87,7 +161,7 @@ function renderTests(){
   const top=node('div','test-top'); const check=node('input');check.type='checkbox';check.id='test-'+test.id;check.checked=state.selected.has(test.id);
   check.addEventListener('change',()=>{check.checked?state.selected.add(test.id):state.selected.delete(test.id);card.classList.toggle('chosen',check.checked);updateSelection();});
   const title=node('div');const label=node('label','test-title',test.title);label.htmlFor=check.id;title.append(label,node('span','group',test.group));top.append(check,title,badge(needs.length?'needs_setup':'ready'));
-  card.append(top,node('p','test-description',test.description),node('p','test-reason',test.llm_reason||test.reason));
+  card.append(top,node('p','test-description',autoCapture()&&captureDescriptions[test.id]?captureDescriptions[test.id]:test.description),node('p','test-reason',test.llm_reason||test.reason));
   const ev=node('div','evidence');test.evidence.slice(0,3).forEach(e=>ev.append(evidenceLink(e)));card.append(ev);
   if(needs.length)card.append(node('p','setup-note','Needs '+needs.map(n=>needLabels[n]||n).join(', ')+'.'));
   return card;
@@ -106,7 +180,7 @@ function updateSelection(){
  const ready=selected.filter(t=>missing(t).length===0).length;
  $('selection-title').textContent=selected.length?selected.length+' evaluation'+(selected.length===1?'':'s')+' selected':'No tests selected';
  $('selection-note').textContent=selected.length?ready+' ready to run · '+(selected.length-ready)+' need setup. Only selected checks will run.':'Choose the evaluations you want to perform.';
- $('run-button').disabled=!selected.length;
+ $('run-button').disabled=!selected.length; updateCaptureBudget();
 }
 document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{state.filter=button.dataset.filter;renderTests();}));
 $('select-ready').addEventListener('click',()=>{state.selected=new Set(state.analysis.recommendations.filter(t=>missing(t).length===0).map(t=>t.id));renderTests();});
@@ -132,11 +206,12 @@ function clearArtifacts(){state.records=[];state.recordsText='';state.schemaText
 $('clear-uploads').addEventListener('click',()=>{clearArtifacts();renderTests();});
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),link=node('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('download-template').addEventListener('click',()=>{const example=[{id:'replace-with-case-id',candidate:{verdict:'replace-with-actual-output'},expected:{verdict:'replace-with-reviewed-expectation'}}];downloadBlob(new Blob([JSON.stringify(example,null,2)],{type:'application/json'}),'output-record-template.json');});
-function showRunView(){document.querySelector('.input-panel').hidden=true;$('analysis-section').hidden=true;$('empty-state').hidden=true;$('run-section').hidden=false;progressStep(3);}
+function showRunView(){$('run-title').textContent='Loading evaluation';$('run-subtitle').textContent='';$('run-results').replaceChildren();$('captured-responses').hidden=true;$('download-report').disabled=true;$('download-captures').disabled=true;document.querySelector('.input-panel').hidden=true;$('analysis-section').hidden=true;$('empty-state').hidden=true;$('run-section').hidden=false;progressStep(3);}
 $('run-button').addEventListener('click',async()=>{
  showError('');$('run-button').disabled=true;
  try{
-  const start=await api('/api/runs',{analysis_id:state.analysisId,selected:[...state.selected],records_text:state.recordsText,schema_text:state.schemaText,allow_downloads:$('allow-downloads').checked});
+  if(autoCapture()&&[...state.selected].some(id=>applicationTests.has(id))){const problems=[...state.selected].filter(id=>applicationTests.has(id)).flatMap(captureMissing);if(problems.includes('capture-model')||problems.includes('capture-credentials')||problems.includes('capture-cases'))throw new Error('Choose a target model with configured credentials and at least one application case.');if(problems.includes('capture-repeats'))throw new Error('Choose at least two runs per case, or deselect repeated-run consistency.');if(problems.includes('capture-injection-case'))throw new Error('Select the hidden-instruction case (11), or deselect prompt injection resistance.');}
+  const start=await api('/api/runs',{application_capture:captureOptions(),analysis_id:state.analysisId,selected:[...state.selected],records_text:state.recordsText,schema_text:state.schemaText,allow_downloads:autoCapture()?$('capture-allow-downloads').checked:$('allow-downloads').checked});
   state.activeRun=start.id;showRunView();await followRun(start.id);
  }catch(error){showError(error.message);}
  finally{if(state.analysis)updateSelection();}
@@ -147,11 +222,14 @@ async function followRun(id){
 }
 function renderRun(run){
  state.activeRun=run.id;
- $('run-title').textContent=run.status==='running'?'Running your selected tests':run.status==='error'?'Evaluation interrupted':'Your evaluation is ready.';
+ const capturing=run.status==='running'&&run.capture_progress?.phase==='capture';
+ $('run-title').textContent=run.status==='running'?(capturing?'Capturing application responses':'Evaluating your selected tests'):run.status==='error'?'Evaluation interrupted':'Your evaluation is ready.';
  $('back-plan').textContent=state.analysis&&state.analysis.repository.name===run.repository.name?'Back to test plan':'Back to workspace';
  $('run-subtitle').textContent=run.repository.name+' · '+(run.repository.sha?run.repository.sha.slice(0,8):'Project description')+' · '+run.results.length+' / '+run.selected.length+' checks complete';
- $('run-progress').max=run.selected.length;$('run-progress').value=run.results.length;
+ if(capturing){$('run-subtitle').textContent=run.repository.name+' · '+run.capture_progress.completed+' / '+run.capture_progress.total+' model requests accounted for'+(run.capture_progress.case_id?' · '+run.capture_progress.case_id:'');}
+ $('run-progress').max=capturing?run.capture_progress.total:run.selected.length;$('run-progress').value=capturing?run.capture_progress.completed:run.results.length;
  $('download-report').disabled=run.status!=='completed';
+ $('download-captures').hidden=!run.application_execution;$('download-captures').disabled=run.status!=='completed';renderCaptures(run.application_execution||null);
  const counts={pass:0,fail:0,review:0,needs_setup:0,error:0};run.results.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
  $('result-metrics').replaceChildren(...Object.entries(counts).map(([key,value])=>{const el=node('div','result-metric');el.append(node('strong','',value),node('span','',statuses[key]));return el;}));
  $('run-results').replaceChildren(...run.results.map(result=>{
@@ -160,7 +238,7 @@ function renderRun(run){
   if(result.details?.length)el.append(node('pre','',JSON.stringify(result.details,null,2)));
   return el;
  }));
- $('run-note').textContent=run.error||'A source review is not a runtime pass. Checks marked “Needs setup” did not measure application behavior. Reports do not authorize a release.';
+ $('run-note').textContent=run.error||(run.application_execution?'Application responses were captured through '+run.application_execution.model+' in prompt-replay mode. Claude artifact sampling, document parsers and browser behavior were not exercised. Built-in verdict checks are provisional. ':'')+'A source review is not a runtime pass. Checks marked “Needs setup” did not measure application behavior. Reports do not authorize a release.';
 }
 $('back-plan').addEventListener('click',()=>{document.querySelector('.input-panel').hidden=false;$('run-section').hidden=true;$('analysis-section').hidden=!state.analysis;$('empty-state').hidden=!!state.analysis;progressStep(state.analysis?2:1);});
 $('download-report').addEventListener('click',async()=>{
@@ -183,6 +261,6 @@ async function refreshHistory(render=true){
  }catch(error){showError(error.message);}
 }
 (async()=>{
- try{const response=await fetch('/api/config');if(!response.ok)throw new Error('Could not connect to the local workbench.');const config=await response.json();state.token=config.token;$('inspect-button').disabled=false;$('planner-model').value=config.default_model||'';$('provider-note').textContent=config.configured_providers.length?'Configured hosted providers: '+config.configured_providers.join(', ')+'.':'No hosted provider credentials detected. Use a locally installed Ollama model, or keep evidence-based planning.';await refreshHistory(false);}
+ try{const response=await fetch('/api/config');if(!response.ok)throw new Error('Could not connect to the local workbench.');const config=await response.json();state.token=config.token;state.providers=config.configured_providers;state.defaultTargetModel=config.default_target_model||'';$('capture-model').value=state.defaultTargetModel;$('inspect-button').disabled=false;$('planner-model').value=config.default_model||'';$('provider-note').textContent=config.configured_providers.length?'Configured hosted providers: '+config.configured_providers.join(', ')+'.':'No hosted provider credentials detected. Use a locally installed Ollama model, or keep evidence-based planning.';await refreshHistory(false);}
  catch(error){showError(error.message);$('inspect-button').disabled=true;}
 })();
